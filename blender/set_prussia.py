@@ -278,11 +278,11 @@ def hut(x, y, rotz=0.0, w=4.0, d=3.2, h=2.2, lit=False, smoke=False, door_open=F
     rh = h * 0.9; sl = math.hypot(d / 2 + 0.45, rh)
     for sy in (-1, 1):
         ang = math.atan2(rh, d / 2 + 0.45)
-        P.append(boxo((w + 0.7, sl, 0.32), (0, sy * (d / 4 + 0.2), h + rh / 2 - 0.05), THATCH, rot=(sy * ang, 0, 0), bevel=0.12))
+        P.append(boxo((w + 0.7, sl, 0.32), (0, sy * (d / 4 + 0.2), h + rh / 2 - 0.05), THATCH, rot=(-sy * ang, 0, 0), bevel=0.12))
     P.append(cylo(0.22, w + 0.8, (0, 0, h + rh - 0.05), THATCH, rot=(0, math.radians(90), 0), verts=12))
     for sx in (-1, 1):   # gable triangles (flat prism in the YZ plane, under the thatch)
         gx = sx * (w / 2); hw = d / 2 + 0.05; th = 0.08
-        vs = [(gx - th, -hw, h - 0.02), (gx - th, hw, h - 0.02), (gx - th, 0, h + rh - 0.1), (gx + th, -hw, h - 0.02), (gx + th, hw, h - 0.02), (gx + th, 0, h + rh - 0.1)]
+        vs = [(gx - th, -hw, h - 0.02), (gx - th, hw, h - 0.02), (gx - th, 0, h + rh - 0.25), (gx + th, -hw, h - 0.02), (gx + th, hw, h - 0.02), (gx + th, 0, h + rh - 0.25)]
         me = bpy.data.meshes.new("gable"); me.from_pydata(vs, [], [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)]); me.update()
         t = bpy.data.objects.new("gable", me); sc.collection.objects.link(t); t.data.materials.append(PLASTER); P.append(t)
     P.append(boxo((0.5, 0.5, 1.4), (w * 0.3, -d * 0.1, h + rh * 0.6), brick_mat("chim", "#a8553a", "#b8664a", "#6a4a3a", 4.0)))
