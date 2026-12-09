@@ -1,0 +1,63 @@
+shot k03_famine frames 1-116 step 38 res 0.5 fast 1
+chars 29 s, blender 98 s, rendered 4
+enerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: edge 445 - 447 appears twice, correcting
+Warning: edge 221 - 220 appears twice, correcting
+Warning: edge 436 - 440 appears twice, correcting
+Warning: edge 214 - 210 appears twice, correcting
+Warning: edge 435 - 433 appears twice, correcting
+Warning: edge 206 - 209 appears twice, correcting
+Warning: edge 271 - 272 appears twice, correcting
+Warning: edge 45 - 46 appears twice, correcting
+Warning: edge 259 - 257 appears twice, correcting
+Warning: edge 31 - 32 appears twice, correcting
+Warning: edge 231 - 235 appears twice, correcting
+Warning: edge 9 - 5 appears twice, correcting
+Warning: edge 230 - 228 appears twice, correcting
+Warning: edge 1 - 4 appears twice, correcting
+Warning: edge 445 - 447 appears twice, correcting
+Warning: edge 221 - 220 appears twice, correcting
+Warning: edge 436 - 440 appears twice, correcting
+Warning: edge 214 - 210 appears twice, correcting
+Warning: edge 435 - 433 appears twice, correcting
+Warning: edge 206 - 209 appears twice, correcting
+Warning: edge 271 - 272 appears twice, correcting
+Warning: edge 45 - 46 appears twice, correcting
+Warning: edge 259 - 257 appears twice, correcting
+Warning: edge 31 - 32 appears twice, correcting
+Warning: edge 231 - 235 appears twice, correcting
+Warning: edge 9 - 5 appears twice, correcting
+Warning: edge 230 - 228 appears twice, correcting
+Warning: edge 1 - 4 appears twice, correcting
+01:38.046  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k03_famine/f0115.png'
+
+Blender quit

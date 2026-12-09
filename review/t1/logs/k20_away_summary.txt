@@ -1,0 +1,17 @@
+shot k20_away frames 1-82 step 27 res 0.5 fast 1
+chars 38 s, blender 177 s, rendered 4
+<string>:36: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:88: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+<string>:153: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:177: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:251: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+<string>:252: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+<string>:255: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:02.880  gpu.vulkan       | WARNING Unable to initialize a Vulkan 1.1 instance.
+01:06.626  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k20_away/f0001.png'
+01:41.367  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k20_away/f0028.png'
+02:21.596  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k20_away/f0055.png'
+02:56.448  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k20_away/f0082.png'
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:31:17)
+
+Blender quit
