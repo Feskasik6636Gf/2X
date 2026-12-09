@@ -41,7 +41,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libegl-mesa0 libgl1-mesa-dri libgles2 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 ffmpeg > /dev/null
           echo "BLENDER=$HOME/blender/blender" >> "$GITHUB_ENV"
       - name: Render
-        run: tools/ci_shot.sh ${{ matrix.shot }} ${{ matrix.f0 }} ${{ matrix.f1 }} ${{ matrix.step }} ${{ matrix.res }} ${{ matrix.fast }} ${{ matrix.name }} ${{ needs.plan.outputs.mode }}
+        run: tools/ci_shot.sh ${{ matrix.shot }} ${{ matrix.f0 }} ${{ matrix.f1 }} ${{ matrix.step }} ${{ matrix.res }} ${{ matrix.fast }} ${{ matrix.name }} ${{ needs.plan.outputs.mode }} ${{ matrix.samples }}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "part-${{ matrix.name }}", path: out_part/, retention-days: 3 }

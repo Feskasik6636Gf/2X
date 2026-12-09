@@ -9,9 +9,9 @@ for sid in shots:
     n = plan[sid]["frames"]
     if mode == "test":
         k = req.get("stills", 4); step = max(1, (n - 1) // (k - 1))
-        inc.append(dict(name=sid, shot=sid, f0=1, f1=n, step=step, res=req.get("res", 0.5), fast=1))
+        inc.append(dict(name=sid, shot=sid, f0=1, f1=n, step=step, res=req.get("res", 0.5), fast=1, samples=6))
     else:
         c = req.get("chunk", 40); f = 1
         while f <= n:
-            inc.append(dict(name="%s_%04d" % (sid, f), shot=sid, f0=f, f1=min(n, f + c - 1), step=1, res=req.get("res", 1.0), fast=0)); f += c
+            inc.append(dict(name="%s_%04d" % (sid, f), shot=sid, f0=f, f1=min(n, f + c - 1), step=1, res=req.get("res", 1.0), fast=0, samples=req.get("samples", 16))); f += c
 print("matrix=" + json.dumps(inc)); print("mode=" + mode); print("tag=" + str(req.get("tag", "run")))
