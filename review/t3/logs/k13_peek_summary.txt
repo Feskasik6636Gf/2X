@@ -1,0 +1,17 @@
+shot k13_peek frames 1-76 step 25 res 0.5 fast 1
+chars 28 s, blender 108 s, rendered 4
+<string>:36: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:89: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+<string>:153: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:177: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:251: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+<string>:252: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+<string>:255: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:01.214  gpu.vulkan       | WARNING Unable to initialize a Vulkan 1.1 instance.
+00:35.743  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k13_peek/f0001.png'
+00:59.689  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k13_peek/f0026.png'
+01:24.082  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k13_peek/f0051.png'
+01:47.620  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k13_peek/f0076.png'
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:31:17)
+
+Blender quit
