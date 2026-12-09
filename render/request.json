@@ -1,1 +1,1 @@
-{"mode": "test", "tag": "t4", "stills": 2, "res": 0.5, "shots": ["k13_peek", "k21_years", "k04_hills"]}
+{"mode": "full", "tag": "f1", "res": 1.0, "samples": 12, "chunk": 40}
