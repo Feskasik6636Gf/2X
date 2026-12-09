@@ -2,7 +2,7 @@
 SHOT = "k09_ditch"
 import os; B_ = os.environ.get("RC_BLENDER") or os.path.join(os.getcwd(), "blender"); exec(open(os.path.join(B_, "shots_k", "_k.py"), encoding="utf-8").read())
 sky("day"); ground(GRASS)
-for y in (-1.8, 1.8): boxo((30, 2.4, 0.8), (0, y, 0.4), GRASS)
+boxo((30, 2.4, 0.8), (0, -1.8, 0.4), GRASS); boxo((30, 2.0, 0.25), (0, 2.6, 0.12), GRASS)   # low near bank: camera sits in the ditch
 boxo((30, 1.4, 0.04), (0, 0, 0.1), mat("water", lambda nt, b: (b.inputs["Base Color"].__setattr__("default_value", hexc("#5c7ca9")), b.inputs["Roughness"].__setattr__("default_value", 0.08))))
 for i in range(30): cylo(0.012, rng.uniform(0.4, 0.9), (rng.uniform(-6, 6), rng.choice([-0.62, 0.62]) + rng.uniform(-0.05, 0.05), 0.4), LEAF_L, rot=(rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2), 0), verts=5)
 for i in range(6): tuber((rng.uniform(-2, 2), rng.uniform(-0.4, 0.4), 0.14), 1.1)

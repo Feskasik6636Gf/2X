@@ -16,6 +16,7 @@ FONT = None
 try: FONT = bpy.data.fonts.load(os.path.join(ROOT, "public", "fonts", "Montserrat.ttf"))
 except Exception: pass
 
+CLIP = (0.1, 500.0)   # distant hills/palace were clipped at 100 (grey void, floating palace)
 def text3d(txt, loc, size, color, rot=(math.radians(90), 0, math.pi), depth=0.02, emit=0.0, name="txt"):
     bpy.ops.object.text_add(location=loc, rotation=rot); o = bpy.context.object; o.name = name
     o.data.body = txt; o.data.size = size; o.data.extrude = depth; o.data.align_x = "CENTER"; o.data.align_y = "CENTER"
@@ -178,8 +179,8 @@ def _plant_proto(kind):
         o.data.materials.append([LEAF_D, LEAF_L, LEAF_P][i % 3]); parts.append(o)
     if kind == "flower":
         for j in range(5):
-            a = j * 1.3; bpy.ops.mesh.primitive_ico_sphere_add(radius=0.045, subdivisions=1, location=(math.cos(a) * 0.2, math.sin(a) * 0.2, 0.52 + 0.04 * (j % 2)))
-            bpy.context.object.data.materials.append(FLOWER_W if j % 2 else FLOWER_L); parts.append(bpy.context.object)
+            a = j * 1.3; bpy.ops.mesh.primitive_ico_sphere_add(radius=0.035, subdivisions=2, location=(math.cos(a) * 0.2, math.sin(a) * 0.2, 0.52 + 0.04 * (j % 2)))
+            bpy.context.object.data.materials.append(FLOWER_W if j % 2 else FLOWER_L); bpy.ops.object.shade_smooth(); parts.append(bpy.context.object)
     bpy.ops.object.select_all(action="DESELECT")
     for p in parts: p.select_set(True)
     bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.join(); o = bpy.context.object; o.name = "plant_" + kind
@@ -219,7 +220,7 @@ def bare_field(x0, x1, y0, y1, row=0.9, dry=True):
         y += row
 
 def tuber(loc, s=1.0, m=None):
-    bpy.ops.mesh.primitive_ico_sphere_add(radius=0.06 * s, subdivisions=2, location=loc); o = bpy.context.object
+    bpy.ops.mesh.primitive_ico_sphere_add(radius=0.06 * s, subdivisions=3, location=loc); o = bpy.context.object
     o.scale = (1.3 * rng.uniform(0.9, 1.1), 1.0, 0.85); o.rotation_euler = (rng.uniform(0, 3), rng.uniform(0, 3), rng.uniform(0, 3))
     o.data.materials.append(m or POTATO); bpy.ops.object.shade_smooth(); return o
 
@@ -279,9 +280,11 @@ def hut(x, y, rotz=0.0, w=4.0, d=3.2, h=2.2, lit=False, smoke=False, door_open=F
         ang = math.atan2(rh, d / 2 + 0.45)
         P.append(boxo((w + 0.7, sl, 0.32), (0, sy * (d / 4 + 0.2), h + rh / 2 - 0.05), THATCH, rot=(sy * ang, 0, 0), bevel=0.12))
     P.append(cylo(0.22, w + 0.8, (0, 0, h + rh - 0.05), THATCH, rot=(0, math.radians(90), 0), verts=12))
-    for sx in (-1, 1):   # gable triangles
-        bpy.ops.mesh.primitive_cone_add(radius1=d / 2 + 0.05, radius2=0, depth=0.1, vertices=3, location=(sx * (w / 2 - 0.05), 0, h + 0.02), rotation=(0, math.radians(90), 0))
-        t = bpy.context.object; t.rotation_euler = (math.radians(-90), math.radians(90), 0); t.scale = (rh / (d / 2) * 1.0, 1, 1); t.data.materials.append(PLASTER); P.append(t)
+    for sx in (-1, 1):   # gable triangles (flat prism in the YZ plane, under the thatch)
+        gx = sx * (w / 2); hw = d / 2 + 0.05; th = 0.08
+        vs = [(gx - th, -hw, h - 0.02), (gx - th, hw, h - 0.02), (gx - th, 0, h + rh - 0.1), (gx + th, -hw, h - 0.02), (gx + th, hw, h - 0.02), (gx + th, 0, h + rh - 0.1)]
+        me = bpy.data.meshes.new("gable"); me.from_pydata(vs, [], [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)]); me.update()
+        t = bpy.data.objects.new("gable", me); sc.collection.objects.link(t); t.data.materials.append(PLASTER); P.append(t)
     P.append(boxo((0.5, 0.5, 1.4), (w * 0.3, -d * 0.1, h + rh * 0.6), brick_mat("chim", "#a8553a", "#b8664a", "#6a4a3a", 4.0)))
     for p in P: p.parent = par
     par.location = (x, y, 0); par.rotation_euler[2] = rotz
@@ -289,11 +292,18 @@ def hut(x, y, rotz=0.0, w=4.0, d=3.2, h=2.2, lit=False, smoke=False, door_open=F
     if smoke: smoke_puffs((x + math.cos(rotz) * w * 0.3, y + math.sin(rotz) * w * 0.3, h + rh + 0.5))
     return par
 
+def soft_mat(name="steam", col="#ffffff", alpha=0.38):
+    """Translucent puff for steam/smoke: opaque white balls read as beige blobs."""
+    def b(nt, bsdf):
+        bsdf.inputs["Base Color"].default_value = hexc(col); bsdf.inputs["Alpha"].default_value = alpha
+        bsdf.inputs["Emission Color"].default_value = hexc(col); bsdf.inputs["Emission Strength"].default_value = 0.35; bsdf.inputs["Roughness"].default_value = 1.0
+    m = mat(name, b); m.surface_render_method = "BLENDED"; return m
+
 SMOKE_N = [200]
-def smoke_puffs(loc, n=6, col="#e8e4ea"):
-    m = flat(col, 0.95)
+def smoke_puffs(loc, n=6, col="#eeeaf0"):
+    m = soft_mat("smoke", col, 0.45)
     for j in range(n):
-        bpy.ops.mesh.primitive_ico_sphere_add(radius=0.25 + j * 0.08, subdivisions=2, location=(loc[0], loc[1], loc[2] + j * 0.5)); s_ = bpy.context.object
+        bpy.ops.mesh.primitive_ico_sphere_add(radius=0.18 + j * 0.06, subdivisions=3, location=(loc[0], loc[1], loc[2] + j * 0.5)); s_ = bpy.context.object
         s_.data.materials.append(m); bpy.ops.object.shade_smooth(); s_.visible_shadow = False
         keyed(s_, "location", [(1, (loc[0] + j * 0.12, loc[1], loc[2] + j * 0.45)), (SMOKE_N[0], (loc[0] + j * 0.12 + 0.8, loc[1], loc[2] + j * 0.45 + 1.4))], interp="LINEAR")
 
@@ -401,9 +411,9 @@ def pot(loc, steam=True, full=True):
     if full:
         for i in range(7): tuber((loc[0] + rng.uniform(-0.16, 0.16), loc[1] + rng.uniform(-0.16, 0.16), loc[2] + 0.33), 1.1, flat("#f3e2a4", 0.6))
     if steam:
-        m = flat("#ffffff", 0.9)
+        m = soft_mat("steam", "#ffffff", 0.3)
         for j in range(4):
-            bpy.ops.mesh.primitive_ico_sphere_add(radius=0.12 + j * 0.05, subdivisions=2, location=(loc[0], loc[1], loc[2] + 0.5 + j * 0.25)); s_ = bpy.context.object
+            bpy.ops.mesh.primitive_ico_sphere_add(radius=0.07 + j * 0.035, subdivisions=3, location=(loc[0], loc[1], loc[2] + 0.5 + j * 0.25)); s_ = bpy.context.object
             s_.data.materials.append(m); bpy.ops.object.shade_smooth(); s_.visible_shadow = False; to_cards(s_)
             keyed(s_, "location", [(1, (loc[0], loc[1], loc[2] + 0.5 + j * 0.25)), (SMOKE_N[0], (loc[0] + 0.15, loc[1], loc[2] + 0.9 + j * 0.3))], interp="LINEAR")
 
