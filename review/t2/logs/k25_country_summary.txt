@@ -1,0 +1,15 @@
+shot k25_country frames 1-60 step 19 res 0.5 fast 1
+chars 0 s, blender 144 s, rendered 4
+<string>:36: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:88: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+<string>:251: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+<string>:252: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+<string>:255: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+01:20.091  gpu.vulkan       | WARNING Unable to initialize a Vulkan 1.1 instance.
+01:43.123  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k25_country/f0001.png'
+01:57.572  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k25_country/f0020.png'
+02:11.033  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k25_country/f0039.png'
+02:23.638  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k25_country/f0058.png'
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:31:17)
+
+Blender quit

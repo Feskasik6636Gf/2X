@@ -1,0 +1,60 @@
+shot k26_final frames 1-97 step 32 res 0.5 fast 1
+chars 29 s, blender 113 s, rendered 4
+rrecting
+Warning: edge 3645 - 3642 appears twice, correcting
+Warning: edge 1602 - 1604 appears twice, correcting
+Warning: edge 3663 - 3659 appears twice, correcting
+Warning: edge 1619 - 1621 appears twice, correcting
+Warning: edge 3656 - 3660 appears twice, correcting
+Warning: edge 1618 - 1616 appears twice, correcting
+Warning: edge 3662 - 3664 appears twice, correcting
+Warning: edge 1623 - 1622 appears twice, correcting
+Warning: edge 3651 - 3647 appears twice, correcting
+Warning: edge 1606 - 1610 appears twice, correcting
+Warning: edge 3645 - 3642 appears twice, correcting
+Warning: edge 1602 - 1604 appears twice, correcting
+01:07.711  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k26_final/f0033.png'
+Warning: edge 3663 - 3659 appears twice, correcting
+Warning: edge 1619 - 1621 appears twice, correcting
+Warning: edge 3656 - 3660 appears twice, correcting
+Warning: edge 1618 - 1616 appears twice, correcting
+Warning: edge 3662 - 3664 appears twice, correcting
+Warning: edge 1623 - 1622 appears twice, correcting
+Warning: edge 3651 - 3647 appears twice, correcting
+Warning: edge 1606 - 1610 appears twice, correcting
+Warning: edge 3645 - 3642 appears twice, correcting
+Warning: edge 1602 - 1604 appears twice, correcting
+Warning: edge 3663 - 3659 appears twice, correcting
+Warning: edge 1619 - 1621 appears twice, correcting
+Warning: edge 3656 - 3660 appears twice, correcting
+Warning: edge 1618 - 1616 appears twice, correcting
+Warning: edge 3662 - 3664 appears twice, correcting
+Warning: edge 1623 - 1622 appears twice, correcting
+Warning: edge 3651 - 3647 appears twice, correcting
+Warning: edge 1606 - 1610 appears twice, correcting
+Warning: edge 3645 - 3642 appears twice, correcting
+Warning: edge 1602 - 1604 appears twice, correcting
+01:29.897  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k26_final/f0065.png'
+Warning: edge 3663 - 3659 appears twice, correcting
+Warning: edge 1619 - 1621 appears twice, correcting
+Warning: edge 3656 - 3660 appears twice, correcting
+Warning: edge 1618 - 1616 appears twice, correcting
+Warning: edge 3662 - 3664 appears twice, correcting
+Warning: edge 1623 - 1622 appears twice, correcting
+Warning: edge 3651 - 3647 appears twice, correcting
+Warning: edge 1606 - 1610 appears twice, correcting
+Warning: edge 3645 - 3642 appears twice, correcting
+Warning: edge 1602 - 1604 appears twice, correcting
+Warning: edge 3663 - 3659 appears twice, correcting
+Warning: edge 1619 - 1621 appears twice, correcting
+Warning: edge 3656 - 3660 appears twice, correcting
+Warning: edge 1618 - 1616 appears twice, correcting
+Warning: edge 3662 - 3664 appears twice, correcting
+Warning: edge 1623 - 1622 appears twice, correcting
+Warning: edge 3651 - 3647 appears twice, correcting
+Warning: edge 1606 - 1610 appears twice, correcting
+Warning: edge 3645 - 3642 appears twice, correcting
+Warning: edge 1602 - 1604 appears twice, correcting
+01:52.276  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k26_final/f0097.png'
+
+Blender quit
