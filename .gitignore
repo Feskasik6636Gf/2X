@@ -1,0 +1,13 @@
+node_modules/
+.tmp/
+.tmp_*
+_work/
+proto/
+public/seq/
+public/shots/
+public/models/
+public/audio/vo.wav
+*.48k.wav
+*.log
+.props.log
+__pycache__/

@@ -1,0 +1,25 @@
+# 39.85-42.85 "Если солдаты стерегут, значит, это что-то ценное."
+SHOT = "k14_vault"
+import os; B_ = os.environ.get("RC_BLENDER") or os.path.join(os.getcwd(), "blender"); exec(open(os.path.join(B_, "shots_k", "_k.py"), encoding="utf-8").read())
+set_world("#2a2030", 0.2); CARD_TINT = (1.0, 0.92, 0.8)
+STN = brick_mat("vault", "#8a8090", "#9a90a0", "#5a5060", 1.2)
+room(8, 11, 6, STN, flat("#6a6070", 0.9), cy=-2.5)
+for x in (-2.6, 2.6):
+    for y in (-0.5, -4.5): boxo((0.6, 0.6, 4.2), (x, y, 2.1), STN, bevel=0.03)
+    boxo((0.7, 4.8, 0.5), (x, -2.5, 4.45), STN)
+cylo(0.55, 1.05, (0, -3, 0.525), flat("#3a2a3a", 0.6), verts=24); cylo(0.62, 0.08, (0, -3, 1.06), GOLD, verts=24); cylo(0.62, 0.08, (0, -3, 0.04), GOLD, verts=24)
+boxo((0.7, 0.7, 0.16), (0, -3, 1.18), flat("#b8263a", 0.8), bevel=0.06)
+pt = tuber((0, -3, 1.42), 3.4); pt.data.materials[0] = mat("gpot", lambda nt, b: (b.inputs["Base Color"].__setattr__("default_value", hexc("#d09a58")), b.inputs["Emission Color"].__setattr__("default_value", hexc("#ffcf70"))))
+es = pt.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]; keyed_socket(es, [(1, 0.0), (W(42.2), 0.1), (W(42.4), 1.4), (N, 1.0)])
+bpy.ops.mesh.primitive_uv_sphere_add(radius=0.42, location=(0, -3, 1.26)); dm = bpy.context.object; dm.scale = (1, 1, 1.15); dm.data.materials.append(tex_mat("glass", glassm)); bpy.ops.object.shade_smooth(); to_cards(dm)
+for i in range(40): cylo(0.08, 0.02, (rng.uniform(-3.4, 3.4), rng.uniform(-6.5, -4.0) if i % 2 else rng.uniform(-2.0, 0.5) * 0 + rng.uniform(-6.5, -4.0), 0.02 + (i % 5) * 0.022), GOLD, verts=12)
+for (x, y) in [(-3.0, -5.6), (3.0, -5.8), (-2.2, -6.2)]:
+    for j in range(5): bpy.ops.mesh.primitive_cone_add(radius1=0.6 - j * 0.1, radius2=0.5 - j * 0.1, depth=0.12, location=(x, y, 0.06 + j * 0.12), vertices=16); bpy.context.object.data.materials.append(GOLD)
+for x in (-1.0, 1.0): cylo(0.04, 0.9, (x, -1.6, 0.45), GOLD, verts=8)
+sp = light("SPOT", (0, -3, 5.6), 800, (1.0, 0.85, 0.6), 0.3, target=(0, -3, 1)); sp.data.spot_size = math.radians(30)
+gl = light("POINT", (0, -2.6, 1.5), 0, (1.0, 0.8, 0.4), 0.2); keyed(gl, "data.energy", [(W(42.2), 0), (W(42.4), 300), (N, 200)])
+light("AREA", (0, 3, 3), 300, (0.6, 0.6, 0.9), 4, target=(0, -3, 1))
+DEFER.append(lambda: shaft_volume((0, -3, 3.2), (1.6, 1.6, 4.4), 0.12, (1.0, 0.85, 0.6)))
+ch("k14_g0", (-1.35, -3.1, 0.03), 1.8); ch("k14_g1", (1.35, -3.1, 0.03), 1.8)
+camera([(1, (0, 5.0, 1.6), (0, -3, 1.3), 28), (W(42.2), (0, 1.5, 1.5), (0, -3, 1.35), 32), (N, (0, 0.6, 1.45), (0, -3, 1.38), 36)], fstop=4.0)
+ink_and_comp(fade=(4, 20, 0.6), bloom_threshold=1.2, bloom_strength=0.6); render(N)

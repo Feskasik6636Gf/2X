@@ -1,0 +1,65 @@
+name: render
+on:
+  push:
+    branches: [ccr-e4685105-f0u9o3]
+    paths: ["render/request.json"]
+permissions:
+  contents: write
+concurrency:
+  group: render
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      mode: ${{ steps.m.outputs.mode }}
+      tag: ${{ steps.m.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: python3 tools/matrix.py >> "$GITHUB_OUTPUT"
+  shot:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/cache@v4
+        with: { path: ~/blender, key: blender-5.3.1 }
+      - name: Blender + Mesa
+        run: |
+          if [ ! -x ~/blender/blender ]; then curl -sSL https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz | tar xJ -C ~ && mv ~/blender-5.3.1-linux-x64 ~/blender; fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libegl-mesa0 libgl1-mesa-dri libgles2 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 > /dev/null
+          echo "BLENDER=$HOME/blender/blender" >> "$GITHUB_ENV"
+      - name: Render
+        run: tools/ci_shot.sh ${{ matrix.shot }} ${{ matrix.f0 }} ${{ matrix.f1 }} ${{ matrix.step }} ${{ matrix.res }} ${{ matrix.fast }} ${{ matrix.name }} ${{ needs.plan.outputs.mode }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "part-${{ matrix.name }}", path: out_part/, retention-days: 3 }
+  assemble:
+    needs: [plan, shot]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with: { pattern: "part-*", path: parts, merge-multiple: true }
+      - run: tools/assemble.sh ${{ needs.plan.outputs.mode }} ${{ needs.plan.outputs.tag }}
+      - name: Commit results
+        run: |
+          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          git add review out 2>/dev/null || true
+          git commit -m "render ${{ needs.plan.outputs.mode }} ${{ needs.plan.outputs.tag }}" || exit 0
+          for i in 1 2 3 4; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done
