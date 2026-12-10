@@ -1,0 +1,59 @@
+shot k12_daynight frames 81-120 step 1 res 1 fast 0
+chars 44 s, blender 3630 s, rendered 40
+ - 3642 appears twice, correcting
+Warning: edge 1602 - 1604 appears twice, correcting
+Warning: edge 3663 - 3659 appears twice, correcting
+Warning: edge 1619 - 1621 appears twice, correcting
+Warning: edge 3656 - 3660 appears twice, correcting
+Warning: edge 1618 - 1616 appears twice, correcting
+Warning: edge 3662 - 3664 appears twice, correcting
+Warning: edge 1623 - 1622 appears twice, correcting
+Warning: edge 3651 - 3647 appears twice, correcting
+Warning: edge 1606 - 1610 appears twice, correcting
+Warning: edge 3645 - 3642 appears twice, correcting
+Warning: edge 1602 - 1604 appears twice, correcting
+57:26.332  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k12_daynight_0081/f0118.png'
+Warning: edge 3663 - 3659 appears twice, correcting
+Warning: edge 1619 - 1621 appears twice, correcting
+Warning: edge 3656 - 3660 appears twice, correcting
+Warning: edge 1618 - 1616 appears twice, correcting
+Warning: edge 3662 - 3664 appears twice, correcting
+Warning: edge 1623 - 1622 appears twice, correcting
+Warning: edge 3651 - 3647 appears twice, correcting
+Warning: edge 1606 - 1610 appears twice, correcting
+Warning: edge 3645 - 3642 appears twice, correcting
+Warning: edge 1602 - 1604 appears twice, correcting
+Warning: edge 3663 - 3659 appears twice, correcting
+Warning: edge 1619 - 1621 appears twice, correcting
+Warning: edge 3656 - 3660 appears twice, correcting
+Warning: edge 1618 - 1616 appears twice, correcting
+Warning: edge 3662 - 3664 appears twice, correcting
+Warning: edge 1623 - 1622 appears twice, correcting
+Warning: edge 3651 - 3647 appears twice, correcting
+Warning: edge 1606 - 1610 appears twice, correcting
+Warning: edge 3645 - 3642 appears twice, correcting
+Warning: edge 1602 - 1604 appears twice, correcting
+58:58.369  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k12_daynight_0081/f0119.png'
+Warning: edge 3663 - 3659 appears twice, correcting
+Warning: edge 1619 - 1621 appears twice, correcting
+Warning: edge 3656 - 3660 appears twice, correcting
+Warning: edge 1618 - 1616 appears twice, correcting
+Warning: edge 3662 - 3664 appears twice, correcting
+Warning: edge 1623 - 1622 appears twice, correcting
+Warning: edge 3651 - 3647 appears twice, correcting
+Warning: edge 1606 - 1610 appears twice, correcting
+Warning: edge 3645 - 3642 appears twice, correcting
+Warning: edge 1602 - 1604 appears twice, correcting
+Warning: edge 3663 - 3659 appears twice, correcting
+Warning: edge 1619 - 1621 appears twice, correcting
+Warning: edge 3656 - 3660 appears twice, correcting
+Warning: edge 1618 - 1616 appears twice, correcting
+Warning: edge 3662 - 3664 appears twice, correcting
+Warning: edge 1623 - 1622 appears twice, correcting
+Warning: edge 3651 - 3647 appears twice, correcting
+Warning: edge 1606 - 1610 appears twice, correcting
+Warning: edge 3645 - 3642 appears twice, correcting
+Warning: edge 1602 - 1604 appears twice, correcting
+01:00:29.137  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k12_daynight_0081/f0120.png'
+
+Blender quit

@@ -1,0 +1,63 @@
+shot k21_years frames 81-120 step 1 res 1 fast 0
+chars 32 s, blender 2339 s, rendered 40
+ 1674 appears twice, correcting
+Warning: edge 831 - 827 appears twice, correcting
+Warning: edge 1669 - 1667 appears twice, correcting
+Warning: edge 823 - 826 appears twice, correcting
+Warning: edge 1303 - 1299 appears twice, correcting
+Warning: edge 456 - 460 appears twice, correcting
+Warning: edge 1302 - 1303 appears twice, correcting
+Warning: edge 460 - 459 appears twice, correcting
+Warning: edge 1267 - 1302 appears twice, correcting
+Warning: edge 459 - 423 appears twice, correcting
+Warning: edge 1269 - 1267 appears twice, correcting
+Warning: edge 423 - 426 appears twice, correcting
+Warning: edge 1300 - 1269 appears twice, correcting
+Warning: edge 426 - 458 appears twice, correcting
+Warning: edge 1301 - 1300 appears twice, correcting
+Warning: edge 458 - 457 appears twice, correcting
+Warning: edge 892 - 888 appears twice, correcting
+Warning: edge 45 - 49 appears twice, correcting
+Warning: edge 891 - 892 appears twice, correcting
+Warning: edge 49 - 48 appears twice, correcting
+Warning: edge 856 - 891 appears twice, correcting
+Warning: edge 48 - 12 appears twice, correcting
+Warning: edge 858 - 856 appears twice, correcting
+Warning: edge 12 - 15 appears twice, correcting
+Warning: edge 889 - 858 appears twice, correcting
+Warning: edge 15 - 47 appears twice, correcting
+Warning: edge 890 - 889 appears twice, correcting
+Warning: edge 47 - 46 appears twice, correcting
+Warning: edge 1679 - 1681 appears twice, correcting
+Warning: edge 838 - 837 appears twice, correcting
+Warning: edge 1670 - 1674 appears twice, correcting
+Warning: edge 831 - 827 appears twice, correcting
+Warning: edge 1669 - 1667 appears twice, correcting
+Warning: edge 823 - 826 appears twice, correcting
+Warning: edge 1303 - 1299 appears twice, correcting
+Warning: edge 456 - 460 appears twice, correcting
+Warning: edge 1302 - 1303 appears twice, correcting
+Warning: edge 460 - 459 appears twice, correcting
+Warning: edge 1267 - 1302 appears twice, correcting
+Warning: edge 459 - 423 appears twice, correcting
+Warning: edge 1269 - 1267 appears twice, correcting
+Warning: edge 423 - 426 appears twice, correcting
+Warning: edge 1300 - 1269 appears twice, correcting
+Warning: edge 426 - 458 appears twice, correcting
+Warning: edge 1301 - 1300 appears twice, correcting
+Warning: edge 458 - 457 appears twice, correcting
+Warning: edge 892 - 888 appears twice, correcting
+Warning: edge 45 - 49 appears twice, correcting
+Warning: edge 891 - 892 appears twice, correcting
+Warning: edge 49 - 48 appears twice, correcting
+Warning: edge 856 - 891 appears twice, correcting
+Warning: edge 48 - 12 appears twice, correcting
+Warning: edge 858 - 856 appears twice, correcting
+Warning: edge 12 - 15 appears twice, correcting
+Warning: edge 889 - 858 appears twice, correcting
+Warning: edge 15 - 47 appears twice, correcting
+Warning: edge 890 - 889 appears twice, correcting
+Warning: edge 47 - 46 appears twice, correcting
+38:58.928  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k21_years_0081/f0120.png'
+
+Blender quit

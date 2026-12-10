@@ -1,0 +1,34 @@
+shot k10_decree frames 81-101 step 1 res 1 fast 0
+chars 40 s, blender 1759 s, rendered 21
+<string>:36: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:89: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+<string>:153: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:177: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:251: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+<string>:252: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+<string>:255: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:01.354  gpu.vulkan       | WARNING Unable to initialize a Vulkan 1.1 instance.
+01:42.812  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0081.png'
+03:05.994  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0082.png'
+04:28.099  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0083.png'
+05:50.321  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0084.png'
+07:12.786  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0085.png'
+08:34.805  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0086.png'
+09:56.776  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0087.png'
+11:19.229  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0088.png'
+12:41.389  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0089.png'
+14:04.064  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0090.png'
+15:26.775  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0091.png'
+16:49.842  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0092.png'
+18:13.298  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0093.png'
+19:36.094  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0094.png'
+20:59.260  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0095.png'
+22:23.406  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0096.png'
+23:47.051  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0097.png'
+25:10.522  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0098.png'
+26:33.234  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0099.png'
+27:55.858  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0100.png'
+29:18.740  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k10_decree_0081/f0101.png'
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:31:17)
+
+Blender quit

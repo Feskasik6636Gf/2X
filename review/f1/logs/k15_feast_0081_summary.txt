@@ -1,0 +1,26 @@
+shot k15_feast frames 81-93 step 1 res 1 fast 0
+chars 29 s, blender 2469 s, rendered 13
+<string>:36: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:213: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+<string>:153: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:177: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:251: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+<string>:252: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+<string>:255: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:00.811  gpu.vulkan       | WARNING Unable to initialize a Vulkan 1.1 instance.
+03:15.311  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k15_feast_0081/f0081.png'
+06:24.975  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k15_feast_0081/f0082.png'
+09:34.740  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k15_feast_0081/f0083.png'
+12:44.740  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k15_feast_0081/f0084.png'
+15:54.053  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k15_feast_0081/f0085.png'
+19:03.139  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k15_feast_0081/f0086.png'
+22:12.434  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k15_feast_0081/f0087.png'
+25:21.647  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k15_feast_0081/f0088.png'
+28:31.007  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k15_feast_0081/f0089.png'
+31:40.803  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k15_feast_0081/f0090.png'
+34:50.154  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k15_feast_0081/f0091.png'
+37:59.495  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k15_feast_0081/f0092.png'
+41:08.800  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k15_feast_0081/f0093.png'
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:31:17)
+
+Blender quit

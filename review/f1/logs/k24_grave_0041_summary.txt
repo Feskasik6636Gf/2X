@@ -1,0 +1,61 @@
+shot k24_grave frames 41-80 step 1 res 1 fast 0
+chars 21 s, blender 2472 s, rendered 40
+51 - 3253 appears twice, correcting
+Warning: edge 1321 - 1319 appears twice, correcting
+Warning: edge 3249 - 3251 appears twice, correcting
+Warning: edge 1319 - 1317 appears twice, correcting
+Warning: edge 3246 - 3249 appears twice, correcting
+Warning: edge 1317 - 1314 appears twice, correcting
+Warning: edge 3244 - 3246 appears twice, correcting
+Warning: edge 1314 - 1312 appears twice, correcting
+Warning: edge 3241 - 3244 appears twice, correcting
+Warning: edge 1312 - 1310 appears twice, correcting
+Warning: edge 3270 - 3241 appears twice, correcting
+Warning: edge 1310 - 1338 appears twice, correcting
+Warning: edge 3267 - 3270 appears twice, correcting
+Warning: edge 1338 - 1335 appears twice, correcting
+Warning: edge 3265 - 3267 appears twice, correcting
+Warning: edge 1335 - 1333 appears twice, correcting
+Warning: edge 3231 - 3265 appears twice, correcting
+Warning: edge 1333 - 1299 appears twice, correcting
+Warning: edge 3228 - 3231 appears twice, correcting
+Warning: edge 1299 - 1296 appears twice, correcting
+Warning: edge 3227 - 3228 appears twice, correcting
+Warning: edge 1296 - 1295 appears twice, correcting
+Warning: edge 3225 - 3227 appears twice, correcting
+Warning: edge 1295 - 1293 appears twice, correcting
+Warning: edge 3221 - 3225 appears twice, correcting
+Warning: edge 1293 - 1289 appears twice, correcting
+Warning: edge 3275 - 3221 appears twice, correcting
+Warning: edge 1289 - 1343 appears twice, correcting
+Warning: edge 3198 - 3275 appears twice, correcting
+Warning: edge 1343 - 1267 appears twice, correcting
+Warning: edge 3201 - 3198 appears twice, correcting
+Warning: edge 1267 - 1269 appears twice, correcting
+Warning: edge 3194 - 3201 appears twice, correcting
+Warning: edge 1269 - 1262 appears twice, correcting
+Warning: edge 3184 - 3194 appears twice, correcting
+Warning: edge 1262 - 1252 appears twice, correcting
+Warning: edge 3182 - 3184 appears twice, correcting
+Warning: edge 1252 - 1251 appears twice, correcting
+Warning: edge 3189 - 3182 appears twice, correcting
+Warning: edge 1251 - 1257 appears twice, correcting
+Warning: edge 3178 - 3189 appears twice, correcting
+Warning: edge 1257 - 1246 appears twice, correcting
+Warning: edge 3174 - 3178 appears twice, correcting
+Warning: edge 1246 - 1242 appears twice, correcting
+Warning: edge 3169 - 3174 appears twice, correcting
+Warning: edge 1242 - 1236 appears twice, correcting
+Warning: edge 3170 - 3169 appears twice, correcting
+Warning: edge 1236 - 1238 appears twice, correcting
+Warning: edge 3159 - 3170 appears twice, correcting
+Warning: edge 1238 - 1226 appears twice, correcting
+Warning: edge 3160 - 3154 appears twice, correcting
+Warning: edge 1222 - 1228 appears twice, correcting
+Warning: edge 3156 - 3163 appears twice, correcting
+Warning: edge 1230 - 1224 appears twice, correcting
+Warning: edge 1936 - 1933 appears twice, correcting
+Warning: edge 2 - 4 appears twice, correcting
+41:11.880  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k24_grave_0041/f0080.png'
+
+Blender quit

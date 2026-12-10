@@ -1,0 +1,45 @@
+shot k09_ditch frames 41-69 step 1 res 1 fast 0
+chars 24 s, blender 1966 s, rendered 29
+ng: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+Warning: degenerated triangle detected, correcting
+10:54.049  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0050.png'
+12:00.995  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0051.png'
+13:08.581  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0052.png'
+14:16.057  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0053.png'
+15:23.954  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0054.png'
+16:32.009  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0055.png'
+17:40.173  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0056.png'
+18:48.661  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0057.png'
+19:57.587  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0058.png'
+21:06.391  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0059.png'
+22:15.281  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0060.png'
+23:24.694  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0061.png'
+24:34.281  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0062.png'
+25:44.162  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0063.png'
+26:54.199  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0064.png'
+28:04.219  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0065.png'
+29:14.416  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0066.png'
+30:24.681  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0067.png'
+31:34.828  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0068.png'
+32:45.154  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k09_ditch_0041/f0069.png'
+
+Blender quit

@@ -1,0 +1,33 @@
+shot k11_study frames 81-100 step 1 res 1 fast 0
+chars 25 s, blender 2021 s, rendered 20
+<string>:36: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:213: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+<string>:153: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:177: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:251: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+<string>:252: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+<string>:255: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:01.833  gpu.vulkan       | WARNING Unable to initialize a Vulkan 1.1 instance.
+02:01.422  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0081.png'
+03:43.014  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0082.png'
+05:23.688  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0083.png'
+07:04.069  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0084.png'
+08:43.852  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0085.png'
+10:23.013  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0086.png'
+12:02.456  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0087.png'
+13:41.983  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0088.png'
+15:21.294  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0089.png'
+17:01.121  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0090.png'
+18:40.535  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0091.png'
+20:20.252  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0092.png'
+22:00.215  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0093.png'
+23:40.458  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0094.png'
+25:20.536  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0095.png'
+27:00.574  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0096.png'
+28:41.003  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0097.png'
+30:20.723  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0098.png'
+32:00.742  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0099.png'
+33:41.014  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k11_study_0081/f0100.png'
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:31:17)
+
+Blender quit

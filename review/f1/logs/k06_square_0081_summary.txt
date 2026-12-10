@@ -1,0 +1,36 @@
+shot k06_square frames 81-105 step 1 res 1 fast 0
+chars 50 s, blender 2243 s, rendered 25
+ed in Blender 6.0
+<string>:177: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:251: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+<string>:252: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+<string>:255: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:02.061  gpu.vulkan       | WARNING Unable to initialize a Vulkan 1.1 instance.
+01:53.104  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0081.png'
+03:23.344  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0082.png'
+04:53.317  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0083.png'
+06:22.400  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0084.png'
+07:51.109  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0085.png'
+09:19.572  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0086.png'
+10:48.413  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0087.png'
+12:16.972  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0088.png'
+13:45.514  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0089.png'
+15:13.886  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0090.png'
+16:42.877  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0091.png'
+18:11.541  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0092.png'
+19:40.311  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0093.png'
+21:08.941  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0094.png'
+22:38.149  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0095.png'
+24:06.797  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0096.png'
+25:35.643  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0097.png'
+27:04.030  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0098.png'
+28:32.600  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0099.png'
+30:00.924  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0100.png'
+31:29.409  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0101.png'
+32:57.495  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0102.png'
+34:26.023  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0103.png'
+35:54.489  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0104.png'
+37:22.958  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k06_square_0081/f0105.png'
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:31:17)
+
+Blender quit

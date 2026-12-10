@@ -1,0 +1,33 @@
+shot k04_hills frames 41-62 step 1 res 1 fast 0
+chars 1 s, blender 1720 s, rendered 22
+<string>:36: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:89: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+<string>:251: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+<string>:252: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+<string>:255: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:05.678  gpu.vulkan       | WARNING Unable to initialize a Vulkan 1.1 instance.
+01:30.639  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0041.png'
+02:47.526  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0042.png'
+04:05.879  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0043.png'
+05:23.383  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0044.png'
+06:40.358  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0045.png'
+07:57.438  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0046.png'
+09:14.397  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0047.png'
+10:31.823  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0048.png'
+11:49.219  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0049.png'
+13:07.138  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0050.png'
+14:25.182  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0051.png'
+15:43.112  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0052.png'
+17:01.412  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0053.png'
+18:19.094  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0054.png'
+19:36.211  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0055.png'
+20:53.756  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0056.png'
+22:11.199  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0057.png'
+23:29.095  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0058.png'
+24:46.686  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0059.png'
+26:04.861  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0060.png'
+27:21.932  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0061.png'
+28:39.249  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k04_hills_0041/f0062.png'
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:31:17)
+
+Blender quit

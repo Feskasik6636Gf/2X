@@ -1,0 +1,36 @@
+shot k18_dig frames 41-66 step 1 res 1 fast 0
+chars 28 s, blender 1918 s, rendered 26
+string>:177: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+<string>:251: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+<string>:252: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+<string>:255: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:02.496  gpu.vulkan       | WARNING Unable to initialize a Vulkan 1.1 instance.
+01:36.323  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0041.png'
+02:55.205  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0042.png'
+04:10.501  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0043.png'
+05:24.374  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0044.png'
+06:37.552  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0045.png'
+07:50.810  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0046.png'
+09:04.955  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0047.png'
+10:19.572  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0048.png'
+11:33.901  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0049.png'
+12:47.759  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0050.png'
+14:01.370  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0051.png'
+15:13.891  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0052.png'
+16:26.697  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0053.png'
+17:39.075  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0054.png'
+18:51.666  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0055.png'
+20:03.717  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0056.png'
+21:14.805  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0057.png'
+22:25.932  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0058.png'
+23:36.960  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0059.png'
+24:48.028  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0060.png'
+25:59.396  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0061.png'
+27:11.046  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0062.png'
+28:22.280  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0063.png'
+29:33.456  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0064.png'
+30:44.818  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0065.png'
+31:56.495  render           | Saved: '/home/runner/work/2X/2X/.tmp/fr_k18_dig_0041/f0066.png'
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:31:17)
+
+Blender quit

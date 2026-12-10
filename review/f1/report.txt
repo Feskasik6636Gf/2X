@@ -1,0 +1,19 @@
+total 109704
+drwxr-xr-x  2 runner runner     4096 Dec 10 07:00 .
+drwxr-xr-x 15 runner runner     4096 Dec 10 06:57 ..
+-rw-r--r--  1 runner runner 84355327 Dec 10 07:00 kartofel_1080.mp4
+-rw-r--r--  1 runner runner 27969807 Dec 10 07:02 kartofel_phone.mp4
+  Integrated loudness:
+    I:         -14.8 LUFS
+    Threshold: -24.9 LUFS
+
+  Loudness range:
+    LRA:         3.4 LU
+    Threshold: -34.9 LUFS
+    LRA low:   -16.8 LUFS
+    LRA high:  -13.4 LUFS
+
+  True peak:
+    Peak:        1.3 dBFS
+[out#0/null @ 0x61337c408ec0] video:891KiB audio:13712KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame= 2194 fps=302 q=-0.0 Lsize=N/A time=00:01:13.13 bitrate=N/A speed=10.1x elapsed=0:00:07.25    
