@@ -5,6 +5,7 @@ on:
     paths: ["render/request.json"]
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: render
   cancel-in-progress: true
@@ -15,6 +16,7 @@ jobs:
       matrix: ${{ steps.m.outputs.matrix }}
       mode: ${{ steps.m.outputs.mode }}
       tag: ${{ steps.m.outputs.tag }}
+      reuse: ${{ steps.m.outputs.reuse }}
     steps:
       - uses: actions/checkout@v4
       - id: m
@@ -54,6 +56,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4   # chunks of an earlier run, then this run's re-rendered chunks overwrite them
+        if: needs.plan.outputs.reuse != ''
+        with: { pattern: "part-*", path: parts, merge-multiple: true, run-id: "${{ needs.plan.outputs.reuse }}", github-token: "${{ github.token }}" }
       - uses: actions/download-artifact@v4
         with: { pattern: "part-*", path: parts, merge-multiple: true }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
