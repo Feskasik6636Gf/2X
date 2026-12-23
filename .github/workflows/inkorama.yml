@@ -1,0 +1,54 @@
+# Renders one film on exactly ten runners. The input is encrypted; each runner makes a one-time key pair,
+# publishes the public half as an artifact name and gets the input key back encrypted to it.
+name: inkorama
+on:
+  push:
+    branches: [claude/inkorama-film]
+    paths: ["ink/request.json"]
+permissions:
+  contents: read
+concurrency: { group: inkorama, cancel-in-progress: true }
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix: { i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
+    env: { I: "${{ matrix.i }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: k
+        run: |
+          umask 077; openssl genpkey -algorithm X25519 -out "$RUNNER_TEMP/k.pem"
+          openssl pkey -in "$RUNNER_TEMP/k.pem" -pubout -outform DER -out "$RUNNER_TEMP/pub.der"
+          echo "pub=$(xxd -p -c 200 "$RUNNER_TEMP/pub.der")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: { name: "pub-${{ matrix.i }}-${{ steps.k.outputs.pub }}", path: "${{ runner.temp }}/pub.der", retention-days: 1 }
+      - name: Tools
+        run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install --break-system-packages -q playwright numpy soundfile scipy opencv-python-headless
+          mkdir -p ~/.cache/inkorama; cd ~/.cache/inkorama; npm init -y > /dev/null; npm i three@0.188.0 @fontsource/poppins@5.3.1 --no-audit --no-fund
+      - name: Get the input
+        run: |
+          umask 077; T="$RUNNER_TEMP"; K="ink/keys/$GITHUB_RUN_ID/$I"
+          for n in $(seq 120); do git fetch -q --depth 1 origin "$GITHUB_REF" && git cat-file -e "FETCH_HEAD:$K.key" 2>/dev/null && break; sleep 10; done
+          git show "FETCH_HEAD:$K.pub" > "$T/e.der"; git show "FETCH_HEAD:$K.key" > "$T/w"
+          openssl pkeyutl -derive -inkey "$T/k.pem" -peerkey "$T/e.der" -peerform DER | sha256sum | cut -c1-64 > "$T/s"
+          openssl enc -d -aes-256-cbc -pbkdf2 -in "$T/w" -out "$T/p" -pass "file:$T/s"
+          mkdir "$T/x"; openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in ink/bundle.enc -pass "file:$T/p" | tar xz -C "$T/x"
+      - name: Render
+        run: |
+          N=$(jq -r .name ink/request.json); F=$(jq .frames ink/request.json); cd "$RUNNER_TEMP/x"; mkdir -p "$GITHUB_WORKSPACE/done"
+          a=$((F*I/10)); b=$((F*(I+1)/10)); J=$(nproc); pids=()
+          for j in $(seq 0 $((J-1))); do
+            f0=$((a+(b-a)*j/J)); f1=$((a+(b-a)*(j+1)/J)); cp -r "$N" "w$j"
+            ( python3 inkorama-animation/scripts/render.py "w$j" video --jobs 1 --from "$(python3 -c "print($f0/25)")" --to "$(python3 -c "print($f1/25)")" && mv "w$j/out/picture.mp4" "$GITHUB_WORKSPACE/done/$(printf %06d_%06d "$f0" "$f1").mp4" ) & pids+=($!)
+          done
+          for p in "${pids[@]}"; do wait "$p"; done
+      - uses: actions/upload-artifact@v4
+        with: { name: "part-${{ matrix.i }}", path: done/, retention-days: 5, compression-level: 0, if-no-files-found: error }
+      - if: always()
+        run: rm -rf "$RUNNER_TEMP/x" "$RUNNER_TEMP/p" "$RUNNER_TEMP/s" "$RUNNER_TEMP/k.pem"
