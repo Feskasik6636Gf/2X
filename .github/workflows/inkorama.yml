@@ -41,8 +41,8 @@ jobs:
           mkdir "$T/x"; openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in ink/bundle.enc -pass "file:$T/p" | tar xz -C "$T/x"
       - name: Render
         run: |
-          N=$(jq -r .name ink/request.json); F=$(jq .frames ink/request.json); cd "$RUNNER_TEMP/x"; mkdir -p "$GITHUB_WORKSPACE/done"
-          a=$((F*I/10)); b=$((F*(I+1)/10)); J=$(nproc); pids=()
+          N=$(jq -r .name ink/request.json); F=$(jq .frames ink/request.json); O=$(jq '.first // 0' ink/request.json); cd "$RUNNER_TEMP/x"; mkdir -p "$GITHUB_WORKSPACE/done"
+          a=$((O+F*I/10)); b=$((O+F*(I+1)/10)); J=$(nproc); pids=()
           for j in $(seq 0 $((J-1))); do
             f0=$((a+(b-a)*j/J)); f1=$((a+(b-a)*(j+1)/J)); cp -r "$N" "w$j"
             ( python3 inkorama-animation/scripts/render.py "w$j" video --jobs 1 --from "$(python3 -c "print($f0/25)")" --to "$(python3 -c "print($f1/25)")" && mv "w$j/out/picture.mp4" "$GITHUB_WORKSPACE/done/$(printf %06d_%06d "$f0" "$f1").mp4" ) & pids+=($!)
