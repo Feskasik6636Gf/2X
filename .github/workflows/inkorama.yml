@@ -42,11 +42,11 @@ jobs:
       - name: Render
         timeout-minutes: 320
         run: |
-          N=$(jq -r .name ink/request.json); F=$(jq .frames ink/request.json); O=$(jq '.first // 0' ink/request.json); C=$(jq '.chunk // 100' ink/request.json); J=$(nproc); D="$GITHUB_WORKSPACE/done"; mkdir -p "$D"; cd "$RUNNER_TEMP/x"; pids=()
+          N=$(jq -r .name ink/request.json); F=$(jq .frames ink/request.json); O=$(jq '.first // 0' ink/request.json); C=$(jq '.chunk // 100' ink/request.json); J=$(nproc); L=$(jq '.list // [] | length' ink/request.json); jq -r '.list // [] | .[] | "\(.[0]) \(.[1])"' ink/request.json > "$RUNNER_TEMP/list"; if ((L>0)); then C=1; F=$L; O=0; fi; D="$GITHUB_WORKSPACE/done"; mkdir -p "$D"; cd "$RUNNER_TEMP/x"; pids=()
           # chunk k (C frames) belongs to runner k%10, so heavy and light scenes are spread evenly; the processes of a runner share its chunks
           for j in $(seq 0 $((J-1))); do cp -r "$N" "w$j"
-            ( for ((k=I;k*C<F;k+=10)); do mkdir "lock$k" 2>/dev/null || continue; f0=$((O+k*C)); f1=$((f0+C)); if ((f1>O+F)); then f1=$((O+F)); fi; t=$(date +%s)
-                for try in 1 2; do rm -rf "w$j/out"; if python3 inkorama-animation/scripts/render.py "w$j" video --jobs 1 --from "$(python3 -c "print($f0/25)")" --to "$(python3 -c "print($f1/25)")" > /dev/null; then mv "w$j/out/picture.mp4" "$D/$(printf %06d_%06d "$f0" "$f1").mp4"; break; fi; done
+            ( for ((k=I;k*C<F;k+=10)); do mkdir "lock$k" 2>/dev/null || continue; f0=$((O+k*C)); f1=$((f0+C)); if ((f1>O+F)); then f1=$((O+F)); fi; if ((L>0)); then read -r f0 f1 < <(sed -n "$((k+1))p" "$RUNNER_TEMP/list"); fi; t=$(date +%s)
+                for try in 1 2; do rm -rf "w$j/out"; if timeout -k 20 2400 python3 inkorama-animation/scripts/render.py "w$j" video --jobs 1 --from "$(python3 -c "print($f0/25)")" --to "$(python3 -c "print($f1/25)")" > /dev/null; then mv "w$j/out/picture.mp4" "$D/$(printf %06d_%06d "$f0" "$f1").mp4"; break; fi; done
                 echo "$f0-$f1 $(( $(date +%s)-t )) s"; done ) & pids+=($!)
           done
           for p in "${pids[@]}"; do wait "$p"; done
