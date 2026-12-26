@@ -5,7 +5,7 @@
   python3 scripts/rendern.py ORDNER bogen  [--entwurf]  je Plan 2 Standbilder -> bau/bogen_*.jpg
   python3 scripts/rendern.py ORDNER bilder [--entwurf]  Bilder malen, Teile von 40 Bildern, 4 Prozesse
   python3 scripts/rendern.py ORDNER film   [--entwurf]  Teile und Ton zusammenfuegen -> film.mp4
-Zusatz: --nur p03,p07   --neu (Platten der Auswahl neu, noetig nach Aenderungen an assets/)"""
+Zusatz: --nur p03,p07   --neu (platten: nach Aenderungen an assets/; bilder: nach Aenderungen an film.py oder engine/)"""
 import sys, os, json, subprocess, time, argparse, importlib.util
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HIER, '..', 'engine'), os.path.join(HIER, '..', 'assets')]
 
