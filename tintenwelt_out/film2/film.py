@@ -9,7 +9,7 @@ FIG.update(
     kapitaen=figur('mann', breite=1.16, bauch=.35, hut=('polizei', '#f4f6fb'), haar='kurz', haarfarbe='#e9e6f0', bart='voll', alt=.4, oben='jacke', obenfarbe='#24407a', innen='#f4efe6', untenfarbe='#232c50'))
 STURM = dict(wolkenfarbe='#39427e', sonne=(44, -46), kraft=.9, himmel=.40, oben='#14183c', unten='#414a86', himmelfarbe='#5b66c4', dunst=('#343c78', .020), sterne=False)
 MOEWE = .62
-SX, SY = 965, 236                      # Lampe im Bild von p12, aus dem Entwurf abgelesen
+SX, SY = 991, 182                      # Lampe im Bild von p12, aus der Platte abgelesen
 
 
 # ---------------------------------------------------------------- Kulissen
@@ -218,7 +218,7 @@ def p11(b):
 @plan(ab='Nacht', kulisse='insel_sturm', licht='nacht', lichtwerte=STURM, kamera=((4.5, -27, 3.2), (.2, 0, 5.0), 46), zoom=(1.0, 1.06), unschaerfe=.04, atmo='wind', boden='stein', treff='neunundneunzig',
       satz='Nacht neunundneunzig.', bild='Leuchtturm im Sturm, Lichtstrahl', person='-', emotion='-', aktion='Strahl kreist, Blitz', dinge='-', hintergrund='hohe Wellen', kam='Totale', lichtwort='Sturmnacht', ton='donner, Regen')
 def p12(b):
-    def s(g, t): u = (t - b.t0) / (b.t1 - b.t0); [EB.strahl(g, SX, SY, w0 + 40 * u, 1500, 6) for w0 in (168, -12)]
+    def s(g, t): u = (t - b.t0) / (b.t1 - b.t0); [EB.strahl(g, SX, SY - 27 * u, w0 + 40 * u, 1500, 6) for w0 in (168, -12)]
     b.ueber(s); b.regen(300); b.blitz(wort('neunundneunzig') + .55); b.plakette('Nacht 99', von=wort('neunundneunzig')); b.ton(wort('neunundneunzig'), 'plopp', -3)
 
 
@@ -275,7 +275,7 @@ def p19(b):
 @plan(ab='In', kulisse='bruecke', licht='lampe', lichtwerte=dict(sterne=False), kamera=((.0, -4.6, 1.25), (.0, -.4, 1.28), 42), zoom=(1.0, 1.07), unschaerfe=.25, atmo='regen_innen', boden='holz', treff='Sekunde',
       satz='In letzter Sekunde', bild='Kapitaen sieht das Licht und reisst das Steuerrad herum', person='Kapitaen, weisser Bart, Muetze', emotion='staunen -> bruellen', aktion='dreht das Rad', dinge='Steuerrad', hintergrund='Kommandobruecke', kam='halbnah', lichtwort='warme Lampe', ton='holzknarren, wusch')
 def p20(b):
-    t = wort('Sekunde'); w = lambda z: 0 if z < t - .1 else -190 * (1 - (1 - clamp((z - t + .1) / .75, 0, 1)) ** 2); q = b.figur('kapitaen', 0, -1.25, 4, 'halten', 'neutral'); q.pose(b.t0 - 1, 'halten', .01, lx=-.30, ly=.10, rx=.30, ry=.10, lh='faust', rh='faust'); q.mimik(b.t0 + .08, 'staunen'); q.pose(t - .12, 'halten', .30, yaw=-14, lean=-10, lx=-.42, ly=.36, rx=.12, ry=-.10, lh='faust', rh='faust'); q.mimik(t - .06, 'bruellen'); b.flach(steuerrad(w), 0, -1.45, .74, 1.42, von=b.t0); b.ton(t - .1, 'holzknarren', 3); b.ton(t, 'wusch')
+    t = wort('Sekunde'); w = lambda z: 0 if z < t - .1 else -190 * (1 - (1 - clamp((z - t + .1) / .75, 0, 1)) ** 2); q = b.figur('kapitaen', 0, -1.25, 4, 'halten', 'neutral'); q.pose(b.t0 - 1, 'halten', .01, lx=-.30, ly=.10, rx=.30, ry=.10, lh='faust', rh='faust'); q.mimik(b.t0 + .08, 'staunen'); q.pose(t - .12, 'halten', .30, yaw=-14, lean=-10, lx=-.20, ly=.40, rx=.12, ry=-.10, lh='faust', rh='faust'); q.mimik(t - .06, 'bruellen'); b.flach(steuerrad(w), 0, -1.45, .74, 1.42, von=b.t0); b.ton(t - .1, 'holzknarren', 3); b.ton(t, 'wusch')
 
 
 @plan(ab='dreht', kulisse='klippen', licht='nacht', lichtwerte=STURM, kamera=((4.4, -4.0, 1.6), (3.2, 8, 1.5), 48), zoom=(1.0, 1.05), unschaerfe=.08, atmo='meer', boden='stein', treff='ab', wackel=[(26.05, .007)],

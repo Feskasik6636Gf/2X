@@ -12,7 +12,7 @@ def lin3(c): return np.array([(q / 255 / 12.92 if q <= 10 else ((q / 255 + .055)
 def f3(c): return np.array(rgb(c), np.float32) / 255
 
 
-GRAD = {'tag': dict(belichtung=1.42, gelbgruen=.42), 'abend': dict(gelbgruen=.20), 'lampe': dict(belichtung=1.22), 'mond': dict(belichtung=1.62, ton=(1.16, 1.0, .90)), 'nacht': dict(belichtung=1.25, ton=(1.0, .97, 1.08)), 'zimmer': dict(gelbgruen=.10)}      # Entwicklung je Stimmung, gemessen gegen style.json; wirkt ohne neues Rendern
+GRAD = {'tag': dict(belichtung=1.42, gelbgruen=.42), 'abend': dict(gelbgruen=.20), 'lampe': dict(belichtung=1.22), 'mond': dict(belichtung=1.95, ton=(1.18, 1.0, .92)), 'nacht': dict(belichtung=1.55, ton=(1.18, 1.02, 1.0)), 'zimmer': dict(gelbgruen=.10)}      # Entwicklung je Stimmung, gemessen gegen style.json; wirkt ohne neues Rendern
 
 
 def entwickeln(x, st):

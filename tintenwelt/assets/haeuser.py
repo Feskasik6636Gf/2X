@@ -1,5 +1,5 @@
 """Haeuser, Laeden, Strasse. haus() baut jede Fassade aus Werten; vorn = Richtung Kamera (-y)."""
-import math, random
+import math, random, skia
 from welt import *
 from natur import blumen, busch, hecke
 import zeichnen as Z
@@ -53,13 +53,13 @@ def haustuer(x, z=0, b=.9, h=2.05, farbe='#2f6f9a', y=0, stufen=1, offen=0, glas
     if nummer: tafel(x + b / 2 + .28, y - .03, z + 1.6, .22, .17, schriftzug(str(nummer), '#1f3f8a'), ('nr', nummer), .02)
 
 
-def dach(b, t, z, h=1.3, farbe='#c65a35', ueber=.28, y=0):
+def dach(b, t, z, h=1.3, farbe='#c65a35', ueber=.28, y=0, wand=None):
     """Satteldach, First parallel zur Strasse, Ziegelreihen als echte Stufen."""
     l = math.hypot(t / 2 + ueber, h); n = max(5, int(l / .24)); w = math.degrees(math.atan2(h, t / 2 + ueber)); m = ziegel(farbe, Z.dunkel(farbe, .14), Z.dunkel(farbe, .42), .22, 9, .02, .8, 'xz', 0, .4)
     for s in (-1, 1):
         with ort(0, y + s * (t / 2 + ueber) + 0, z - ueber * h / (t / 2 + ueber) * 1.0, 0 if s < 0 else 180, rx=w):
             for i in range(n): kasten(0, l * (i + .5) / n, .02 + .0, b + 2 * ueber, l / n * 1.25, .055, m, .02, rot=(3.2, 0, 0))
-    kasten(0, y, z + h - .02, b + 2 * ueber, .2, .1, matt(Z.dunkel(farbe, .1), .8), .04); prisma([(-t / 2, 0), (t / 2, 0), (0, h - .06)], b - .02, matt(PUTZ[2]), -b / 2 + .01, y, z, (0, 0, 90), 0) if True else None
+    kasten(0, y, z + h - .02, b + 2 * ueber, .2, .1, matt(Z.dunkel(farbe, .1), .8), .04); prisma([(-t / 2, 0), (t / 2, 0), (0, h - .06)], b - .02, matt(wand or PUTZ[2], .9, .06, 1.2), b / 2 - .01, y, z, (0, 0, 90), 0)          # Giebel: gedreht waechst die Dicke nach -x
 
 
 def markise(x, z, b, c1='#c8352a', c2='#fbf4e8', t=.85, y=0):
@@ -102,7 +102,7 @@ def haus(x=0, y=0, rot=0, b=6., t=5., stock=2, farbe=None, laden_farbe=None, dac
         if balkon and stock > 1:
             kasten(0, -.4, geschoss + .02, b * .5, .85, .1, matt('#d9cfb8'), .02); g = matt('#2a2540', .5); kasten(0, -.80, geschoss + .92, b * .5, .04, .04, g, .01); [zyl(-b * .25 + i * .13, -.80, geschoss + .1, .011, .84, g, seg=8, rund=0) for i in range(int(b * .5 / .13) + 1)]
         if flach: kasten(0, t / 2, H, b + .1, t + .1, .35, matt(Z.hell(c, .3)), .03)
-        else: dach(b, t, H + .04, dach_h, dachfarbe, y=t / 2); kasten(b * .28, t * .62, H + dach_h * .5, .55, .45, 1.15, ziegel('#b5583c', '#9a4630', '#d9c4ae', .22, .08, .012), .02); kasten(b * .28, t * .62, H + dach_h * .5 + 1.13, .65, .55, .08, matt('#d9cfb8'), .02); [zyl(b * .28 + u * .13, t * .62, H + dach_h * .5 + 1.2, .08, .2, matt('#c65a35')) for u in (-1, 1)]
+        else: dach(b, t, H + .04, dach_h, dachfarbe, y=t / 2, wand=farbe); kasten(b * .28, t * .62, H + dach_h * .5, .55, .45, 1.15, ziegel('#b5583c', '#9a4630', '#d9c4ae', .22, .08, .012), .02); kasten(b * .28, t * .62, H + dach_h * .5 + 1.13, .65, .55, .08, matt('#d9cfb8'), .02); [zyl(b * .28 + u * .13, t * .62, H + dach_h * .5 + 1.2, .08, .2, matt('#c65a35')) for u in (-1, 1)]
         zyl(b / 2 - .28, -.06, 0, .045, H, metall('#8f8a96', .5), seg=10, rund=0)      # Regenrohr
 
 
@@ -170,3 +170,46 @@ def brunnen(x, y, z=0, r=.75, dach_=True):
 
 def turm(x, y, z=0, h=11, b=2.4):
     c = bruchstein('#d6bf96', '#9a8462', 1.4); kasten(x, y, z, b, b, h, c, .04); [kasten(x, y, z + q, b + .3, b + .3, .22, matt('#e6d9bd'), .04) for q in (h * .62, h - .1)]; zyl(x, y - b / 2 - .02, z + h * .5, .55, .05, matt('#fbf6ea', .5), rot=(90, 0, 0), seg=40, mitte=False); [kasten(x + math.sin(a) * .2, y - b / 2 - .09, z + h * .5 - .02 + math.cos(a) * .2, .05, .02, .42, matt('#2c2350'), .005, rot=(0, math.degrees(a), 0)) for a in (.5, 2.4)]; [kasten(x + u * .45, y - b / 2 + .05, z + h * .7, .42, .2, 1.3, matt('#2b2440'), .02) for u in (-1, 1)]; dreh(x, y, z + h + .1, [(b * .78, 0), (b * .74, .1), (0, 2.4)], matt('#b5553a', .8, .1), 4, (0, 0, 45))
+
+
+def aussentreppe(x=0, y=0, z=0, hoehe=2.5, breite=.9, rot=0, farbe='#d8ccb4', gelaender='#2f6a4a', podest=1.1):
+    """Treppe an der Hauswand, steigt nach +x bis zum Podest. y = Mitte der Treppe, Wand liegt dahinter. Wirft mit tiefer Sonne den grossen Schatten wie in 03 14:36."""
+    with ort(x, y, z, rot):
+        n = max(4, round(hoehe / .19)); s, a = hoehe / n, .25; st = matt(farbe, .85, .06, 3); m = matt(gelaender, .5, 0); L = n * a; v = -breite / 2 + .05
+        for i in range(n): kasten(i * a + a / 2, 0, max(0, i * s - .26), a + .02, breite, s + min(i * s, .26), st, .012)
+        kasten(L + podest / 2, 0, hoehe - .14, podest, breite, .14, st, .015); [prisma([(L + podest - .12, hoehe - .14), (L + podest - .02, hoehe - .14), (L + podest - .75, hoehe - .95), (L + podest - .82, hoehe - .92)], .07, holz('#6b4326', 'x'), 0, q, 0) for q in (v + .02, breite / 2 - .12)]
+        rohr([(.1, v, .95), (L, v, hoehe + .95), (L + podest - .04, v, hoehe + .95)], .028, m); [kasten(i * a + a / 2, v, i * s + s, .028, .028, .86, m, .004) for i in range(n)]; [kasten(L + .02 + q * podest / 6, v, hoehe, .028, .028, .95, m, .004) for q in range(7)]
+        kasten(L + podest - .04, 0, hoehe + .92, .05, breite - .1, .05, m, .01); [kasten(L + podest - .04, v + (breite - .1) * q / 5, hoehe, .028, .028, .95, m, .004) for q in range(6)]
+
+
+def nachtstadt(y=26, breite=90, reihen=3, z=0, seed=1, wand='#54489a', ufer=True, boden_licht=True):
+    """Grosse Stadt bei Nacht: Reihen von Haeusern voller leuchtender Fenster, unten helle Laeden, davor Ufermauer und Wasser (01 1:58)."""
+    R = random.Random(seed); LF = ['#ffe58f', '#fff6d2', '#fff6d2', '#ffd06a', '#e6deff', '#a99af4', '#ffb3c4']; DF = ['#2b2470', '#352c84', '#5a4cb4']
+    def front(nr, et, sp, w):
+        r = random.Random(nr * 7 + 1)
+        def malen(g, b, h):
+            g.clear(Z.farbe(w)); fb, fh = b / sp, h / (et + .5)
+            for i in range(et):
+                g.drawRect(skia.Rect.MakeXYWH(0, fh * (i + .5) - 2, b, 3), Z.P(Z.dunkel(w, .2)))
+                for k in range(sp):
+                    an = r.random() < .70; c = r.choice(LF) if an else r.choice(DF); q = skia.Rect.MakeXYWH(fb * (k + .22), fh * (i + .62), fb * .56, fh * .66); g.drawRect(q, Z.P(c)); g.drawRect(skia.Rect.MakeXYWH(q.centerX() - 1.2, q.top(), 2.4, q.height()), Z.P(w)); g.drawRect(skia.Rect.MakeXYWH(q.left(), q.centerY() - 1.2, q.width(), 2.4), Z.P(w))
+        return malen
+    def auslage(nr, w):
+        r = random.Random(nr * 13 + 5)
+        def malen(g, b, h):
+            g.clear(Z.farbe(w)); bunt = ('#d9342a', '#2f6fb8', '#e9b23a', '#3c8a6a', '#7a3a9a', '#ffffff', '#e88a4a')
+            for i in range(3):
+                y = h * (.34 + .24 * i); g.drawRect(skia.Rect.MakeXYWH(b * .04, y, b * .62, 4), Z.P('#a8713e')); q = b * .05
+                while q < b * .62: d = r.uniform(.035, .07) * b; e = r.uniform(.10, .19) * h; g.drawRoundRect(skia.Rect.MakeXYWH(q, y - e, d * .8, e), 3, 3, Z.P(r.choice(bunt))); q += d
+            g.drawRect(skia.Rect.MakeXYWH(b * .72, h * .10, b * .2, h * .9), Z.P('#5a3f86')); g.drawRect(skia.Rect.MakeXYWH(b * .745, h * .17, b * .15, h * .5), Z.P('#fff3cf'))
+            for u in (0, .35, .68, .985): g.drawRect(skia.Rect.MakeXYWH(b * u, 0, b * .014 + 2, h), Z.P('#4a3a8a'))
+        return malen
+    for r in range(reihen):
+        x = -breite / 2 + R.uniform(-2, 0); k = 0
+        while x < breite / 2:
+            b = R.choice((4.2, 5.4, 6.6)); et = R.randint(5, 7) + r; h = et * 1.32 + .7; v = R.randrange(9); w = R.choice((wand, '#6458a6', '#4c4292', '#5e5aa8')); yy = y + r * 7; zz = z + r * 2.6
+            kasten(x + b / 2, yy + 2, zz, b, 4, h, matt(w, .9), .02); flaeche(x + b / 2, yy - .03, zz + h / 2, b, h, bild(f'ns{v}{et}{b}{w}', int(b * 64), int(h * 64), front(v, et, int(b / 1.05), w), .8, 1.15))
+            prisma([(-.15, h), (b + .15, h), (b - .7, h + 1.1), (.7, h + 1.1)], 4.2, matt('#2c2a6c', .8), x, yy - .1, zz); kasten(x + b * R.uniform(.25, .75), yy + 1, zz + h + .5, .5, .5, 1.3, matt('#5a4aa0', .9), .02)
+            if r == 0 and boden_licht: lw = R.choice(('#ffd98a', '#ffc46a', '#fff0c0', '#ffb59a')); la = R.randrange(6); flaeche(x + b / 2, yy - .10, zz + .74, b - .4, 1.32, bild(f'na{la}{lw}{b}', int(b * 90), 120, auslage(la, lw), .8, 1.3)); kasten(x + b / 2, yy - .5, zz + 1.35, b - .3, .8, .1, matt(R.choice(('#c8352a', '#2f7f86', '#7a3a9a')), .7), .02)
+            x += b + .06; k += 1
+    if ufer: kasten(0, y - 3.5, z - 2.2, breite, 6.6, 2.2, bruchstein('#7c70c8'), .03); kasten(0, y - 6.75, z - .05, breite, .3, .5, matt('#8478d6', .8), .04); [laterne(q, y - 6.2, z, an=True) for q in range(-int(breite / 2) + 4, int(breite / 2), 9)]

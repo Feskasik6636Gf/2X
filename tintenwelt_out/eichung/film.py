@@ -13,7 +13,7 @@ def W():
 
 @kulisse
 def e_haus():
-    W(); boden(80, 80); haus(0, 4.6, -14, 9.5, 6, 2, '#f7c95c', '#4f8f62', seed=3, tuer=False); wiese(-9, 9, -3, 3.4, 420, 3); zaun(8.5, 3.0, 5, .8); haus(12.5, 9, -20, 6, 5, 2, '#efe6d0', '#c8352a', seed=6); baum(-8.5, 5, 0, 4, seed=3); wald(-22, 22, 24, 22, 3); baum(-6.6, -2.4, 0, 5.2, seed=5); baum(-9.5, -1.0, 0, 6, seed=8); zaun(6.2, 1.9, 4, .9)
+    W(); boden(80, 80); haus(0, 4.6, -14, 9.5, 6, 2, '#f7c95c', '#4f8f62', seed=3, tuer=False); aussentreppe(-4.9, 5.05, 0, 2.5, .9, -14); wiese(-9, 9, -3, 3.4, 420, 3); zaun(8.5, 3.0, 5, .8); haus(12.5, 9, -20, 6, 5, 2, '#efe6d0', '#c8352a', seed=6); baum(-8.5, 5, 0, 4, seed=3); wald(-22, 22, 24, 22, 3); baum(-7.6, -1.2, 0, 5.2, seed=5); zaun(7.6, 1.9, 4, .9)
 
 
 @kulisse
@@ -52,6 +52,10 @@ def e_auto():
 
 
 @kulisse
+def e_stadt(): W(); nachtstadt(24, 80, 3, 0, 4); boden(120, 26, welt.wasser('#2c2a86', 5.), 5, -1.7); welt.kasten(0, -.9, .55, 60, .5, .16, welt.matt('#7a6ccc', .85, .05, 2), .04); [welt.kasten(q * 1.1 - 12, -.9, -.1, .16, .2, .66, welt.matt('#6a5cbc', .85), .03) for q in range(22)]
+
+
+@kulisse
 def e_nacht():
     W(); strasse(46, 4.6, 0, 2.4); haus(-6.3, 4.8, 0, 6.2, 5, 3, '#e9a46c', '#2f7f86', shop=('KINO', '#7a3a9a'), seed=3, licht=.55); haus(0, 4.8, 0, 6.2, 5, 3, '#f0cf6a', '#c22e22', shop=('BÄCKEREI', '#c8702a'), seed=5, licht=.5); haus(6.3, 4.8, 0, 6.2, 5, 2, '#9fb58c', '#2f6fb8', seed=9, licht=.6); laterne(-2.9, 3.0, .12, an=True); laterne(3.6, 3.0, .12, an=True); bank(5.3, 3.3, .12, 0); baum(8.8, 3.0, .12, 3.2, seed=4)
 
@@ -62,8 +66,8 @@ def e(name, i, **k):
     return d
 
 
-@e('haus', 0, kulisse='e_haus', licht='tag', lichtwerte=dict(sonne=(36, -46), belichtung=1.15), kamera=((-.8, -6.4, 1.7), (.2, 4, 2.0), 52), unschaerfe=.06)
-def _(b): q = b.figur('rot', x=.9, y=.5, yaw=-55, mimik='wach', k=.92); q.pose(-1, 'zeigen_l', .01, yaw=-35, lx=-.6, ly=-.05)
+@e('haus', 0, kulisse='e_haus', licht='tag', lichtwerte=dict(sonne=(34, -52), belichtung=1.12), kamera=((4.6, -5.6, 1.5), (-.9, 4, 2.05), 54), unschaerfe=.06)
+def _(b): q = b.figur('rot', x=.95, y=1.2, yaw=-55, mimik='wach', k=.92); q.pose(-1, 'zeigen_l', .01, yaw=-35, lx=-.6, ly=-.05)
 @e('strasse', 1, kulisse='e_strasse', licht='tag', lichtwerte=dict(sonne=(34, -50), belichtung=1.15), kamera=((-.4, -7.0, 1.7), (-.2, 3, 1.55), 50), unschaerfe=.06)
 def _(b): b.figur(figur('teen', haar='buerste', haarfarbe='#2a2040', oben='shirt', obenfarbe='#d8301f', unten='shorts', untenfarbe='#f4f1ea'), x=.55, y=1.35, z=.12, yaw=-14, pose='huefte')
 @e('platz', 2, kulisse='e_platz', licht='tag', lichtwerte=dict(sonne=(42, -45)), kamera=((0, -7.2, 1.6), (0, 4, 1.75), 54), unschaerfe=.08)
@@ -72,16 +76,16 @@ def _(b): b.menge(7, -6.2, 6.2, 2.4, 4.0, 5); b.figur('held', x=-.9, y=.3, yaw=1
 def _(b): q = b.figur('held', x=-.55, y=-1.35, yaw=8, pose='offen'); q.pose(-1, 'offen', .01, yaw=8, hy=.24, lx=-.66, ly=.02, rx=.66, ry=.06, lfx=-.26, rfx=.26)
 @e('kueche', 4, kulisse='e_kueche', licht='zimmer', lichtwerte=dict(sonne=(34, -56), belichtung=.82), kamera=((.4, -4.6, 1.5), (0, -.6, 1.05), 50), unschaerfe=.10)
 def _(b): b.figur(figur('frau', haar='locken', haarfarbe='#c9462a', oben='kleid', obenfarbe='#e8b43a', schmuck=('schuerze',)), x=-.35, y=-1.0, yaw=22, mimik='muede', pose='huefte'); b.figur('held', x=.65, y=-1.1, yaw=-30, k=.8)
-@e('kind', 5, kulisse='e_kind', licht='mond', kamera=((.5, -4.4, 1.35), (.1, -.6, .95), 48), unschaerfe=.10)
+@e('kind', 5, kulisse='e_kind', licht='mond', lichtwerte=dict(himmel=1.0), kamera=((.5, -4.4, 1.35), (.1, -.6, .95), 48), unschaerfe=.10)
 def _(b): b.figur('held', x=.55, y=-1.35, yaw=-10, mimik='muede')
 @e('bus', 6, kulisse='e_bus', licht='tag', lichtwerte=dict(sonne=(42, -40)), kamera=((1.6, -8.4, 1.8), (.6, 2, 1.45), 48), unschaerfe=.05)
 def _(b): q = b.figur('held', x=3.0, y=2.25, z=.12, yaw=-12); q.sitz(-1, .36, 'sitzen', .01, yaw=-12); r = b.figur(figur('frau', haar='dutt', haarfarbe='#7a5ab8', oben='mantel', obenfarbe='#6a4a9a', hut=('kappe', '#6a4a9a')), x=3.85, y=2.25, z=.12, yaw=-16, mimik='skeptisch'); r.sitz(-1, .36, 'sitzen', .01, yaw=-16)
-@e('roller', 7, kulisse='e_roller', licht='tag', lichtwerte=dict(sonne=(40, 44)), kamera=((0, -7.6, 1.6), (.1, 4, 1.9), 50), unschaerfe=.03)
-def _(b): b.figur('held', x=-2.4, y=-.7, yaw=40, mimik='cool', pose='huefte')
+@e('roller', 7, kulisse='e_roller', licht='tag', lichtwerte=dict(sonne=(40, 44)), kamera=((-1.2, -6.2, 1.25), (.5, 4, 1.95), 50), unschaerfe=.03)
+def _(b): q = b.figur(figur('teen', haar='kurz', haarfarbe='#7a4a22', oben='jacke', obenfarbe='#1f3a7a', hut=('kappe', '#1f3a7a')), x=.06, y=-.42, z=.26, yaw=82, mimik='cool'); q.sitz(-1, .43, 'sitzen_seite', .01, yaw=82, rx=.86, ry=.34, lx=.88, ly=.30, rh='faust', lh='faust', lean=6)
 @e('auto', 8, kulisse='e_auto', licht='tag', lichtwerte=dict(sonne=(44, -42)), kamera=((.2, -5.6, 1.5), (.4, 1, 1.05), 48), unschaerfe=.08)
 def _(b): b.figur(figur('mann', haar='stachel', haarfarbe='#6b3410', oben='hoodie', obenfarbe='#2f8f5a', zweit='#e9882a', brille=('rund', '#e9a42e')), x=-.75, y=-1.5, yaw=14, pose='offen', mimik='grinsen')
-@e('nacht', 9, kulisse='e_nacht', licht='nacht', kamera=((-.4, -5.4, 1.45), (.1, 2, 1.45), 50), unschaerfe=.10)
-def _(b): b.figur('held', x=-.55, y=-.6, yaw=16, pose='stehen', mimik='wach'); b.figur('rot', x=.75, y=-.5, yaw=-24, pose='huefte', mimik='skeptisch')
+@e('nacht', 9, kulisse='e_stadt', licht='nacht', kamera=((-.6, -7.6, 1.9), (0, 6, 2.75), 52), unschaerfe=.0)
+def _(b): b.figur('held', x=-1.3, y=-1.6, yaw=150, pose='stehen'); b.figur('rot', x=.1, y=-1.6, yaw=200, pose='stehen')
 
 
 # ---------------------------------------------------------------- Bewegung: gehen, rennen, reden, greifen
@@ -95,5 +99,5 @@ def _(b):
     q = b.figur('held', x=0, y=.2, yaw=12, mimik='cool'); t = b.t0; q.sprich(t + .1, t + 1.7, [.55 + .45 * math.sin(i * 1.9) * math.sin(i * .7 + 1) for i in range(60)]); q.pose(t + .35, 'offen', .30, yaw=16); q.pose(t + 1.15, 'zeigen_hoch', .28, yaw=4); q.mimik(t + 1.1, 'grinsen')
 @e('greifen', 13, bis=28., kulisse='e_kueche', licht='zimmer', lichtwerte=dict(sonne=(34, -56)), kamera=((.1, -4.2, 1.3), (0, -.6, 1.05), 44), unschaerfe=.15)
 def _(b):
-    q = b.figur('held', x=-.42, y=-1.5, yaw=30, mimik='wach'); g = b.t0 + .62; q.pose(b.t0 + .25, 'stehen', .34, yaw=38, lean=10, rx=.60, ry=.40, rh='offen', nick=12); q.pose(g, '', .06, rh='griff'); q.ding(g, 'r', RQ.apfel()); q.pose(g + .12, 'halten_r', .32, yaw=22, rx=.34, ry=-.12, rh='griff', rding=RQ.apfel()); q.mimik(g + .3, 'froh'); q.pose(g + .75, 'essen', .26, yaw=16, rding=RQ.apfel(), rh='griff')
-    b.flach(lambda g_: RQ.kiste_flach(g_) if hasattr(RQ, 'kiste_flach') else (tinte(g_, rechteck(-.34, -1.02, .68, 1.02, .03), P('#c9965c'), .02), strich(g_, [(-.34, -.52), (.34, -.52)], .014), g_.drawPath(rechteck(-.30, -.98, .6, .06, .02), P('#e6bd86', .8))), .42, -1.42, 0, 1.); b.flach(lambda g_: RQ.apfel()(g_), .40, -1.44, .56, 1., bis=g + .001, schatten=0)
+    q = b.figur('held', x=-.42, y=-1.5, yaw=30, mimik='wach'); g = b.t0 + .62; q.pose(b.t0 + .25, 'stehen', .34, yaw=38, lean=10, rx=.60, ry=.22, rh='offen', nick=12); q.pose(g, '', .06, rh='griff'); q.ding(g, 'r', RQ.apfel()); q.pose(g + .12, 'halten_r', .32, yaw=22, rx=.34, ry=-.12, rh='griff', rding=RQ.apfel()); q.mimik(g + .3, 'froh'); q.pose(g + .75, 'essen', .26, yaw=16, rding=RQ.apfel(), rh='griff')
+    b.flach(lambda g_: RQ.kiste_flach(g_) if hasattr(RQ, 'kiste_flach') else (tinte(g_, rechteck(-.34, -1.02, .68, 1.02, .03), P('#c9965c'), .02), strich(g_, [(-.34, -.52), (.34, -.52)], .014), g_.drawPath(rechteck(-.30, -.98, .6, .06, .02), P('#e6bd86', .8))), .42, -1.42, 0, 1.); b.flach(lambda g_: RQ.apfel()(g_),   .20, -1.52, .625, 1., bis=g + .001, schatten=0)
