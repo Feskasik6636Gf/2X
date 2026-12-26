@@ -6,7 +6,7 @@ from haeuser import tafel
 from natur import topfpflanze
 
 
-def tisch(x, y, z=0, b=1.5, t=.85, h=.68, farbe='#c98f52', rot=0, decke=None, rund_=False):
+def tisch(x, y, z=0, b=1.5, t=.85, h=.62, farbe='#c98f52', rot=0, decke=None, rund_=False):
     with ort(x, y, z, rot):
         m, mz = holz(farbe, 'x'), holz(farbe, 'z')
         if rund_: zyl(0, 0, h - .05, b / 2, .05, m, seg=40); zyl(0, 0, 0, .05, h, mz); zyl(0, 0, 0, .3, .04, mz)
@@ -17,7 +17,7 @@ def tisch(x, y, z=0, b=1.5, t=.85, h=.68, farbe='#c98f52', rot=0, decke=None, ru
             q = bild(('decke', decke), 512, 512, malen if isinstance(decke[1], str) else decke[1], .9); flaeche(0, 0, h + .006, b + .06, t + .06, q, (0, 0, 0), (round(b / .5), max(1, round(t / .5)))); flaeche(0, -t / 2 - .032, h - .10, b + .06, .21, q, (90, 0, 0), (round(b / .5), .42)); [flaeche(u * (b / 2 + .032), 0, h - .10, t + .06, .21, q, (90, 0, u * 90), (max(1, round(t / .5)), .42)) for u in (-1, 1)]
 
 
-def stuhl(x, y, z=0, rot=0, farbe='#b9763a', sitz='#e9b23a', h=.43):
+def stuhl(x, y, z=0, rot=0, farbe='#b9763a', sitz='#e9b23a', h=.31):
     with ort(x, y, z, rot):
         m, mz = holz(farbe, 'x'), holz(farbe, 'z'); kasten(0, 0, h - .04, .44, .42, .045, m, .015); sitz and kasten(0, 0, h, .39, .37, .05, stoff(sitz), .022)
         for u in (-1, 1): kasten(u * .18, -.17, 0, .045, .045, h - .02, mz, .01); kasten(u * .18, .19, 0, .045, .045, h + .52, mz, .01, rot=(-4, 0, 0))
@@ -26,8 +26,8 @@ def stuhl(x, y, z=0, rot=0, farbe='#b9763a', sitz='#e9b23a', h=.43):
 
 def sofa(x, y, z=0, b=1.9, rot=0, farbe='#3f8f9a', kissen=('#f2b82e', '#e8704a')):
     with ort(x, y, z, rot):
-        s, d = stoff(farbe), stoff(Z.dunkel(farbe, .12)); kasten(0, .05, .10, b, .8, .28, d, .06, seg=3); n = max(1, round((b - .4) / .75)); q = (b - .42) / n; [kasten(-b / 2 + .21 + q * (i + .5), -.03, .34, q - .02, .70, .17, s, .065, seg=3) for i in range(n)]; [kasten(-b / 2 + .21 + q * (i + .5), .30, .46, q - .02, .24, .46, s, .09, rot=(-9, 0, 0), seg=3) for i in range(n)]
-        [kasten(u * (b / 2 - .11), .0, .10, .23, .82, .52, s, .09, seg=3) for u in (-1, 1)]; [zyl(u * (b / 2 - .15), v * .3 + .05, 0, .03, .11, holz('#6b4226', 'z')) for u in (-1, 1) for v in (-1, 1)]; [kasten(u * (b / 2 - .42), .12, .52, .36, .12, .34, stoff(c), .06, rot=(-16, u * 9, 0), seg=3) for u, c in zip((-1, 1), kissen)]
+        s, d = stoff(farbe), stoff(Z.dunkel(farbe, .12)); kasten(0, .05, .07, b, .8, .20, d, .06, seg=3); n = max(1, round((b - .4) / .75)); q = (b - .42) / n; [kasten(-b / 2 + .21 + q * (i + .5), -.03, .22, q - .02, .70, .16, s, .065, seg=3) for i in range(n)]; [kasten(-b / 2 + .21 + q * (i + .5), .30, .34, q - .02, .24, .46, s, .09, rot=(-9, 0, 0), seg=3) for i in range(n)]
+        [kasten(u * (b / 2 - .11), .0, .07, .23, .82, .45, s, .09, seg=3) for u in (-1, 1)]; [zyl(u * (b / 2 - .15), v * .3 + .05, 0, .03, .11, holz('#6b4226', 'z')) for u in (-1, 1) for v in (-1, 1)]; [kasten(u * (b / 2 - .42), .12, .39, .36, .12, .34, stoff(c), .06, rot=(-16, u * 9, 0), seg=3) for u, c in zip((-1, 1), kissen)]
 
 
 def sessel(x, y, z=0, rot=0, farbe='#d9822e'): sofa(x, y, z, 1.02, rot, farbe, ())
@@ -48,7 +48,7 @@ def bild_wand(x, y, z, b=.55, h=.42, motiv='berge', rahmen='#8a5530', rot=0, see
     def blume(g, w, k): g.clear(Z.farbe('#fbeccb')); g.drawPath(Z.poly([(w * .5, k * .5), (w * .5, k * .92)], False), Z.P('#4c8a34', 1, k * .04)); [g.drawPath(Z.kreis(w * .5 + math.cos(i * 1.047) * k * .15, k * .38 + math.sin(i * 1.047) * k * .15, k * .11), Z.P('#e8604a')) for i in range(6)]; g.drawPath(Z.kreis(w * .5, k * .38, k * .1), Z.P('#ffd24a'))
     def portraet(g, w, k): import puppe as PU; g.clear(Z.farbe(['#e9c08a', '#a9c7d6', '#d7a9b8'][seed % 3])); g.translate(w / 2, k * 1.55); s = k * .58; g.scale(s, s); PU.zeichne(g, PU.figur(['mann', 'frau', 'alt', 'kind'][seed % 4], haar=['kurz', 'bob', 'dutt', 'zoepfe'][seed % 4], oben='hemd', obenfarbe=['#4a6fa8', '#c45a7a', '#5a8a6a'][seed % 3], beine=.3, mass=1), {}, PU.mimik('cool'))
     def boot(g, w, k): g.clear(Z.farbe('#aee0ea')); g.drawPath(Z.rechteck(0, k * .6, w, k * .5), Z.P('#2f86b0')); g.drawPath(Z.poly([(w * .3, k * .6), (w * .72, k * .6), (w * .62, k * .74), (w * .38, k * .74)]), Z.P('#c8402e')); g.drawPath(Z.poly([(w * .5, k * .15), (w * .5, k * .56), (w * .72, k * .56)]), Z.P('#ffffff'))
-    f = dict(berge=berge, blume=blume, portraet=portraet, boot=boot).get(motiv, motiv); tafel(x, y, z, b, h, f, ('bildw', str(motiv), seed), .035, rahmen, rot)
+    f = dict(berge=berge, blume=blume, portraet=portraet, boot=boot).get(motiv, motiv); tafel(x, y - .042, z, b, h, f, ('bildw', getattr(motiv, '__qualname__', motiv), seed), .035, rahmen, rot)
 
 
 def uhr(x, y, z, r=.17, stunde=10, minute=10, farbe='#c8352a'):
@@ -166,4 +166,4 @@ def ball(x, y, z=0, r=.12, farbe='#e8702a', streifen=True): kugel(x, y, z + r, r
 def eimer(x, y, z=0, farbe='#4f8fc0', r=.14, h=.26): dreh(x, y, z, [(0, 0), (r * .75, 0), (r, h), (r * 1.06, h), (r * 1.06, h - .02), (r * .94, h - .02), (r * .7, .02), (0, .02)], matt(farbe, .4)); rohr([(x - r, y, z + h - .02), (x - r * .8, y - .02, z + h + .1), (x, y - .03, z + h + .15), (x + r * .8, y - .02, z + h + .1), (x + r, y, z + h - .02)], .007, metall())
 def staffelei_tafel(x, y, z, b=2.6, h=1.1, malen=None, name='tafel'):
     def leer(g, w, k): g.clear(Z.farbe('#2f5d4e')); [Z.text(g, s, w * (.2 + .3 * i), k * (.35 + .2 * (i % 2)), k * .13, '#f2f5ee', 'hand') for i, s in enumerate(('a² + b²', '7 × 8 = 56', 'Hausaufgabe'))]
-    tafel(x, y, z + h / 2, b, h, malen or leer, ('tafel', name), .05, '#a8713e'); kasten(x, y - .06, z - .05, b, .1, .03, holz('#a8713e', 'x')); [kasten(x - .4 + i * .15, y - .07, z - .02, .07, .018, .018, matt(c, .9), .006) for i, c in enumerate(('#ffffff', '#ffe08a', '#ffffff'))]
+    tafel(x, y - .055, z + h / 2, b, h, malen or leer, ('tafel', name), .05, '#a8713e'); kasten(x, y - .06, z - .05, b, .1, .03, holz('#a8713e', 'x')); [kasten(x - .4 + i * .15, y - .07, z - .02, .07, .018, .018, matt(c, .9), .006) for i, c in enumerate(('#ffffff', '#ffe08a', '#ffffff'))]

@@ -85,9 +85,27 @@ def rechteck(x, y, w, h, r=0):
 
 def plus(*ps):
     o = skia.Path(ps[0])
-    for q in ps[1:]:
-        z = skia.Op(o, q, skia.PathOp.kUnion_PathOp); o = z if z is not None else o
+    for q in ps[1:]:                                                      # Skia verliert selten eine Haelfte: pruefen, sonst winzig verschoben noch einmal
+        for i in range(6):
+            q2 = q
+            if i: q2 = skia.Path(q); q2.offset(.0011 * i * (-1) ** i, .0007 * i)
+            z = skia.Op(o, q2, skia.PathOp.kUnion_PathOp)
+            if z is not None and _ganz(o, q, z): break
+        o = z if z is not None else o
     return o
+
+
+def _ganz(a, b, z):
+    p, q, r = a.getBounds(), b.getBounds(), z.computeTightBounds(); l, t, u, v = min(p.left(), q.left()), min(p.top(), q.top()), max(p.right(), q.right()), max(p.bottom(), q.bottom())
+    if r.width() < .8 * (u - l) or r.height() < .8 * (v - t): return False
+    for i in range(1, 6):
+        for j in range(1, 6):
+            x, y = l + (u - l) * i / 6, t + (v - t) * j / 6
+            if (a.contains(x, y) or b.contains(x, y)) and not z.contains(x, y): return False
+    return True
+
+
+
 def minus(a, b):
     z = skia.Op(a, b, skia.PathOp.kDifference_PathOp); return z if z is not None else a
 def schnitt(a, b):

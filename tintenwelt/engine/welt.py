@@ -300,9 +300,9 @@ STIMMUNG = {
     'tag':      dict(sonne=(42, -52), kraft=3.7, sonnenfarbe='#fff0d6', himmel=.62, himmelfarbe='#bcd3f5', oben='#3f8fe6', unten='#cfe7f7', fig='#ffffff', fig_s='#c3b2dc', vig=.24, dunst=('#d6e8f5', .010), kontrast=1.06, satt=1.08),
     'zimmer':   dict(sonne=(34, -48), kraft=5.2, sonnenfarbe='#ffe2b0', himmel=.95, himmelfarbe='#f1e4da', oben='#7fbdf0', unten='#e8f4fb', fig='#fffdfb', fig_s='#d9c6dc', vig=.32, dunst=None, kontrast=1.06, satt=1.08),
     'abend':    dict(sonne=(13, -62), kraft=4.6, sonnenfarbe='#ff9a4a', himmel=.42, himmelfarbe='#a58ad6', oben='#6a5bb8', unten='#ffb877', fig='#ffe9dc', fig_s='#b48fc4', vig=.30, dunst=('#f0a988', .014), kontrast=1.05, satt=1.10),
-    'nacht':    dict(sonne=(48, 40), kraft=.55, sonnenfarbe='#8fa6ff', himmel=.20, himmelfarbe='#4a56c8', oben='#0d1040', unten='#343a8c', fig='#bdaedf', fig_s='#7f78c4', vig=.36, dunst=('#2b2f78', .012), kontrast=1.05, satt=1.12, sterne=True),
-    'lampe':    dict(sonne=(40, 30), kraft=.0, sonnenfarbe='#8fa6ff', himmel=.13, himmelfarbe='#6a5bb0', oben='#0d1040', unten='#2a2f78', fig='#ffe3c4', fig_s='#a584b8', vig=.38, dunst=None, kontrast=1.05, satt=1.08, sterne=True),
-    'mond':     dict(sonne=(36, -50), kraft=1.0, sonnenfarbe='#90a8ff', himmel=.13, himmelfarbe='#3a49b8', oben='#0a0d38', unten='#2a3180', fig='#8f94e2', fig_s='#585cb0', vig=.40, dunst=None, kontrast=1.06, satt=1.10, sterne=True),
+    'nacht':    dict(sonne=(48, 40), kraft=.75, sonnenfarbe='#8fa6ff', himmel=.36, himmelfarbe='#5660cc', oben='#0d1040', unten='#343a8c', fig='#bdaedf', fig_s='#7f78c4', vig=.36, dunst=('#2b2f78', .012), kontrast=1.05, satt=1.12, sterne=True),
+    'lampe':    dict(sonne=(40, 30), kraft=.0, sonnenfarbe='#8fa6ff', himmel=.42, himmelfarbe='#a07fae', oben='#0d1040', unten='#2a2f78', fig='#ffe3c4', fig_s='#a584b8', vig=.38, dunst=None, kontrast=1.05, satt=1.08, sterne=True),
+    'mond':     dict(sonne=(36, -50), kraft=1.6, sonnenfarbe='#90a8ff', himmel=.62, himmelfarbe='#5a5fce', oben='#0a0d38', unten='#2a3180', fig='#8f94e2', fig_s='#585cb0', vig=.40, dunst=None, kontrast=1.06, satt=1.10, sterne=True),
     'regen':    dict(sonne=(60, 10), kraft=.45, sonnenfarbe='#dfe6f5', himmel=.62, himmelfarbe='#a9b2c9', oben='#6f7b93', unten='#a9b3c4', fig='#dcd6ec', fig_s='#aaa3cb', vig=.32, dunst=('#a3aabd', .024), kontrast=1.0, satt=.92),
     'wasser':   dict(sonne=(70, -20), kraft=2.0, sonnenfarbe='#bff6ff', himmel=.75, himmelfarbe='#3fb7c8', oben='#7fe9f0', unten='#1f7fa8', fig='#c4f0f7', fig_s='#7fb4d8', vig=.34, dunst=('#2c93b4', .07), kontrast=1.0, satt=1.05),
 }
@@ -356,3 +356,10 @@ def platte(pfad, w=1920, h=1080, samples=40, samples_b=None, schattenkarte=1024,
 
 
 def aussehen(nah=None): pass
+
+
+def sprite(pfad, x, y, w=1920, h=1080, samples=24):
+    """Nur das Ding, das gerade in der Szene steht (bei x, y), mit durchsichtigem Grund; auf seinen Rand beschnitten."""
+    import json
+    so = S['sonne_obj']; tmp = os.path.join(TMP, 's_%d' % os.getpid()); A = _exr(tmp + '.exr', w, h, samples); a, al = _rgb(A); j, i = np.where(al > .01); y0, y1, x0, x1 = max(0, j.min() - 4), min(h, j.max() + 5), max(0, i.min() - 4), min(w, i.max() + 5)
+    np.savez(pfad, a=a[y0:y1, x0:x1].astype(np.float16), alpha=al[y0:y1, x0:x1].astype(np.float16), meta=json.dumps(dict(x=float(x), y=float(y), x0=int(x0), y0=int(y0)))); os.remove(tmp + '.exr')

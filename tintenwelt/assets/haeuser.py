@@ -132,8 +132,8 @@ def laterne(x, y, z=0, h=2.9, an=False, farbe='#2a2f45', watt=70):
 
 def bank(x, y, z=0, rot=0, b=1.5):
     with ort(x, y, z, rot):
-        m, f = holz('#b5763c', 'x'), matt('#2a2f45', .5); [kasten(0, -.08 + i * .125, .42, b, .105, .04, m, .012) for i in range(3)]; [kasten(0, .25 + i * .03, .58 + i * .14, b, .035, .11, m, .012, rot=(-10, 0, 0)) for i in range(3)]
-        for u in (-1, 1): kasten(u * b * .4, .05, 0, .05, .06, .42, f, .01); kasten(u * b * .4, .24, 0, .05, .06, .95, f, .01, rot=(-6, 0, 0)); kasten(u * b * .4, .06, .38, .05, .46, .045, f, .01)
+        m, f = holz('#b5763c', 'x'), matt('#2a2f45', .5); [kasten(0, -.08 + i * .125, .32, b, .105, .04, m, .012) for i in range(3)]; [kasten(0, .25 + i * .03, .47 + i * .13, b, .035, .11, m, .012, rot=(-10, 0, 0)) for i in range(3)]
+        for u in (-1, 1): kasten(u * b * .4, .05, 0, .05, .06, .32, f, .01); kasten(u * b * .4, .24, 0, .05, .06, .84, f, .01, rot=(-6, 0, 0)); kasten(u * b * .4, .06, .28, .05, .46, .045, f, .01)
 
 
 def zaun(x, y, l=4., h=.8, farbe='#f7f1e6', z=0, rot=0, art='latten'):

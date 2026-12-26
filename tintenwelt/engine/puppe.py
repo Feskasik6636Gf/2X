@@ -25,7 +25,7 @@ def figur(typ='teen', **k):
 # ---------------------------------------------------------------- Pose
 RUHE = dict(yaw=0, kyaw=0, nick=0, kipp=0, lean=0, hx=0, hy=0, kx=0, ky=0, atem=0,
             lx=-.07, ly=.695, lb=1, lh='ruhe', lr=0, lo=0, rx=.07, ry=.695, rb=-1, rh='ruhe', rr=0, ro=0,
-            lfx=0, lfy=0, lfa=0, lk=1, rfx=0, rfy=0, rfa=0, rk=-1, sitz=0, liegt=0)
+            lfx=0, lfy=0, lfa=0, lk=1, lv=0, rfx=0, rfy=0, rfa=0, rk=-1, rv=0, sitz=0, liegt=0)
 NEUTRAL = dict(lid=.42, slant=0, zu=0, froh=0, auge=1., bl=0, br=0, wl=0, wr=0, kl=0, kr=1, mw=.13, mk=.5, mo=0, mf=0, mx=0, zahn=0, zunge=1, blick=0, blicky=0, stern=0, herz=0, spirale=0)
 # bl/br Hoehe der Braue (+ = hoch), wl/wr Winkel (+ = innen hoch, traurig), kl/kr Knick
 MIMIK = {
@@ -59,7 +59,7 @@ HAND = {  # (Finger hinter dem Ding), Ballen, (Finger davor), Daumen
 }
 
 
-def hand(g, art, haut, spiegel=1, ding=None, s=1., lw=LINIE):
+def hand(g, art, haut, spiegel=1, ding=None, s=1., lw=LINIE, dreh=0., bildspiegel=1):
     h = HAND[art]; g.save(); g.scale(s, s * spiegel); lw = lw / s
     kern = lambda: P(haut, shader=verlauf((0, -.12), (0, .14), [(0, '#ffffff' if haut == '#ffffff' else hell(haut, .3), 1), (.55, haut, 1), (1, mix(haut, '#e9c9e2', .75), 1)] if spiegel > 0 else [(0, mix(haut, '#e9c9e2', .75), 1), (.45, haut, 1), (1, hell(haut, .3), 1)]))
     fin = lambda q, w=F3: tinte(g, kapsel(q[0], q[1], w), kern(), lw)
@@ -67,7 +67,7 @@ def hand(g, art, haut, spiegel=1, ding=None, s=1., lw=LINIE):
     if not halten: [fin(q) for q in h['f']]
     tinte(g, kreis(.085, 0, .095, .1), kern(), lw)
     if ding:
-        g.save(); g.translate(.155 if art != 'prise' else .245, 0 if art != 'prise' else -.105); g.scale(1, spiegel); ding(g); g.restore()
+        g.save(); g.translate(.155 if art != 'prise' else .262, 0 if art != 'prise' else -.112); g.scale(1, spiegel); getattr(ding, 'aufrecht', False) and (g.rotate(-dreh), g.scale(bildspiegel, 1)); g.scale(1 / s, 1 / s); ding(g); g.restore()
     if halten: [fin(q) for q in h['f']]
     fin(h['d'], .083); g.restore()
 
@@ -437,7 +437,7 @@ def kopf(g, f, p, m, t, licht, lw=LINIE):
         if co < -.35: return
         for u in (-1, 1):                                                   # Augen, Brauen
             x, y, z = K.p(u * .1875, .04); sx = clamp(z / .93, 0, 1.03)
-            if z > .16:
+            if z > .34:
                 auge(g, x, y, sx, m, f, u, lw)
                 h, w, kn = (m['bl'], m['wl'], m['kl']) if u < 0 else (m['br'], m['wr'], m['kr']); bx, by, bz = K.p(u * .185, -.112 - .04 * (m['lid'] < .2 and m['froh'] < .5)); by -= h; g.save(); g.translate(bx, by); g.scale(max(.35, sx), 1); g.rotate(w * (-1 if u > 0 else 1) * -1); b = .1425
                 bf = f['brauenfarbe'] or '#23085c'; bw = .05 * f['braue']; pts = [(-b, .028), (-b * .35 * u if kn < .3 else (.03 if u > 0 else -.03), -.012 - .05 * kn), (b, .012 + .02 * kn)] if u > 0 else [(-b, .012 + .02 * kn), (-.03 if kn > .3 else 0, -.012 - .05 * kn), (b, .028)]
@@ -508,7 +508,7 @@ def hut(g, f, K, yaw, lw=LINIE):
 
 # ---------------------------------------------------------------- Ganze Figur
 AERMEL = {'hoodie': 'lang', 'pulli': 'lang', 'jacke': 'lang', 'hemd': 'lang', 'mantel': 'lang', 'kittel': 'lang', 'karo': 'lang', 'streifen': 'lang', 'shirt': 'kurz', 'weste': 'lang', 'latz': 'lang', 'kleid': 'kurz', 'top': 'ohne'}
-_SW = {'lx': 'rx', 'ly': 'ry', 'lb': 'rb', 'lh': 'rh', 'lr': 'rr', 'lo': 'ro', 'lfx': 'rfx', 'lfy': 'rfy', 'lfa': 'rfa', 'lk': 'rk', 'lding': 'rding'}
+_SW = {'lx': 'rx', 'ly': 'ry', 'lb': 'rb', 'lh': 'rh', 'lr': 'rr', 'lo': 'ro', 'lfx': 'rfx', 'lfy': 'rfy', 'lfa': 'rfa', 'lk': 'rk', 'lv': 'rv', 'lding': 'rding'}
 
 
 def spiegeln(p):
@@ -522,7 +522,7 @@ def zeichne(g, f, pose, mim, t=0, licht=-1, lw=LINIE):
     p = dict(RUHE); p.update(pose); f = dict(f)
     if p['yaw'] < 0:
         m = dict(mim); m['mx'] = -m['mx']; m['blick'] = -m['blick']
-        g.save(); g.scale(-1, 1); _zeichne(g, f, spiegeln(p), m, t, -licht, lw); g.restore(); return
+        f['_sp'] = -1; g.save(); g.scale(-1, 1); _zeichne(g, f, spiegeln(p), m, t, -licht, lw); g.restore(); return
     _zeichne(g, f, p, mim, t, licht, lw)
 
 
@@ -535,13 +535,14 @@ def knochen(f, p):
     for n, u in (('l', -1), ('r', 1)):
         S = T(u * sb * co + .03 * s * (1 if u > 0 else 0), sy + .012 * p['atem'] * -1); Z = (S[0] + p[n + 'x'] * a, S[1] + p[n + 'y'] * a); E, W = ik(S, Z, o1, o2, p[n + 'b'] or 1); J[n + 'arm'] = (S, E, W)
         hb = .172 * f['breite'] * (1 + .12 * f['bauch'] + .15 * f['muskel']); H = T(u * hb * co * .98, -.02); fu = (u * (hb * co + .012) + p[n + 'fx'], -p[n + 'fy']); l2 = (L - .093) * .5; l1 = l2 * (1 - .82 * p['sitz'] * abs(co))
-        kn, an = ik(H, (fu[0], fu[1] - .075), l1, l2, (p[n + 'k'] or 1) * (-1 if co < -.1 and s < .42 else 1)); J[n + 'bein'] = (H, kn, an, fu)
+        l0 = math.dist(H, (fu[0], fu[1] - .075)) / 2 * 1.001; v = (p.get(n + 'v') or 0) * abs(co); l1, l2 = lerp(l1, min(l1, l0), v), lerp(l2, min(l2, l0), v)
+        kn, an = ik(H, (fu[0], fu[1] - .075), l1, l2, -1 if abs(s) > .42 else (p[n + 'k'] or 1) * (-1 if co < -.1 else 1)); J[n + 'bein'] = (H, kn, an, fu)
     J['kopf'] = T(p['kx'] + .05 * s, -R - f['hals'] - .478 * f['kopf'] + p['ky'] - .015 * p['atem']); return J
 
 
 def _zeichne(g, f, p, m, t, licht, lw):
     yaw = p['yaw']; s, co = math.sin(math.radians(yaw)), math.cos(math.radians(yaw)); J = knochen(f, p); f['rumpf'] = J['R']; A = AERMEL.get(f['oben'], 'lang'); c = f['obenfarbe']; mus, du = f['muskel'], f['duenn']
-    fern, nah = ('r', 'l'); ist_seite = s > .42
+    fern, nah = ('r', 'l'); ist_seite = s > .42; dreh0 = 0
 
     def bein(n):
         H, K, E, F = J[n + 'bein']; bw = f['breite'] * (1 + .12 * f['bauch'] + .16 * mus - .3 * du); un = f['unten']; w = .325 * bw; fw = p[n + 'fa']
@@ -557,7 +558,11 @@ def _zeichne(g, f, p, m, t, licht, lw):
         else:
             hw = .15 * (1 + 1.0 * mus + .3 * f['bauch'] - .25 * du); glied(g, S, E, W, hw * 1.15, hw * (1.05 if mus < .3 else .92), hw * .86, f['haut'], licht, 0, False, lw)
             if A == 'kurz': q = (lerp(S[0], E[0], .72), lerp(S[1], E[1], .72)); glied(g, S, (lerp(S[0], q[0], .5), lerp(S[1], q[1], .5)), q, aw * 1.06, aw * 1.08, aw * 1.12, c, licht, 0, True, lw, knie=True)
-        g.save(); g.translate(*W); g.rotate(math.degrees(w) + (p[n + 'r'] or 0)); g.translate(-.012, 0); hand(g, p[n + 'h'] or 'ruhe', f.get('handfarbe') or f['haut'], sp, p.get(n + 'ding'), (1 + .25 * mus) * (.9 if f['typ'] in ('kind', 'kleinkind') else 1), lw); g.restore()
+        g.save(); g.translate(*W); g.rotate(math.degrees(w) + (p[n + 'r'] or 0)); g.translate(-.012, 0); hand(g, p[n + 'h'] or 'ruhe', f.get('handfarbe') or f['haut'], sp * (-1 if p[n + 'h'] == 'daumen' else 1), p.get(n + 'ding'), (1 + .25 * mus) * (.9 if f['typ'] in ('kind', 'kleinkind') else 1), lw, math.degrees(w) + (p[n + 'r'] or 0) + dreh0, f.get('_sp', 1)); g.restore()
+
+    def vor():                                                              # Ding vor dem Bauch, zwischen beiden Haenden
+        if not p.get('vding'): return
+        a, b_ = J['larm'][2], J['rarm'][2]; g.save(); g.translate((a[0] + b_[0]) / 2 + (.10 * s), (a[1] + b_[1]) / 2 - .02); g.scale(f.get('_sp', 1), 1); p['vding'](g); g.restore()
 
     def oberkoerper():
         g.save(); g.translate(*J['hip']); g.rotate(math.degrees(J['lean'])); f['oben'] == 'hoodie' and kapuze_hinten(g, f, yaw, lw)
@@ -577,6 +582,7 @@ def _zeichne(g, f, p, m, t, licht, lw):
     vor_kopf = []
     if ist_seite: (arm(fern) if not p[fern + 'o'] else vor_kopf.append(fern))
     bein(fern); bein(nah); rock(); oberkoerper()
+    vor()
     if not ist_seite: (arm(fern) if not p[fern + 'o'] else vor_kopf.append(fern))
     (arm(nah) if not p[nah + 'o'] else vor_kopf.append(nah))
     g.save(); g.translate(*J['kopf']); g.scale(f['kopf'], f['kopf']); g.rotate(math.degrees(J['lean']) * .55 + p['kipp']); kopf(g, f, p, m, t, licht, lw); g.restore()

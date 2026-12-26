@@ -163,6 +163,15 @@ def fertig(o, st, t=0., nach=None):
     return (np.clip(o, 0, 1) * 255 + .5).astype(np.uint8)
 
 
+class Sprite:
+    """Einzeln gerendertes 3D-Ding (Auto, Bus), das als flaches Bild durch die Szene faehrt und echten Schatten wirft."""
+    def __init__(s, pfad, pl):
+        z = np.load(pfad); m = json.loads(str(z['meta'])); al = z['alpha'].astype(np.float32)[..., None]; c = entwickeln(z['a'], pl.st) * 1.0; X, Y, d = pl.projiziere((m['x'], m['y'], 0)); X, Y = X - m['x0'], Y - m['y0']; k = M * pl.f / d
+        q = np.dstack([np.clip(np.minimum(c, al), 0, 1), al]); s.im = skia.Image.fromarray((q * 255 + .5).astype(np.uint8), skia.kRGBA_8888_ColorType) if False else skia.Image.fromarray((q * 255 + .5).astype(np.uint8), colorType=skia.kRGBA_8888_ColorType); s.r = skia.Rect(-X / k, -Y / k, (al.shape[1] - X) / k, (al.shape[0] - Y) / k); s.breit = max(X, al.shape[1] - X) / k + .1; s.oben = Y / k + .1; s.unten = max(.2, (al.shape[0] - Y) / k + .1)
+    def mal(s, g): g.drawImageRect(s.im, s.r, skia.SamplingOptions(skia.CubicResampler.Mitchell()))
+    def akteur(s, x, y): return Akteur(s.mal, x, y, 0, 1, farbig=0., tol=.9, breit=s.breit, oben=s.oben, unten=s.unten)
+
+
 def figur_akteur(fig, pose, mim, x, y, z=0, t=0., licht=None, pl=None, hoch=0., k=None, **kw):
     li = licht if licht is not None else (1 if (pl is None or pl.licht_x >= 0) else -1); return Akteur(lambda g: PU.zeichne(g, fig, pose, mim, t, li), x, y, z, k or fig['mass'], hoch, **kw)
 

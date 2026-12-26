@@ -72,7 +72,7 @@ def gardinenstange(x, z, b, y=-.08): zyl(x - b / 2, y, z, .013, b, holz('#6b4226
 # ---------------------------------------------------------------- eingerichtete Zimmer
 def kueche(nacht=False, unten='#6f9a86', oben='#f3dfb2'):
     raum(5.4, 4.2, 2.7, unten, oben, karo('#c9603a', '#f0e2c8', .42, .3), fenster=(-.9, 1.12, 1.25, 1.05), fenster_rechts=(-1.5, .95, 1.2, 1.2)); kuechenzeile(-1.05, 0, 0, 3.0, '#5f8f7a', ober=False); kasten(-2.35, -.16, 1.45, .5, .32, .75, matt('#5f8f7a', .5), .012); gardinenstange(-.9, 2.3, 1.8); [vorhang(-.9 + u * .72, 1.55, .36, .74, '#d9542e') for u in (-1, 1)]
-    kuehlschrank(1.0, -.36); regal(2.0, -.18, 1.35, .95, .85, .22, 0, '#a8713e', 2, 'geschirr'); kommode(2.0, -.24, 0, .95, .8, .42, 0, '#a8713e'); obstschale(1.85, -.24, .8); topfpflanze(2.3, -.24, .8, .42, '#f1ece0', 3); uhr(1.62, -.01, 2.3, .16); tisch(.7, -1.75, 0, 1.55, .85, .68, decke=('#d9342a', '#ffffff')); stuhl(-.15, -1.55, 0, 90); stuhl(1.55, -1.6, 0, -90); teller(.45, -1.75, .69); tasse(.95, -1.85, .69, '#5f9fc0'); lampe_decke(.7, -1.75, 2.7, nacht)
+    kuehlschrank(1.0, -.36); regal(2.0, -.18, 1.35, .95, .85, .22, 0, '#a8713e', 2, 'geschirr'); kommode(2.0, -.24, 0, .95, .8, .42, 0, '#a8713e'); obstschale(1.85, -.24, .8); topfpflanze(2.3, -.24, .8, .42, '#f1ece0', 3); uhr(1.62, -.01, 2.3, .16); tisch(.7, -1.75, 0, 1.55, .85, .62, decke=('#d9342a', '#ffffff')); stuhl(-.15, -1.55, 0, 90); stuhl(1.55, -1.6, 0, -90); teller(.45, -1.75, .63); tasse(.95, -1.85, .63, '#5f9fc0'); lampe_decke(.7, -1.75, 2.7, nacht)
 
 
 def wohnzimmer(nacht=False, unten='#d9822e', oben='#f2d9a0', malen=None):
