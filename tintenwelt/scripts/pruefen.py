@@ -26,7 +26,7 @@ def ereignisse(b):
 
 def plan(R, O):
     from bewegung import pruefe; import puppe as PU
-    G = R.grenzen(); fehler = 0; saetze = [w['t0'] for i, w in enumerate(R.WOERTER) if i == 0 or re.search(r'[.!?:…]["“”»«]?$', R.WOERTER[i - 1]['w'])]; L = [b - a for a, b in G]; nah = 0
+    G = R.grenzen(); fehler = 0; saetze = [w['t0'] for i, w in enumerate(R.WOERTER) if i == 0 or re.search(r'[.!?:…]["“”»«]?$', R.WOERTER[i - 1]['w'])]; L = [b - a for a, b in G]; nah = 0; versatz = []
     def sag(n, s): nonlocal fehler; fehler += 1; print(f'  {n}: {s}')
     for i, p in enumerate(R.PLAENE):
         t0, t1 = G[i]; b = R.buehne(i); l = t1 - t0
@@ -39,8 +39,8 @@ def plan(R, O):
             except KeyError: sag(p.name, f'treff "{p.treff}" kommt nicht vor'); continue
             if not t0 - .1 <= w <= t1 + .05: sag(p.name, f'Wort "{p.treff}" liegt bei {w:.2f}, Plan {t0:.2f}-{t1:.2f}')
             elif b.bild2d is None or b.toene:
-                E = ereignisse(b); a = min([max(0, x - w, w - y) for x, y in E if y - x >= 0] or [9]) if E else 9
-                if a > .2: sag(p.name, f'keine Aktion bei "{p.treff}" ({w:.2f} s), naechste {a:.2f} s entfernt')
+                a = min([x - w for x, _ in ereignisse(b)] or [9], key=abs); versatz.append(abs(a))      # Beginn zaehlt, nicht "laeuft gerade"
+                if abs(a) > .2: sag(p.name, f'keine Aktion beginnt bei "{p.treff}" ({w:.2f} s), naechste {a:+.2f} s')
         nah += any(abs(t0 - s) < .2 for s in saetze)
         for q in b.spieler:
             if q.wege: g = pruefe(q, max(t0, q.wege[0][0]), t1); g > .012 and sag(p.name, f'Fuss von {q.name} rutscht {g:.3f} H je Bild')
@@ -51,7 +51,7 @@ def plan(R, O):
                 f, po, m, x, y, h = q.stand(t); J = PU.knochen(f, po); k = .5 * q.k; kx, ky = J['kopf']; X, Y = sicht(p, u, (x + kx * k, y, q.z + (h - ky) * k)); _, Yo = sicht(p, u, (x, y, q.z + (h - ky + .5) * k))
                 if not -.02 < X < 1.02 or Y > 1.02: sag(p.name, f'{q.name} ist bei {t:.2f} s nicht im Bild (x={X:.2f}, y={Y:.2f})')
                 elif Yo < -.06: sag(p.name, f'Kopf von {q.name} oben angeschnitten bei {t:.2f} s ({-Yo * 100:.0f} %)')
-    ein = sum(R.buehne(i).bild2d is not None for i in range(len(G))); S = sorted(L); print(f'{len(G)} Plaene, {len(G) / G[-1][1] * 60:.0f}/min, Median {S[len(S) // 2]:.2f} s, Schnitt am Satzanfang {nah / len(G) * 100:.0f} %, Einblendungen {ein}, Kulissen {len({p.kulisse for p in R.PLAENE if p.kulisse})}, Hinweise {fehler}'); return fehler
+    ein = sum(R.buehne(i).bild2d is not None for i in range(len(G))); S = sorted(L); print(f'{len(G)} Plaene, {len(G) / G[-1][1] * 60:.0f}/min, Median {S[len(S) // 2]:.2f} s, Schnitt am Satzanfang {nah / len(G) * 100:.0f} %, Einblendungen {ein}, Kulissen {len({p.kulisse for p in R.PLAENE if p.kulisse})}, Aktion-Wort hoechstens {max(versatz or [0]):.2f} s, Hinweise {fehler}'); return fehler
 
 
 def brett(R, O):
