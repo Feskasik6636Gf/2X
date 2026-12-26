@@ -4,6 +4,7 @@ Benutzung: python3 scripts/ton.py ORDNER
 Effekte stehen im Film: b.ton(t, 'plopp', db). Orte: @plan(atmo='platz', boden='stein'). Musik: MUSIK = [(von, bis, 'schelmisch' oder Titel, db, Start im Stueck)] in film.py."""
 import sys, os, json, glob, random, subprocess, urllib.parse, urllib.request, math
 import numpy as np, soundfile as sf
+from scipy.ndimage import uniform_filter1d as glatt
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HIER, os.path.join(HIER, '..', 'engine'), os.path.join(HIER, '..', 'assets')]
 KL = os.path.join(HIER, '..', 'assets', 'klang'); SR = 48000
 # Name -> Dateien (Wechsel bei Wiederholung), Grundlautstaerke gegen die Stimme in dB
@@ -23,7 +24,7 @@ def lies(p):
 
 def laut(x):
     """Lautheit der lautesten 0.3 s in dB (fuer kurze Klaenge verlaesslicher als LUFS)."""
-    m = (x ** 2).mean(1); n = min(len(m), int(.3 * SR)); q = np.convolve(m, np.ones(n) / n, 'valid')[::480] if len(m) > n else [m.mean()]; return 10 * math.log10(max(np.max(q), 1e-9))
+    m = (x ** 2).mean(1); n = min(len(m), int(.3 * SR)); q = glatt(m, n)[::480] if len(m) > n else [m.mean()]; return 10 * math.log10(max(np.max(q), 1e-9))
 
 
 def finde(n):
@@ -68,7 +69,7 @@ def main():
                         alt[s] = am
         a = getattr(p, 'atmo', None)
         if a: x = lies(finde(ATMO[a])); n = int((t1 - t0 + .3) * SR); x = np.tile(x, (n // len(x) + 1, 1)); o = int(t0 * SR) % max(1, len(x) - n) if len(x) > n else 0; setz(atm, blende(x[o:o + n], .15, .15), max(0, t0 - .15), V - 25 - laut(x))
-    n = int(.03 * SR); env = np.sqrt(np.convolve((sprache ** 2).mean(1), np.ones(n) / n, 'same')); off = (env > 10 ** ((V - 22) / 20)).astype(np.float32); g = int(.35 * SR); off = np.minimum(1, np.convolve(off, np.ones(g) / g, 'same') * 2.2)[:, None]      # Musik weicht der Stimme
+    n = int(.03 * SR); env = np.sqrt(np.maximum(glatt((sprache ** 2).mean(1), n), 0)); off = (env > 10 ** ((V - 22) / 20)).astype(np.float32); g = int(.35 * SR); off = np.clip(glatt(off, g) * 2.2, 0, 1)[:, None]      # Musik weicht der Stimme
     for m in getattr(film, 'MUSIK', []) if film else []:
         a, e, titel, db, start = (list(m) + [0, 0])[:5]; e = ende if e is None else e; titel = MUSIKLISTE[titel][0] if titel in MUSIKLISTE else titel; x = lies(lade_musik(titel, O))[int(start * SR):]; x = x[:int((e - a) * SR)]; setz(mus, blende(x, .15 if a > .1 else .02, 1.2 if e >= ende - .1 else .30), a, V - 17 + db - laut_stimme(x)); z = f'"{titel}" Kevin MacLeod (incompetech.com), CC BY 4.0, http://creativecommons.org/licenses/by/4.0/'; z in quellen or quellen.append(z)
     mus *= 1 - off * (1 - 10 ** (-7 / 20)); atm *= 1 - off * (1 - 10 ** (-3 / 20)); x = sprache + mix + mus + atm; ziel = os.path.join(O, 'ton.wav'); sf.write(ziel + '.roh.wav', x, SR, subtype='FLOAT')

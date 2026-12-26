@@ -5,14 +5,14 @@
   python3 scripts/rendern.py ORDNER bogen  [--entwurf]  je Plan 2 Standbilder -> bau/bogen_*.jpg
   python3 scripts/rendern.py ORDNER bilder [--entwurf]  Bilder malen, Teile von 40 Bildern, 4 Prozesse
   python3 scripts/rendern.py ORDNER film   [--entwurf]  Teile und Ton zusammenfuegen -> film.mp4
-Zusatz: --nur p03,p07"""
+Zusatz: --nur p03,p07   --neu (Platten der Auswahl neu, noetig nach Aenderungen an assets/)"""
 import sys, os, json, subprocess, time, argparse, importlib.util
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HIER, '..', 'engine'), os.path.join(HIER, '..', 'assets')]
 
 
 def laden(ordner):
     import regie as R
-    R.PLAENE.clear(); R.lade(ordner); s = importlib.util.spec_from_file_location('film', os.path.join(ordner, 'film.py')); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return R
+    R.PLAENE.clear(); R.lade(ordner); s = importlib.util.spec_from_file_location('film', os.path.join(ordner, 'film.py')); m = importlib.util.module_from_spec(s); sys.modules['film'] = m; s.loader.exec_module(m); return R
 
 
 def eine_platte(ordner, i, res, sp):
@@ -53,7 +53,7 @@ def teil(ordner, i, a, e, W, res, ziel):
 
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument('ordner'); a.add_argument('was'); a.add_argument('rest', nargs='*'); a.add_argument('--entwurf', action='store_true'); a.add_argument('--nur'); a.add_argument('--samples', type=int); a = a.parse_args(); O = os.path.abspath(a.ordner)
+    a = argparse.ArgumentParser(); a.add_argument('ordner'); a.add_argument('was'); a.add_argument('rest', nargs='*'); a.add_argument('--entwurf', action='store_true'); a.add_argument('--nur'); a.add_argument('--neu', action='store_true'); a.add_argument('--samples', type=int); a = a.parse_args(); O = os.path.abspath(a.ordner)
     if a.was == '_platte': return eine_platte(O, *[int(q) for q in a.rest])
     if a.was == '_teil': return teil(O, *[int(q) for q in a.rest[:5]], a.rest[5])
     if a.was == '_bogen': return bogen_teil(O, *[int(q) for q in a.rest])
@@ -61,6 +61,7 @@ def main():
     if a.was == 'brett': import pruefen; return pruefen.brett(R, O)
     if a.was == 'platten':
         J, da = [], set()
+        if a.neu: [os.remove(q) for i in I for q in {R.pfad_platte(R.PLAENE[i], res)} if os.path.exists(q)]                # nach Aenderungen an assets/
         for i in I:
             p = R.PLAENE[i]; k = p.schluessel + (p.name if p.fahrt or R.buehne(i).d3 else '')
             if fehlt(R, i, res) and k not in da: da.add(k); J.append((p.name, ich + ['_platte', str(i), str(res), str(a.samples or (10 if a.entwurf else p.samples))]))

@@ -1,0 +1,515 @@
+{
+"woerter": [
+{
+"w": "In",
+"t0": 0.12,
+"t1": 0.22,
+"zeile": 0,
+"rolle": "ERZ"
+},
+{
+"w": "deiner",
+"t0": 0.22,
+"t1": 0.44,
+"zeile": 0,
+"rolle": "ERZ"
+},
+{
+"w": "Stadt",
+"t0": 0.44,
+"t1": 0.64,
+"zeile": 0,
+"rolle": "ERZ"
+},
+{
+"w": "hat",
+"t0": 0.64,
+"t1": 0.86,
+"zeile": 0,
+"rolle": "ERZ"
+},
+{
+"w": "jeder",
+"t0": 0.86,
+"t1": 1.02,
+"zeile": 0,
+"rolle": "ERZ"
+},
+{
+"w": "nur",
+"t0": 1.02,
+"t1": 1.22,
+"zeile": 0,
+"rolle": "ERZ"
+},
+{
+"w": "hundert",
+"t0": 1.22,
+"t1": 1.52,
+"zeile": 0,
+"rolle": "ERZ"
+},
+{
+"w": "Wörter",
+"t0": 1.52,
+"t1": 1.86,
+"zeile": 0,
+"rolle": "ERZ"
+},
+{
+"w": "am",
+"t0": 1.86,
+"t1": 1.98,
+"zeile": 0,
+"rolle": "ERZ"
+},
+{
+"w": "Tag.",
+"t0": 1.98,
+"t1": 2.18,
+"zeile": 0,
+"rolle": "ERZ"
+},
+{
+"w": "Jedes",
+"t0": 2.63,
+"t1": 2.98,
+"zeile": 1,
+"rolle": "ERZ"
+},
+{
+"w": "Wort",
+"t0": 2.98,
+"t1": 3.1,
+"zeile": 1,
+"rolle": "ERZ"
+},
+{
+"w": "mehr",
+"t0": 3.1,
+"t1": 3.28,
+"zeile": 1,
+"rolle": "ERZ"
+},
+{
+"w": "kostet",
+"t0": 3.28,
+"t1": 3.64,
+"zeile": 1,
+"rolle": "ERZ"
+},
+{
+"w": "fünfzig",
+"t0": 3.64,
+"t1": 4.02,
+"zeile": 1,
+"rolle": "ERZ"
+},
+{
+"w": "Euro.",
+"t0": 4.02,
+"t1": 4.24,
+"zeile": 1,
+"rolle": "ERZ"
+},
+{
+"w": "Dein",
+"t0": 4.78,
+"t1": 4.97,
+"zeile": 2,
+"rolle": "ERZ"
+},
+{
+"w": "Lehrer",
+"t0": 4.97,
+"t1": 5.17,
+"zeile": 2,
+"rolle": "ERZ"
+},
+{
+"w": "spart.",
+"t0": 5.17,
+"t1": 5.67,
+"zeile": 2,
+"rolle": "ERZ"
+},
+{
+"w": "Er",
+"t0": 5.83,
+"t1": 5.91,
+"zeile": 2,
+"rolle": "ERZ"
+},
+{
+"w": "sagt",
+"t0": 5.91,
+"t1": 6.05,
+"zeile": 2,
+"rolle": "ERZ"
+},
+{
+"w": "nur:",
+"t0": 6.05,
+"t1": 6.5,
+"zeile": 2,
+"rolle": "ERZ"
+},
+{
+"w": "Test!",
+"t0": 6.63,
+"t1": 6.92,
+"zeile": 3,
+"rolle": "LEHRER"
+},
+{
+"w": "Dein",
+"t0": 7.73,
+"t1": 7.92,
+"zeile": 4,
+"rolle": "ERZ"
+},
+{
+"w": "Freund",
+"t0": 7.92,
+"t1": 8.12,
+"zeile": 4,
+"rolle": "ERZ"
+},
+{
+"w": "Emil",
+"t0": 8.12,
+"t1": 8.48,
+"zeile": 4,
+"rolle": "ERZ"
+},
+{
+"w": "hat",
+"t0": 8.48,
+"t1": 8.7,
+"zeile": 4,
+"rolle": "ERZ"
+},
+{
+"w": "um",
+"t0": 8.7,
+"t1": 8.82,
+"zeile": 4,
+"rolle": "ERZ"
+},
+{
+"w": "acht",
+"t0": 8.82,
+"t1": 9.06,
+"zeile": 4,
+"rolle": "ERZ"
+},
+{
+"w": "Uhr",
+"t0": 9.06,
+"t1": 9.26,
+"zeile": 4,
+"rolle": "ERZ"
+},
+{
+"w": "schon",
+"t0": 9.26,
+"t1": 9.44,
+"zeile": 4,
+"rolle": "ERZ"
+},
+{
+"w": "achtundneunzig",
+"t0": 9.44,
+"t1": 10.24,
+"zeile": 4,
+"rolle": "ERZ"
+},
+{
+"w": "verbraucht.",
+"t0": 10.24,
+"t1": 10.76,
+"zeile": 4,
+"rolle": "ERZ"
+},
+{
+"w": "Für",
+"t0": 11.01,
+"t1": 11.18,
+"zeile": 5,
+"rolle": "ERZ"
+},
+{
+"w": "eine",
+"t0": 11.18,
+"t1": 11.34,
+"zeile": 5,
+"rolle": "ERZ"
+},
+{
+"w": "Pizza.",
+"t0": 11.34,
+"t1": 11.6,
+"zeile": 5,
+"rolle": "ERZ"
+},
+{
+"w": "Du",
+"t0": 12.12,
+"t1": 12.25,
+"zeile": 6,
+"rolle": "ERZ"
+},
+{
+"w": "bist",
+"t0": 12.25,
+"t1": 12.43,
+"zeile": 6,
+"rolle": "ERZ"
+},
+{
+"w": "schlauer.",
+"t0": 12.43,
+"t1": 12.89,
+"zeile": 6,
+"rolle": "ERZ"
+},
+{
+"w": "Du",
+"t0": 13.13,
+"t1": 13.23,
+"zeile": 6,
+"rolle": "ERZ"
+},
+{
+"w": "schreibst",
+"t0": 13.23,
+"t1": 13.55,
+"zeile": 6,
+"rolle": "ERZ"
+},
+{
+"w": "alles",
+"t0": 13.55,
+"t1": 13.69,
+"zeile": 6,
+"rolle": "ERZ"
+},
+{
+"w": "auf",
+"t0": 13.69,
+"t1": 13.89,
+"zeile": 6,
+"rolle": "ERZ"
+},
+{
+"w": "Zettel.",
+"t0": 13.89,
+"t1": 14.27,
+"zeile": 6,
+"rolle": "ERZ"
+},
+{
+"w": "Und",
+"t0": 14.74,
+"t1": 14.87,
+"zeile": 7,
+"rolle": "ERZ"
+},
+{
+"w": "am",
+"t0": 14.87,
+"t1": 15.03,
+"zeile": 7,
+"rolle": "ERZ"
+},
+{
+"w": "Abend",
+"t0": 15.03,
+"t1": 15.39,
+"zeile": 7,
+"rolle": "ERZ"
+},
+{
+"w": "hast",
+"t0": 15.39,
+"t1": 15.57,
+"zeile": 7,
+"rolle": "ERZ"
+},
+{
+"w": "du",
+"t0": 15.57,
+"t1": 15.71,
+"zeile": 7,
+"rolle": "ERZ"
+},
+{
+"w": "noch",
+"t0": 15.71,
+"t1": 15.83,
+"zeile": 7,
+"rolle": "ERZ"
+},
+{
+"w": "genau",
+"t0": 15.83,
+"t1": 16.05,
+"zeile": 7,
+"rolle": "ERZ"
+},
+{
+"w": "drei",
+"t0": 16.05,
+"t1": 16.35,
+"zeile": 7,
+"rolle": "ERZ"
+},
+{
+"w": "Wörter",
+"t0": 16.35,
+"t1": 16.71,
+"zeile": 7,
+"rolle": "ERZ"
+},
+{
+"w": "übrig.",
+"t0": 16.71,
+"t1": 16.99,
+"zeile": 7,
+"rolle": "ERZ"
+},
+{
+"w": "Deine",
+"t0": 17.55,
+"t1": 17.84,
+"zeile": 8,
+"rolle": "ERZ"
+},
+{
+"w": "Mutter",
+"t0": 17.84,
+"t1": 18.02,
+"zeile": 8,
+"rolle": "ERZ"
+},
+{
+"w": "kommt",
+"t0": 18.02,
+"t1": 18.24,
+"zeile": 8,
+"rolle": "ERZ"
+},
+{
+"w": "nach",
+"t0": 18.24,
+"t1": 18.42,
+"zeile": 8,
+"rolle": "ERZ"
+},
+{
+"w": "Hause.",
+"t0": 18.42,
+"t1": 18.64,
+"zeile": 8,
+"rolle": "ERZ"
+},
+{
+"w": "Sie",
+"t0": 18.98,
+"t1": 19.06,
+"zeile": 8,
+"rolle": "ERZ"
+},
+{
+"w": "hat",
+"t0": 19.06,
+"t1": 19.18,
+"zeile": 8,
+"rolle": "ERZ"
+},
+{
+"w": "kein",
+"t0": 19.18,
+"t1": 19.34,
+"zeile": 8,
+"rolle": "ERZ"
+},
+{
+"w": "einziges",
+"t0": 19.34,
+"t1": 19.78,
+"zeile": 8,
+"rolle": "ERZ"
+},
+{
+"w": "mehr.",
+"t0": 19.78,
+"t1": 19.98,
+"zeile": 8,
+"rolle": "ERZ"
+},
+{
+"w": "Also",
+"t0": 20.55,
+"t1": 20.82,
+"zeile": 9,
+"rolle": "ERZ"
+},
+{
+"w": "schenkst",
+"t0": 20.82,
+"t1": 21.2,
+"zeile": 9,
+"rolle": "ERZ"
+},
+{
+"w": "du",
+"t0": 21.2,
+"t1": 21.28,
+"zeile": 9,
+"rolle": "ERZ"
+},
+{
+"w": "ihr",
+"t0": 21.28,
+"t1": 21.38,
+"zeile": 9,
+"rolle": "ERZ"
+},
+{
+"w": "deine",
+"t0": 21.38,
+"t1": 21.58,
+"zeile": 9,
+"rolle": "ERZ"
+},
+{
+"w": "drei.",
+"t0": 21.58,
+"t1": 21.82,
+"zeile": 9,
+"rolle": "ERZ"
+},
+{
+"w": "Hab",
+"t0": 22.81,
+"t1": 22.98,
+"zeile": 10,
+"rolle": "BEN"
+},
+{
+"w": "dich",
+"t0": 22.98,
+"t1": 23.16,
+"zeile": 10,
+"rolle": "BEN"
+},
+{
+"w": "lieb.",
+"t0": 23.16,
+"t1": 23.54,
+"zeile": 10,
+"rolle": "BEN"
+}
+]
+}

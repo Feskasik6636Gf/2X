@@ -298,7 +298,7 @@ def feld(x, y, z, b, h, watt, farbe='#ffffff', rot=(0, 0, 0)):
 # Stimmungen: Sonne (Hoehe, Seite in Grad: 0 = von hinten der Kamera, + = von rechts), Farben; fig_* = Farbe, die weisse Haut im Licht / im Schatten annimmt
 STIMMUNG = {
     'tag':      dict(sonne=(42, -52), kraft=3.7, sonnenfarbe='#fff0d6', himmel=.62, himmelfarbe='#bcd3f5', oben='#3f8fe6', unten='#cfe7f7', fig='#ffffff', fig_s='#c3b2dc', vig=.24, dunst=('#d6e8f5', .010), kontrast=1.06, satt=1.08),
-    'zimmer':   dict(sonne=(34, -48), kraft=5.2, sonnenfarbe='#ffe2b0', himmel=.95, himmelfarbe='#f1e4da', oben='#7fbdf0', unten='#e8f4fb', fig='#fffdfb', fig_s='#d9c6dc', vig=.32, dunst=None, kontrast=1.06, satt=1.08),
+    'zimmer':   dict(sonne=(34, -48), kraft=5.2, sonnenfarbe='#ffe2b0', himmel=.95, himmelfarbe='#f1e4da', oben='#7fbdf0', unten='#e8f4fb', fig='#fffdfb', fig_s='#e6d8e8', vig=.32, dunst=None, kontrast=1.06, satt=1.08),
     'abend':    dict(sonne=(13, -62), kraft=4.6, sonnenfarbe='#ff9a4a', himmel=.42, himmelfarbe='#a58ad6', oben='#6a5bb8', unten='#ffb877', fig='#ffe9dc', fig_s='#b48fc4', vig=.30, dunst=('#f0a988', .014), kontrast=1.05, satt=1.10),
     'nacht':    dict(sonne=(48, 40), kraft=.75, sonnenfarbe='#8fa6ff', himmel=.36, himmelfarbe='#5660cc', oben='#0d1040', unten='#343a8c', fig='#bdaedf', fig_s='#7f78c4', vig=.36, dunst=('#2b2f78', .012), kontrast=1.05, satt=1.12, sterne=True),
     'lampe':    dict(sonne=(40, 30), kraft=.0, sonnenfarbe='#8fa6ff', himmel=.42, himmelfarbe='#a07fae', oben='#0d1040', unten='#2a2f78', fig='#ffe3c4', fig_s='#a584b8', vig=.38, dunst=None, kontrast=1.05, satt=1.08, sterne=True),

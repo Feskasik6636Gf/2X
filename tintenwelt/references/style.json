@@ -1,0 +1,1166 @@
+{
+ "einheit": "H = Durchmesser des Heldenkopfs",
+ "bild": {
+  "breite": 1920,
+  "hoehe": 1080,
+  "fps": 25,
+  "technik": "2D-Puppen mit Kontur in echten 3D-Kulissen"
+ },
+ "held": {
+  "hoehe": 2.9,
+  "kopf": [
+   1.0,
+   1.0
+  ],
+  "schultern": 0.85,
+  "hoodie_saum": 0.94,
+  "hoodie_3_4": 0.76,
+  "hoodie_laenge": 0.9,
+  "beinlaenge": 1.04,
+  "bein_breite": 0.33,
+  "bein_abstand": 0.02,
+  "arm_bis_manschette": 0.66,
+  "arm_dicke": 0.23,
+  "arm_bis_finger": 1.25,
+  "hand": 0.3,
+  "handteller": 0.19,
+  "finger": [
+   0.075,
+   0.18
+  ],
+  "finger_zahl": 3,
+  "daumen": 1,
+  "schuh_vorn": 0.2,
+  "schuh_seite": 0.32,
+  "schuh_hoehe": 0.17,
+  "kontur": [
+   0.017,
+   0.02
+  ],
+  "konturfarbe": "#2a0a6e",
+  "haut": "#ffffff",
+  "sichel_tag": [
+   "#f3d3e3",
+   "#fad8e1"
+  ],
+  "sichel_nacht": "#c9b6ee",
+  "sichel_breite": [
+   0.1,
+   0.18
+  ]
+ },
+ "gesicht": {
+  "auge_farbe": "#23085c",
+  "auge_y": 0.04,
+  "augen_abstand": 0.375,
+  "lid": [
+   0.3,
+   0.04
+  ],
+  "halbauge": [
+   0.21,
+   0.12
+  ],
+  "offenes_auge": [
+   0.175,
+   0.27
+  ],
+  "braue": [
+   0.285,
+   0.045
+  ],
+  "braue_ueber_mitte": 0.09,
+  "mund_breite": [
+   0.1,
+   0.19
+  ],
+  "mund_y": 0.24,
+  "nase": false,
+  "ohren": false,
+  "kopfdrehung_verschiebung": [
+   0.15,
+   0.25
+  ]
+ },
+ "kleidung_referenz": {
+  "hoodie": "#0b4be0",
+  "hell": "#0e57fa",
+  "schatten": "#0835ca",
+  "kordel": "#19b6d8",
+  "jeans": "#24376b",
+  "jeans_schatten": "#1b2a55"
+ },
+ "koerper": {
+  "kind": {
+   "hoehe": 2.1,
+   "beine": 0.45
+  },
+  "teen": {
+   "hoehe": 2.9
+  },
+  "frau": {
+   "hoehe": 2.9,
+   "masstab": 1.15
+  },
+  "dick": {
+   "kopf_breite": 1.12,
+   "bauch": 1.3,
+   "schultern": 1.35
+  },
+  "muskel": {
+   "brust": 1.35,
+   "taille": 0.75,
+   "hals": 0.3,
+   "arm": 0.33
+  },
+  "ausgezehrt": {
+   "stirn": 1.0,
+   "wange": 0.75,
+   "kinn": 0.35
+  }
+ },
+ "bewegung": {
+  "posenwechsel_bilder": [
+   4,
+   10
+  ],
+  "posenwechsel_ueblich": 8,
+  "blinzeln_bilder": [
+   2,
+   2
+  ],
+  "blinzeln_alle_s": [
+   3,
+   4.5
+  ],
+  "mundformen": 3,
+  "mundwechsel_bilder": [
+   2,
+   4
+  ],
+  "kopfwackeln_grad": 3,
+  "gehen_bilder": 17,
+  "rennen_bilder": 12,
+  "rennen_neigung_grad": [
+   13,
+   15
+  ],
+  "sprung": {
+   "hocke": 4,
+   "strecken": 3,
+   "staub": 8
+  },
+  "hinsetzen_bilder": [
+   12,
+   15
+  ],
+  "schlag_vorlauf": [
+   3,
+   4
+  ],
+  "beruhigen": 8,
+  "reaktion_verzug_bilder": [
+   3,
+   15
+  ]
+ },
+ "welt": {
+  "fase_cm": [
+   1,
+   3
+  ],
+  "tuer_mal_held": 1.4,
+  "tisch_mal_held": 0.55,
+  "putz": {
+   "gelb": "#f0cf6a",
+   "pfirsich": "#e9a46c",
+   "creme": "#e6d9bd",
+   "gruen": "#9cb08a"
+  },
+  "laeden": [
+   "#2f7f86",
+   "#c22e22",
+   "#5f8a55"
+  ],
+  "ziegel": "#c65a35",
+  "rauheit_matt": [
+   0.7,
+   0.9
+  ],
+  "rauheit_boden_lack": 0.35
+ },
+ "paletten": {
+  "улица_день": {
+   "farben": [
+    [
+     "#53443a",
+     0.17
+    ],
+    [
+     "#eee7da",
+     0.162
+    ],
+    [
+     "#939397",
+     0.145
+    ],
+    [
+     "#ba9468",
+     0.14
+    ],
+    [
+     "#fadd7c",
+     0.127
+    ],
+    [
+     "#ce5e2c",
+     0.066
+    ],
+    [
+     "#5c94d5",
+     0.06
+    ],
+    [
+     "#619037",
+     0.053
+    ],
+    [
+     "#4b386b",
+     0.044
+    ],
+    [
+     "#1343d5",
+     0.035
+    ]
+   ],
+   "schwarzpunkt": 0.15
+  },
+  "комната_день": {
+   "farben": [
+    [
+     "#9f8570",
+     0.183
+    ],
+    [
+     "#667661",
+     0.162
+    ],
+    [
+     "#7d5538",
+     0.147
+    ],
+    [
+     "#e5e1db",
+     0.14
+    ],
+    [
+     "#2e323c",
+     0.088
+    ],
+    [
+     "#d9a76c",
+     0.078
+    ],
+    [
+     "#a54c2a",
+     0.067
+    ],
+    [
+     "#f7dd79",
+     0.058
+    ],
+    [
+     "#203cc3",
+     0.042
+    ],
+    [
+     "#6e5488",
+     0.036
+    ]
+   ],
+   "schwarzpunkt": 0.17
+  },
+  "вечер_закат": {
+   "farben": [
+    [
+     "#ae8788",
+     0.215
+    ],
+    [
+     "#63413b",
+     0.197
+    ],
+    [
+     "#c17440",
+     0.121
+    ],
+    [
+     "#d6b880",
+     0.093
+    ],
+    [
+     "#ebe8e5",
+     0.086
+    ],
+    [
+     "#959fc7",
+     0.084
+    ],
+    [
+     "#3f2757",
+     0.064
+    ],
+    [
+     "#3e4c24",
+     0.052
+    ],
+    [
+     "#7ca32b",
+     0.052
+    ],
+    [
+     "#2738bb",
+     0.036
+    ]
+   ],
+   "schwarzpunkt": 0.12
+  },
+  "ночь_улица": {
+   "farben": [
+    [
+     "#1f1e56",
+     0.234
+    ],
+    [
+     "#84739d",
+     0.147
+    ],
+    [
+     "#16151a",
+     0.133
+    ],
+    [
+     "#59383c",
+     0.12
+    ],
+    [
+     "#4f4b9b",
+     0.108
+    ],
+    [
+     "#e7e0ee",
+     0.076
+    ],
+    [
+     "#2d208a",
+     0.069
+    ],
+    [
+     "#a15b3b",
+     0.048
+    ],
+    [
+     "#465e31",
+     0.036
+    ],
+    [
+     "#dbb46e",
+     0.029
+    ]
+   ],
+   "schwarzpunkt": 0.07
+  },
+  "комната_ночь": {
+   "farben": [
+    [
+     "#202346",
+     0.181
+    ],
+    [
+     "#1d1923",
+     0.176
+    ],
+    [
+     "#452c2b",
+     0.139
+    ],
+    [
+     "#1c1864",
+     0.115
+    ],
+    [
+     "#453b7a",
+     0.107
+    ],
+    [
+     "#9787c1",
+     0.089
+    ],
+    [
+     "#5d4969",
+     0.084
+    ],
+    [
+     "#edf0f8",
+     0.045
+    ],
+    [
+     "#1b37cd",
+     0.04
+    ],
+    [
+     "#9f5f49",
+     0.024
+    ]
+   ],
+   "schwarzpunkt": 0.04
+  },
+  "комната_лампа": {
+   "farben": [
+    [
+     "#81674f",
+     0.161
+    ],
+    [
+     "#522a17",
+     0.146
+    ],
+    [
+     "#87441e",
+     0.13
+    ],
+    [
+     "#4d4959",
+     0.1
+    ],
+    [
+     "#25362b",
+     0.099
+    ],
+    [
+     "#d7c1bd",
+     0.098
+    ],
+    [
+     "#c75624",
+     0.09
+    ],
+    [
+     "#cd945d",
+     0.086
+    ],
+    [
+     "#2e2a7c",
+     0.053
+    ],
+    [
+     "#f0d878",
+     0.037
+    ]
+   ],
+   "schwarzpunkt": 0.11
+  },
+  "под_водой": {
+   "farben": [
+    [
+     "#3c9b96",
+     0.247
+    ],
+    [
+     "#83afa2",
+     0.147
+    ],
+    [
+     "#9feef6",
+     0.129
+    ],
+    [
+     "#2c85b1",
+     0.118
+    ],
+    [
+     "#526c69",
+     0.115
+    ],
+    [
+     "#4bb8f2",
+     0.104
+    ],
+    [
+     "#2a6bbb",
+     0.057
+    ],
+    [
+     "#3f814c",
+     0.036
+    ],
+    [
+     "#96484d",
+     0.032
+    ],
+    [
+     "#194ad1",
+     0.016
+    ]
+   ],
+   "schwarzpunkt": 0.26
+  },
+  "вставка_фон": {
+   "farben": [
+    [
+     "#eeedf6",
+     0.19
+    ],
+    [
+     "#dbb789",
+     0.168
+    ],
+    [
+     "#ab724d",
+     0.134
+    ],
+    [
+     "#5867b6",
+     0.107
+    ],
+    [
+     "#80acd5",
+     0.105
+    ],
+    [
+     "#9d948d",
+     0.088
+    ],
+    [
+     "#0454e8",
+     0.069
+    ],
+    [
+     "#df9e51",
+     0.062
+    ],
+    [
+     "#331e6e",
+     0.043
+    ],
+    [
+     "#3e3649",
+     0.033
+    ]
+   ],
+   "schwarzpunkt": 0.16
+  },
+  "пасмурно_дождь": {
+   "farben": [
+    [
+     "#252327",
+     0.178
+    ],
+    [
+     "#979aa9",
+     0.171
+    ],
+    [
+     "#5e554e",
+     0.159
+    ],
+    [
+     "#423b47",
+     0.147
+    ],
+    [
+     "#34315c",
+     0.093
+    ],
+    [
+     "#6a5d80",
+     0.091
+    ],
+    [
+     "#f2e3d9",
+     0.06
+    ],
+    [
+     "#ad8a6d",
+     0.048
+    ],
+    [
+     "#744432",
+     0.036
+    ],
+    [
+     "#2c2b9d",
+     0.017
+    ]
+   ],
+   "schwarzpunkt": 0.14
+  }
+ },
+ "licht": {
+  "tag": {
+   "sonne_hoehe": [
+    35,
+    50
+   ],
+   "himmel_zu_sonne": [
+    0.3,
+    0.4
+   ]
+  },
+  "bodenschatten_faktor": [
+   0.38,
+   0.5
+  ],
+  "abend_kelvin": 2700,
+  "nacht_fuellung": "#2d3a8a",
+  "haut_nacht": [
+   "#b6a4d6",
+   "#545ca5"
+  ],
+  "kontaktschatten": {
+   "groesse": [
+    0.5,
+    0.12
+   ],
+   "dunkel": [
+    0.45,
+    0.6
+   ]
+  },
+  "ao_max": 0.5
+ },
+ "nachbearbeitung": {
+  "vignette": [
+   0.25,
+   0.35
+  ],
+  "schwarzpunkt": [
+   0.05,
+   0.17
+  ],
+  "korn": 0
+ },
+ "kamera": {
+  "oeffnung_grad": [
+   35,
+   45
+  ],
+  "steht": 0.57,
+  "hinein": 0.37,
+  "hinein_prozent_je_s": 5,
+  "hinaus": 0.02,
+  "fahrt": 0.045,
+  "zaehlung": "Filme 09-15, Plaene laenger als 1 s"
+ },
+ "groessen": {
+  "weit": 0.09,
+  "ganz": 0.23,
+  "halbnah": 0.34,
+  "nah": 0.06,
+  "einblendung": 0.14,
+  "ort_oder_ding": 0.15,
+  "zaehlung": "240 zufaellige Bilder, mit dem Auge"
+ },
+ "schnitt": {
+  "je_film": {
+   "01": {
+    "dauer": 1299.1,
+    "plaene": 843,
+    "pro_min": 38.9,
+    "median": 1.4,
+    "median_anfang": 1.36,
+    "median_mitte": 1.44,
+    "median_ende": 1.36,
+    "unter_09": 0.17,
+    "ueber_3": 0.05,
+    "erste_30s": 18
+   },
+   "02": {
+    "dauer": 1265.7,
+    "plaene": 717,
+    "pro_min": 34.0,
+    "median": 1.44,
+    "median_anfang": 1.38,
+    "median_mitte": 1.4,
+    "median_ende": 1.5,
+    "unter_09": 0.17,
+    "ueber_3": 0.09,
+    "erste_30s": 18
+   },
+   "03": {
+    "dauer": 907.7,
+    "plaene": 428,
+    "pro_min": 28.3,
+    "median": 1.84,
+    "median_anfang": 1.84,
+    "median_mitte": 2.04,
+    "median_ende": 1.84,
+    "unter_09": 0.06,
+    "ueber_3": 0.15,
+    "erste_30s": 15
+   },
+   "04": {
+    "dauer": 961.9,
+    "plaene": 474,
+    "pro_min": 29.6,
+    "median": 1.84,
+    "median_anfang": 1.64,
+    "median_mitte": 2.0,
+    "median_ende": 1.84,
+    "unter_09": 0.07,
+    "ueber_3": 0.13,
+    "erste_30s": 14
+   },
+   "05": {
+    "dauer": 1187.8,
+    "plaene": 493,
+    "pro_min": 24.9,
+    "median": 1.88,
+    "median_anfang": 1.96,
+    "median_mitte": 1.78,
+    "median_ende": 2.0,
+    "unter_09": 0.08,
+    "ueber_3": 0.2,
+    "erste_30s": 12
+   },
+   "06": {
+    "dauer": 1198.5,
+    "plaene": 624,
+    "pro_min": 31.2,
+    "median": 1.68,
+    "median_anfang": 1.6,
+    "median_mitte": 1.74,
+    "median_ende": 1.68,
+    "unter_09": 0.11,
+    "ueber_3": 0.11,
+    "erste_30s": 17
+   },
+   "07": {
+    "dauer": 1260.6,
+    "plaene": 780,
+    "pro_min": 37.1,
+    "median": 1.4,
+    "median_anfang": 1.4,
+    "median_mitte": 1.44,
+    "median_ende": 1.4,
+    "unter_09": 0.19,
+    "ueber_3": 0.07,
+    "erste_30s": 17
+   },
+   "08": {
+    "dauer": 1027.1,
+    "plaene": 438,
+    "pro_min": 25.6,
+    "median": 2.0,
+    "median_anfang": 1.84,
+    "median_mitte": 1.84,
+    "median_ende": 2.24,
+    "unter_09": 0.09,
+    "ueber_3": 0.24,
+    "erste_30s": 11
+   },
+   "09": {
+    "dauer": 1002.1,
+    "plaene": 582,
+    "pro_min": 34.8,
+    "median": 1.48,
+    "median_anfang": 1.36,
+    "median_mitte": 1.5,
+    "median_ende": 1.52,
+    "unter_09": 0.2,
+    "ueber_3": 0.09,
+    "erste_30s": 21
+   },
+   "10": {
+    "dauer": 944.9,
+    "plaene": 613,
+    "pro_min": 38.9,
+    "median": 1.36,
+    "median_anfang": 1.4,
+    "median_mitte": 1.32,
+    "median_ende": 1.36,
+    "unter_09": 0.18,
+    "ueber_3": 0.05,
+    "erste_30s": 22
+   },
+   "11": {
+    "dauer": 916.8,
+    "plaene": 512,
+    "pro_min": 33.5,
+    "median": 1.68,
+    "median_anfang": 1.56,
+    "median_mitte": 1.52,
+    "median_ende": 1.96,
+    "unter_09": 0.1,
+    "ueber_3": 0.07,
+    "erste_30s": 19
+   },
+   "12": {
+    "dauer": 1217.2,
+    "plaene": 737,
+    "pro_min": 36.3,
+    "median": 1.48,
+    "median_anfang": 1.44,
+    "median_mitte": 1.48,
+    "median_ende": 1.48,
+    "unter_09": 0.14,
+    "ueber_3": 0.06,
+    "erste_30s": 18
+   },
+   "13": {
+    "dauer": 868.3,
+    "plaene": 418,
+    "pro_min": 28.9,
+    "median": 1.84,
+    "median_anfang": 1.76,
+    "median_mitte": 2.12,
+    "median_ende": 1.74,
+    "unter_09": 0.05,
+    "ueber_3": 0.13,
+    "erste_30s": 13
+   },
+   "14": {
+    "dauer": 1580.2,
+    "plaene": 957,
+    "pro_min": 36.3,
+    "median": 1.48,
+    "median_anfang": 1.48,
+    "median_mitte": 1.4,
+    "median_ende": 1.6,
+    "unter_09": 0.23,
+    "ueber_3": 0.08,
+    "erste_30s": 18
+   },
+   "15": {
+    "dauer": 1227.2,
+    "plaene": 623,
+    "pro_min": 30.5,
+    "median": 1.76,
+    "median_anfang": 1.48,
+    "median_mitte": 1.8,
+    "median_ende": 2.04,
+    "unter_09": 0.11,
+    "ueber_3": 0.13,
+    "erste_30s": 13
+   }
+  },
+  "plaene_pro_min": [
+   24.9,
+   38.9
+  ],
+  "median_s": [
+   1.36,
+   2.0
+  ],
+  "schnitt_minus_satzanfang_ms": [
+   -100,
+   50
+  ],
+  "saetze_mit_schnitt_0_2s": [
+   0.58,
+   0.77
+  ]
+ },
+ "sprache": {
+  "woerter_pro_min_fr": [
+   181,
+   240
+  ],
+  "woerter_pro_min_de_ziel": [
+   175,
+   195
+  ],
+  "woerter_je_satz": [
+   7,
+   8
+  ],
+  "satzpause_s": [
+   0.22,
+   0.28
+  ],
+  "zahlen_pro_min": [
+   1.3,
+   3.5
+  ]
+ },
+ "ton": {
+  "lufs": {
+   "01": -16.2,
+   "02": -15.8,
+   "03": -14.1,
+   "04": -14.1,
+   "05": -16.6,
+   "06": -14.8,
+   "07": -15.7,
+   "08": -16.1,
+   "09": -15.2,
+   "10": -14.1,
+   "11": -14.1,
+   "12": -15.8,
+   "13": -14.2,
+   "14": -15.4,
+   "15": -15.5
+  },
+  "lra": [
+   2.8,
+   5.4
+  ],
+  "ziel_lufs": -15,
+  "ziel_spitze": -1.2,
+  "bett_unter_stimme_db": [
+   10,
+   23
+  ],
+  "effekte_pro_min": [
+   10,
+   17
+  ],
+  "musik_anteil": [
+   0.5,
+   0.79
+  ],
+  "einzelfilme": {
+   "01": {
+    "dur": 1299,
+    "words": 3923,
+    "wpm": 181,
+    "sent": 475,
+    "wps": 7.0,
+    "wps_mean": 8.3,
+    "sent_gap_med": 0.24,
+    "gaps_over_1s": 14,
+    "max_gap": 28.7,
+    "speech_db": -17.8,
+    "bed_db": -27.6,
+    "f0": 190,
+    "f0_p10": 134,
+    "f0_p90": 276,
+    "numbers_per_min": 2.5,
+    "questions": 9,
+    "cut_minus_sentence_ms": 30,
+    "sent_with_cut_02": 77,
+    "sent_with_cut_03": 83,
+    "first10_words": 40,
+    "first30_shots": 18
+   },
+   "06": {
+    "dur": 1199,
+    "words": 4421,
+    "wpm": 221,
+    "sent": 511,
+    "wps": 8.0,
+    "wps_mean": 8.7,
+    "sent_gap_med": 0.22,
+    "gaps_over_1s": 7,
+    "max_gap": 26.2,
+    "speech_db": -16.7,
+    "bed_db": -35.5,
+    "f0": 195,
+    "f0_p10": 138,
+    "f0_p90": 286,
+    "numbers_per_min": 2.4,
+    "questions": 14,
+    "cut_minus_sentence_ms": 30,
+    "sent_with_cut_02": 70,
+    "sent_with_cut_03": 75,
+    "first10_words": 44,
+    "first30_shots": 17
+   },
+   "07": {
+    "dur": 1261,
+    "words": 5050,
+    "wpm": 240,
+    "sent": 557,
+    "wps": 8.0,
+    "wps_mean": 9.1,
+    "sent_gap_med": 0.24,
+    "gaps_over_1s": 0,
+    "max_gap": 1.0,
+    "speech_db": -17.4,
+    "bed_db": -40.6,
+    "f0": 203,
+    "f0_p10": 146,
+    "f0_p90": 296,
+    "numbers_per_min": 3.5,
+    "questions": 12,
+    "cut_minus_sentence_ms": 0,
+    "sent_with_cut_02": 68,
+    "sent_with_cut_03": 76,
+    "first10_words": 38,
+    "first30_shots": 17
+   },
+   "09": {
+    "dur": 1002,
+    "words": 3158,
+    "wpm": 189,
+    "sent": 417,
+    "wps": 7.0,
+    "wps_mean": 7.6,
+    "sent_gap_med": 0.24,
+    "gaps_over_1s": 7,
+    "max_gap": 37.1,
+    "speech_db": -16.7,
+    "bed_db": -27.0,
+    "f0": 195,
+    "f0_p10": 143,
+    "f0_p90": 295,
+    "numbers_per_min": 2.5,
+    "questions": 10,
+    "cut_minus_sentence_ms": -80,
+    "sent_with_cut_02": 65,
+    "sent_with_cut_03": 73,
+    "first10_words": 12,
+    "first30_shots": 21
+   },
+   "10": {
+    "dur": 945,
+    "words": 3117,
+    "wpm": 198,
+    "sent": 360,
+    "wps": 8.0,
+    "wps_mean": 8.7,
+    "sent_gap_med": 0.28,
+    "gaps_over_1s": 9,
+    "max_gap": 28.2,
+    "speech_db": -15.6,
+    "bed_db": -26.3,
+    "f0": 195,
+    "f0_p10": 142,
+    "f0_p90": 270,
+    "numbers_per_min": 2.9,
+    "questions": 6,
+    "cut_minus_sentence_ms": -100,
+    "sent_with_cut_02": 59,
+    "sent_with_cut_03": 71,
+    "first10_words": 38,
+    "first30_shots": 22
+   },
+   "12": {
+    "dur": 1217,
+    "words": 4178,
+    "wpm": 206,
+    "sent": 497,
+    "wps": 7.0,
+    "wps_mean": 8.4,
+    "sent_gap_med": 0.24,
+    "gaps_over_1s": 6,
+    "max_gap": 27.7,
+    "speech_db": -17.6,
+    "bed_db": -34.4,
+    "f0": 198,
+    "f0_p10": 141,
+    "f0_p90": 295,
+    "numbers_per_min": 1.5,
+    "questions": 16,
+    "cut_minus_sentence_ms": -20,
+    "sent_with_cut_02": 66,
+    "sent_with_cut_03": 75,
+    "first10_words": 50,
+    "first30_shots": 18
+   },
+   "14": {
+    "dur": 1580,
+    "words": 5466,
+    "wpm": 208,
+    "sent": 688,
+    "wps": 7.0,
+    "wps_mean": 7.9,
+    "sent_gap_med": 0.24,
+    "gaps_over_1s": 12,
+    "max_gap": 27.1,
+    "speech_db": -17.3,
+    "bed_db": -32.4,
+    "f0": 179,
+    "f0_p10": 140,
+    "f0_p90": 263,
+    "numbers_per_min": 3.1,
+    "questions": 8,
+    "cut_minus_sentence_ms": 30,
+    "sent_with_cut_02": 65,
+    "sent_with_cut_03": 74,
+    "first10_words": 43,
+    "first30_shots": 18
+   },
+   "11": {
+    "dur": 917,
+    "words": 2983,
+    "wpm": 195,
+    "sent": 344,
+    "wps": 7.0,
+    "wps_mean": 8.7,
+    "sent_gap_med": 0.26,
+    "gaps_over_1s": 8,
+    "max_gap": 26.5,
+    "speech_db": -15.6,
+    "bed_db": -31.3,
+    "f0": 190,
+    "f0_p10": 147,
+    "f0_p90": 272,
+    "numbers_per_min": 2.2,
+    "questions": 8,
+    "cut_minus_sentence_ms": -80,
+    "sent_with_cut_02": 58,
+    "sent_with_cut_03": 70,
+    "first10_words": 33,
+    "first30_shots": 19
+   },
+   "15": {
+    "dur": 1227,
+    "words": 4112,
+    "wpm": 201,
+    "sent": 490,
+    "wps": 8.0,
+    "wps_mean": 8.4,
+    "sent_gap_med": 0.26,
+    "gaps_over_1s": 7,
+    "max_gap": 28.3,
+    "speech_db": -17.1,
+    "bed_db": -35.2,
+    "f0": 188,
+    "f0_p10": 136,
+    "f0_p90": 286,
+    "numbers_per_min": 2.9,
+    "questions": 11,
+    "cut_minus_sentence_ms": 50,
+    "sent_with_cut_02": 65,
+    "sent_with_cut_03": 72,
+    "first10_words": 38,
+    "first30_shots": 13
+   },
+   "02": {
+    "dur": 1266,
+    "words": 4323,
+    "wpm": 205,
+    "sent": 492,
+    "wps": 8.0,
+    "wps_mean": 8.8,
+    "sent_gap_med": 0.28,
+    "gaps_over_1s": 8,
+    "max_gap": 27.8,
+    "speech_db": -17.5,
+    "bed_db": -37.3,
+    "f0": 158,
+    "f0_p10": 131,
+    "f0_p90": 254,
+    "numbers_per_min": 1.3,
+    "questions": 12,
+    "cut_minus_sentence_ms": 20,
+    "sent_with_cut_02": 60,
+    "sent_with_cut_03": 70,
+    "first10_words": 0,
+    "first30_shots": 18
+   }
+  }
+ },
+ "schrift": {
+  "plakette": {
+   "fuellung": "#ffffff",
+   "kontur": "#2a0a6e",
+   "texthoehe": 0.03,
+   "platz": "links oben",
+   "schrift": "Open Sans ExtraBold (wirkt gleich)",
+   "auftritt_bilder": 4
+  },
+  "untertitel": false
+ }
+}

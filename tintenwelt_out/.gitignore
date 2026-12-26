@@ -1,0 +1,4 @@
+*/bau/
+__pycache__/
+*.npz
+ton.wav

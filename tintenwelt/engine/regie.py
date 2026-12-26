@@ -53,7 +53,7 @@ def huelle(t0, t1):
 # ---------------------------------------------------------------- Plan und Buehne
 class Plan:
     def __init__(s, fn, **k):
-        s.fn, s.name = fn, fn.__name__; d = dict(ab=0., kulisse=None, licht='tag', kamera=None, zoom=(1., 1.05), mitte=((.5, .5), (.5, .5)), unschaerfe=.30, fokus=None, samples=36, wackel=(), lichtwerte={}, fahrt=None, treff=None, hell=1., himmel=None, bis=None, rolle=0.); d.update(k); s.__dict__.update(d); s.felder = {f: k.get(f, '') for f, _ in FELDER}
+        s.fn, s.name = fn, fn.__name__; d = dict(ab=0., kulisse=None, licht='tag', kamera=None, zoom=(1., 1.05), mitte=((.5, .5), (.5, .5)), unschaerfe=.30, fokus=None, samples=18, wackel=(), lichtwerte={}, fahrt=None, treff=None, hell=1., himmel=None, bis=None, rolle=0.); d.update(k); s.__dict__.update(d); s.felder = {f: k.get(f, '') for f, _ in FELDER}
 
     @property
     def schluessel(s): return hashlib.md5(json.dumps([s.kulisse, s.licht, s.lichtwerte, s.kamera, s.samples, _quelle(s.kulisse)], default=str).encode()).hexdigest()[:12]

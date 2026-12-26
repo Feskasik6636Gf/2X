@@ -1,0 +1,68 @@
+[
+ {
+  "rolle": "ERZ",
+  "text": "In deiner Stadt hat jeder nur hundert Wörter am Tag.",
+  "t0": 0.12,
+  "t1": 2.37
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Jedes Wort mehr kostet fünfzig Euro.",
+  "t0": 2.63,
+  "t1": 4.52
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Dein Lehrer spart. Er sagt nur:",
+  "t0": 4.78,
+  "t1": 6.45
+ },
+ {
+  "rolle": "LEHRER",
+  "text": "Test!",
+  "t0": 6.63,
+  "t1": 7.22
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Dein Freund Emil hat um acht Uhr schon achtundneunzig verbraucht.",
+  "t0": 7.73,
+  "t1": 10.85
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Für eine Pizza.",
+  "t0": 11.01,
+  "t1": 11.86
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Du bist schlauer. Du schreibst alles auf Zettel.",
+  "t0": 12.12,
+  "t1": 14.38
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Und am Abend hast du noch genau drei Wörter übrig.",
+  "t0": 14.74,
+  "t1": 17.29
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Deine Mutter kommt nach Hause. Sie hat kein einziges mehr.",
+  "t0": 17.55,
+  "t1": 20.19
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Also schenkst du ihr deine drei.",
+  "t0": 20.55,
+  "t1": 22.2
+ },
+ {
+  "rolle": "BEN",
+  "text": "Hab dich lieb.",
+  "t0": 22.81,
+  "t1": 23.62
+ }
+]

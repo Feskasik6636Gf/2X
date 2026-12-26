@@ -110,7 +110,13 @@ def lampe_decke(x, y, z=2.6, an=False, farbe='#d9482e', h=.55, watt=50):
 def fernseher(x, y, z=0, b=1.5, h=.86, malen=None, name='tv', schrank_=True, rot=0, an=True):
     def meer(g, w, k):
         g.drawPaint(Z.P('#fff', shader=Z.verlauf((0, 0), (0, k), [(0, '#5fe0f2', 1), (.6, '#17a5d8', 1), (1, '#0f6fb0', 1)]))); R = random.Random(2)
-        for i in range(26): px = R.uniform(0, w); c = R.choice(['#ff7fb8', '#ffd24a', '#c98af0', '#ffffff', '#ff8a5a']); [g.drawPath(Z.poly([(px, k), (px + math.sin(a) * k * .4, k - k * R.uniform(.18, .42))], False), Z.P(c, .9, w * .011)) for a in (-.4, -.1, .25)]
+        g.drawPath(Z.kurve([(0, k), (0, k * .80), (w * .3, k * .74), (w * .62, k * .83), (w, k * .76), (w, k)], True), Z.P('#f0d49a'))
+        for i in range(11):                                                 # Korallen, Seegras, Fische
+            px = w * (i + .5) / 11 + R.uniform(-20, 20); c = R.choice(['#ff7fa8', '#ff9a5a', '#c98af0', '#ffd24a']); hh = k * R.uniform(.16, .34)
+            if i % 3 == 0: [g.drawPath(Z.kurve([(px + u * 16, k * .9), (px + u * 16 + 14, k * .9 - hh * .5), (px + u * 16 - 8, k * .9 - hh * (1.5 - .2 * abs(u)))], False), Z.P('#2f9a6a', 1, 13)) for u in (-1, 0, 1)]
+            else: g.drawPath(Z.poly([(px, k * .9), (px, k * .9 - hh)], False), Z.P(c, 1, 24)); [g.drawPath(Z.kurve([(px, k * .9 - hh * q), (px + u * 34, k * .9 - hh * (q + .08)), (px + u * 40, k * .9 - hh * (q + .42))], False), Z.P(c, 1, 20)) for u, q in ((-1, .35), (1, .5))]
+        for x, y, gr, c in ((.24, .30, 44, '#ff8a2a'), (.62, .22, 34, '#ffd24a'), (.76, .47, 50, '#ff5a7a')): x, y = w * x, k * y; g.drawPath(Z.plus(Z.kreis(x, y, gr, gr * .62), Z.poly([(x - gr * .8, y), (x - gr * 1.6, y - gr * .55), (x - gr * 1.6, y + gr * .55)])), Z.P(c)); g.drawPath(Z.rechteck(x - gr * .1, y - gr * .56, gr * .26, gr * 1.12, 6), Z.P('#ffffff', .9)); g.drawPath(Z.kreis(x + gr * .55, y - gr * .12, gr * .13), Z.P('#2a1a5a'))
+        [g.drawPath(Z.kreis(w * q, k * r, 7 + 9 * r), Z.P('#ffffff', .55)) for q, r in ((.44, .2), (.46, .34), (.43, .45), (.9, .25), (.91, .4))]
     with ort(x, y, z, rot):
         if schrank_: kasten(0, .1, 0, b + .25, .42, .42, holz('#d9b080', 'x'), .02); [kasten(u * (b * .33), -.115, .07, b * .36, .02, .28, matt('#6fa0d0', .5), .012) for u in (-1, 1)]; [kasten(u * (b * .33), -.135, .2, .2, .02, .025, metall('#e9b23a'), .008) for u in (-1, 1)]
         q = .42 if schrank_ else 0; kasten(0, .1, q, .5, .22, .025, matt('#1c1830', .4), .01); kasten(0, .1, q, .1, .04, .14, matt('#1c1830', .4)); kasten(0, .1, q + .1, b, .05, h, matt('#17142a', .3), .015); flaeche(0, .072, q + .1 + h / 2, b - .05, h - .05, bild(('tv', name), 960, 540, malen or meer, .3, 1.1) if an else matt('#1a1a2e', .12))

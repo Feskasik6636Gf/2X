@@ -7,8 +7,8 @@ from haeuser import schriftzug, tafel
 GUMMI = '#2a2836'
 
 
-def rad(x, y, z=0, r=.30, b=.2, felge='#d9dbe2', kappe=None):
-    s = -1 if y <= 0 else 1; zyl(x, y - b / 2, z + r, r, b, matt(GUMMI, .85), rot=(-90, 0, 0), seg=36, rund=.045); zyl(x, y + s * (b / 2 + .001) - (.03 if s > 0 else 0), z + r, r * .62, .03, metall(felge, .35), rot=(-90, 0, 0), seg=30); zyl(x, y + s * (b / 2 + .012) - (.03 if s > 0 else 0), z + r, r * .20, .03, matt(kappe or '#8a8f9c', .4), rot=(-90, 0, 0), seg=20); [zyl(x + math.cos(a) * r * .40, y + s * (b / 2 + .01) - (.02 if s > 0 else 0), z + r + math.sin(a) * r * .40, r * .075, .02, matt('#3a3848'), rot=(-90, 0, 0), seg=10, rund=0) for a in [i * 1.257 for i in range(5)]]
+def rad(x, y, z=0, r=.30, b=.2, felge='#d9dbe2', kappe=None, seite=None):
+    s = seite or (-1 if y <= 0 else 1); zyl(x, y - b / 2, z + r, r, b, matt(GUMMI, .85), rot=(-90, 0, 0), seg=36, rund=.045); zyl(x, y + s * (b / 2 + .001) - (.03 if s > 0 else 0), z + r, r * .62, .03, metall(felge, .35), rot=(-90, 0, 0), seg=30); zyl(x, y + s * (b / 2 + .012) - (.03 if s > 0 else 0), z + r, r * .20, .03, matt(kappe or '#8a8f9c', .4), rot=(-90, 0, 0), seg=20); [zyl(x + math.cos(a) * r * .40, y + s * (b / 2 + .01) - (.02 if s > 0 else 0), z + r + math.sin(a) * r * .40, r * .075, .02, matt('#3a3848'), rot=(-90, 0, 0), seg=10, rund=0) for a in [i * 1.257 for i in range(5)]]
 
 
 def auto(x=0, y=0, z=0, rot=0, farbe='#c8352a', art='klein', licht=False):
@@ -58,3 +58,13 @@ def roller(x=0, y=0, z=0, rot=0, farbe='#f2b82e'):
 def boot(x=0, y=0, z=0, rot=0, farbe='#c8402e', L=2.6):
     with ort(x, y, z, rot):
         w = L / 2; prisma([(-w * .9, 0), (-w, .42), (w * 1.05, .52), (w * .7, .02)], .95, matt(farbe, .4), 0, -.475, 0, r=.12); kasten(0, 0, .44, L * .94, .99, .06, matt('#fbf4e4', .5), .02); kasten(-.1, 0, .50, L * .7, .7, .012, holz('#a8713e', 'x'), 0); [kasten(q, 0, .52, .22, .85, .05, holz('#c9965c', 'y'), .012) for q in (-w * .5, w * .15)]
+
+
+def eiswagen(x=0, y=0, z=0, rot=0, name='EIS', farbe='#e8604a', streif='#ef8fae', sorten=('#ff9ab8', '#fff0c2', '#8a4a2a', '#a8dba0')):
+    """Verkaufswagen mit Markise, Theke .98 hoch. Mit anderem Namen auch Wurst-, Brezel- oder Blumenstand."""
+    from haeuser import markise, tafel, schriftzug
+    with ort(x, y, z, rot):
+        kasten(0, 0, .22, 1.35, .7, .72, lack('#f7f1e6'), .05); kasten(0, 0, .94, 1.5, .85, .05, lack(farbe), .02); [kasten(-.54 + i * .18, -.356, .26, .09, .02, .64, lack(streif), .008) for i in range(7)]; [rad(u * .42, -.36, 0, .24, .08, '#f2b82e', farbe, -1) for u in (-1, 1)]
+        [zyl(u * .62, .1, .98, .02, 1.15, metall('#e9ebf0', .3)) for u in (-1, 1)]; markise(0, 2.12, 1.6, farbe, '#fbf4e8', .9, .45)
+        for i, c in enumerate(sorten): dreh(-.4 + i * .27, -.1, .99, [(0, 0), (.085, 0), (.10, .10), (0, .10)], metall('#d9dbe2', .3)); kugel(-.4 + i * .27, -.1, 1.09, .085, matt(c, .7))
+        tafel(0, -.37, .60, .62, .26, schriftzug(name, '#2f8f8a'), 'eis' + name, .03, '#ffffff')

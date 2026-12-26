@@ -25,9 +25,9 @@ POSEN = {
     'offen': P_(lx=-.50, ly=.26, lb=-1, lh='offen', lr=-10, rx=.50, ry=.26, rb=1, rh='offen', rr=10), 'praesentieren': P_(rx=.60, ry=.10, rb=1, rh='flach', rr=-14, lx=-.08, ly=.67),
     'zeigen': P_(rx=.62, ry=-.02, rb=1, rh='zeigen', rr=0), 'zeigen_hoch': P_(rx=.30, ry=-.42, rb=1, rh='zeigen', rr=0), 'zeigen_l': P_(lx=-.62, ly=-.02, lb=-1, lh='zeigen'),
     'finger': P_(rx=.24, ry=-.06, rb=1, rh='zeigen', rr=-8), 'ich': P_(rx=-.22, ry=.26, rb=-1, rh='flach', rr=0, ro=0),
-    'winken': P_(rx=.42, ry=-.36, rb=1, rh='winken'), 'jubeln': P_(lx=-.36, ly=-.52, lb=-1, lh='faust', rx=.36, ry=-.52, rb=1, rh='faust', ky=-.02), 'jubeln_offen': P_(lx=-.42, ly=-.48, lb=-1, lh='offen', rx=.42, ry=-.48, rb=1, rh='offen'),
+    'winken': P_(rx=.42, ry=-.36, rb=1, rh='winken'), 'jubeln': P_(lx=-.40, ly=-.58, lb=-1, lh='faust', rx=.40, ry=-.58, rb=1, rh='faust', ky=.02), 'jubeln_offen': P_(lx=-.44, ly=-.54, lb=-1, lh='offen', rx=.44, ry=-.54, rb=1, rh='offen'),
     'verschraenkt': P_(lx=.42, ly=.34, lb=1, lh='ruhe', rx=-.42, ry=.29, rb=-1, rh='ruhe'), 'denken': P_(rx=-.13, ry=-.05, rb=-1, rh='zeigen', rr=-10, ro=1, lx=.40, ly=.38, lb=1, lh='ruhe', kipp=4),
-    'gruebeln': P_(rx=-.10, ry=-.08, rb=-1, rh='faust', ro=1, lx=.38, ly=.38, lb=1), 'kopf_halten': P_(lx=-.13, ly=-.42, lb=-1, lh='flach', lo=1, lr=22, rx=.13, ry=-.42, rb=1, rh='flach', ro=1, rr=-22, ky=.03),
+    'gruebeln': P_(rx=-.10, ry=-.08, rb=-1, rh='faust', ro=1, lx=.38, ly=.38, lb=1), 'kopf_halten': P_(lx=-.17, ly=-.50, lb=-1, lh='flach', lo=1, lr=6, rx=.17, ry=-.50, rb=1, rh='flach', ro=1, rr=-6, ky=.03), 'schlau': P_(rx=.27, ry=-.36, rb=1, rh='zeigen', rr=-52, ro=1, lx=-.36, ly=.42, lb=-1, lh='ruhe', kipp=4),
     'augen_zu': P_(lx=.03, ly=-.42, lb=-1, lh='flach', lo=1, lr=-8, rx=-.03, ry=-.42, rb=1, rh='flach', ro=1, rr=8), 'mund_zu': P_(lx=.12, ly=-.24, lb=-1, lh='flach', lo=1, lr=-20, rx=-.12, ry=-.24, rb=1, rh='flach', ro=1, rr=20),
     'facepalm': P_(rx=-.10, ry=-.40, rb=1, rh='flach', ro=1, nick=10, ky=.03, rr=-10), 'erschrocken': P_(lx=-.28, ly=-.10, lb=-1, lh='offen', rx=.28, ry=-.10, rb=1, rh='offen', lean=0, hy=.02),
     'halten': P_(lx=.0, ly=.36, lb=1, lh='griff', lr=-30, rx=.0, ry=.36, rb=-1, rh='griff', rr=30), 'halten_r': P_(rx=.16, ry=.26, rb=-1, rh='griff', rr=-30), 'halten_hoch': P_(rx=.34, ry=-.40, rb=1, rh='griff', rr=10),
@@ -154,6 +154,8 @@ class Spieler:
                 g = gang(ph, min(D * st, 1.25 * L), sx, L, w['art']); hoch += g.pop('hub', 0) * w['w']; halb = {a: v for a, v in g.items() if not (a[0] in 'lr' and a[1:] in ('x', 'y', 'b', 'h') and (p.get(a[0] + 'ding') or p.get('vding')))}; p = {**p, **{a: (p.get(a, 0) + (v - p.get(a, 0)) * w['w'] if not isinstance(v, str) and a not in HART else (v if w['w'] > .5 else p.get(a))) for a, v in halb.items()}}; p['yaw'] = lerp(p['yaw'], ri, weich(w['w'])); schw += math.sin(ph * 4 * math.pi) * .6 * w['w']
             elif t >= w['t1'] and w['ye'] is not None and not any(e[0] >= w['t1'] and 'yaw' in e[3] and e[0] <= t for e in s.ep): p['yaw'] = w['ye']
             elif t >= w['t1'] and w['ye'] is None and not any(e[0] >= w['t0'] and ('yaw' in e[3]) and e[0] <= t for e in s.ep) and s.wege: p['yaw'] = clamp(math.degrees(math.atan2(w['dx'], -w['dy'])), -60, 60)
+        if w and w['ye'] is not None and 0 < (dq := (t - w['t1'] + .12) / .34) < 1:      # beim Drehen am Ende setzt der Standfuss kurz um, statt zu gleiten
+            for n in 'lr': p[n + 'fy'] = max(p.get(n + 'fy', 0), .045 * beule(dq))
         for t0, h, dx, luft in s.spr:                                       # Sprung: 4 Bilder tief, 3 strecken, Flug, 4 Bilder Landung
             q = t - t0
             if q < 0: continue
@@ -209,7 +211,8 @@ def pruefe(sp, t0, t1):
         t = t0 + i * b; f, p, m, x, y, h = sp.stand(t); J = PU.knochen(f, p)
         for n in 'lr':
             fx = J[n + 'bein'][3][0] + x / (.5 * sp.k); am = p[n + 'fy'] < .012 and h < .01
-            if am and n in alt: max_ = max(max_, abs(fx - alt[n]))
+            if am and n in alt and abs(p['yaw'] - alt.get('yaw', 999)) < 2.5: max_ = max(max_, abs(fx - alt[n]))
             if am: alt[n] = fx
             else: alt.pop(n, None)
+        alt['yaw'] = p['yaw']                                               # Drehen auf dem Ballen ist erlaubt
     return max_

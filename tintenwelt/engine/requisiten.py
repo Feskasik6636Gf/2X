@@ -22,11 +22,12 @@ def handy(bild=None, farbe='#2b2747', schirm='#7fd4ff', von_hinten=False):
     return f
 
 
-def papier(txt='', b=.42, h=.52, farbe='#fffdf4', fg='#3a2a7a', font='hand', linien=True, bild=None, gr=None, rot=0, kopf=None):
+def papier(txt='', b=.42, h=.52, farbe='#fffdf4', fg='#3a2a7a', font='hand', linien=True, bild=None, gr=None, rot=0, kopf=None, griff=None):
+    """griff='unten': die Hand haelt den unteren Rand, die Schrift bleibt frei."""
     zeilen = txt.split('\n') if txt else []
     @ding
     def f(g):
-        g.save(); g.rotate(rot); p = rechteck(-b / 2, -h * .62, b, h, .012); tinte(g, p, P(farbe), D)
+        g.save(); g.rotate(rot); griff == 'unten' and g.translate(0, -h * .38 - .02); p = rechteck(-b / 2, -h * .62, b, h, .012); tinte(g, p, P(farbe), D)
         def innen():
             if kopf: g.drawPath(rechteck(-b / 2, -h * .62, b, h * .2), P(kopf))
             if not zeilen and linien: [strich(g, [(-b * .38, -h * .5 + i * h * .115), (b * (.38 if i % 3 != 2 else .1), -h * .5 + i * h * .115)], .012, '#8d86b8', .8) for i in range(1 if not bild else 5, 8)]

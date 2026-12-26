@@ -1,0 +1,46 @@
+# Мир: дома, комнаты, транспорт, вещи
+
+Метры. x вправо, y от камеры вглубь, z вверх. Герой стоит примерно на y = −1…1, задняя стена комнаты y = 0 (комната тянется к камере, y отрицательный).
+
+## 1. Кулиса = функция
+```python
+@kulisse
+def pizzeria():
+    strasse(40, 4.6, .2, 2.3); haus(0, 4.6, 0, 6.2, 5, 3, '#f0cf6a', '#c22e22', shop=('PIZZERIA', '#c8352a'), seed=21)
+    laterne(-3.4, 3.1, .12); moebel.tisch(1.9, 3.0, .12, .8, .8, .62, rund_=True); fahrzeuge.roller(-1.9, 3.1, .12, 12)
+```
+Импортируй модули **внутри** функции (`from haeuser import *` и т. д.): Blender нужен только при рендере фона.
+
+| Модуль | Что есть |
+|---|---|
+| `haeuser` | haus (этажи, цвет, ставни, `shop=(имя, цвет)`, `licht=.5` окна ночью, balkon) · hochhaus · laden · turm · strasse · platz · laterne(an=) · bank · zaun · mauer · brunnen · wimpel · pfosten_schild · tafel · schriftzug · verbot |
+| `raeume` | raum (своя комната) · kueche · wohnzimmer · kinderzimmer · klassenzimmer · flur · supermarkt; `nacht=True` включает лампу |
+| `moebel` | tisch stuhl sofa sessel bett schrank kommode regal teppich bild_wand uhr fernseher kuehlschrank kuechenzeile lampe_tisch lampe_steh lampe_decke obstschale topf teller tasse buch wecker kiste koffer ball eimer staffelei_tafel |
+| `fahrzeuge` | auto (klein, kombi, lieferwagen) · bus · fahrrad · roller · boot · eiswagen |
+| `natur` | baum busch hecke wiese blumen berg huegel wald stein topfpflanze boden |
+| `welt` | kasten zyl kugel dreh prisma rohr flaeche + материалы matt lack metall putz holz ziegel dielen karo bruchstein gras stoff glas wasser leucht |
+
+Высоты под кукол: сиденье .31–.38, стол .62, кухня .85, дверь 2.05, тротуар .12.
+
+## 2. Правила сцены
+1. **Три слоя:** передний край или предмет → герой → стена/улица на 2–5 м → дальний слой.
+2. На каждом метре стены что-то есть: картина, полка, часы, окно, рейка, узор. На улице: ставни, ящики, вывеска, фонарь.
+3. Стена двухцветная с рейкой, узор обоев 25–40 % силы.
+4. Пара «тёплое + холодное»: жёлтая стена ↔ зелёный низ, рыжий дом ↔ синие ставни.
+5. Фаска 1–3 см на каждом ребре (`r=.01–.06`), острых кубов нет.
+6. Контура у 3D нет. Контур только у людей, зверей и вещей в руках.
+7. Правило мира видно **вывеской** без слов (`pfosten_schild`, `verbot`).
+8. Меняй место каждые 2–4 плана. Для 25 с нужно 5–7 кулис, на минуту 8–12.
+
+## 3. Нет нужной вещи: строй
+```python
+def kaktus(x, y, z=0):
+    m = matt('#4f9a4a', .8, .1); zyl(x, y, z + .12, .11, .55, m, rund=.10); [rohr([(x, y, z + .35), (x + u*.2, y, z + .36), (x + u*.2, y, z + .55)], .05, m) for u in (-1, 1)]
+    dreh(x, y, z, [(0, 0), (.12, 0), (.15, .16), (0, .16)], matt('#c65a35', .8))
+```
+Порядок: силуэт из 3–8 простых тел → фаска → 2–3 цвета → одна деталь, по которой вещь узнают (кнопка, ручка, надпись) → посмотреть черновик рядом с `frames/`. Готовую вещь впиши в `assets/`, чтобы она осталась в скиле.
+Картинка на поверхности: `tafel(x, y, z, b, h, lambda g, w, h: …, 'имя')` рисует 2D (экран, плакат, вывеска).
+Движущаяся 3D-вещь (машина едет): `b.koerper(lambda x, y: auto(x, y), lambda t: (x(t), y), 'auto')`.
+
+## 4. Эпохи, страны, погода
+Меняются материалы и 3–4 предмета, стиль тот же: Средневековье = bruchstein + holz + факел + флаг; Япония = тёмное дерево, бумажные стены (`leucht` слабо), красный фонарь; космос = lack белый + leucht полосы + иллюминатор. Дождь `licht='regen'`, вода `licht='wasser'`.

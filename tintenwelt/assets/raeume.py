@@ -56,12 +56,12 @@ def raum(b=5., t=4.2, h=2.7, unten='#7f9c86', oben='#f0ddb4', boden=None, leiste
             if f: q = (-f[0]) if u < 0 else f[0]; q = f[0] if u < 0 else -f[0]; l = (q - f[2] / 2, q + f[2] / 2, f[1], f[1] + f[3])
             seite(-t, 0, l) if u < 0 else seite(0, t, l); f and fen(q, f[1], f[2], f[3])
     if decke: o = kasten(0, -t / 2, h, b + .3, t + .3, .08, matt('#f4ead8', .9), 0); o.visible_shadow = False; o.visible_diffuse = False
-    if tuer and tuer[0] != 'offen': tuer_innen(tuer[0], tuer[1])
+    if tuer and tuer[0] != 'offen': tuer_innen(tuer[0], tuer[1], -.045)
 
 
 def tuer_innen(farbe='#f1e8d6', x=0, y=0, z=0, offen=0, b=.88, h=2.05, rot=0):
     with ort(x, y, z, rot):
-        w = matt(WEISS, .5, 0); [kasten(u * (b / 2 + .05), -.02, 0, .1, .07, h + .08, w, .012) for u in (-1, 1)]; kasten(0, -.02, h, b + .2, .07, .1, w, .012)
+        w = matt(WEISS, .5, 0); [kasten(u * (b / 2 + .05), -.02, 0, .1, .07, h + .08, w, .012) for u in (-1, 1)]; kasten(0, -.025, h, b + .24, .085, .12, w, .012)
         with ort(-b / 2, -.02, 0, -offen): kasten(b / 2, 0, 0, b, .05, h, matt(farbe, .5, .02), .01); [kasten(b / 2, -.03, q, b * .62, .015, k, matt(Z.dunkel(farbe, .08), .5, 0), .02) for q, k in ((.2, .62), (1.0, .82))]; kugel(b * .87, -.07, .98, .032, metall('#d9a93a', .3), fein=2)
 
 

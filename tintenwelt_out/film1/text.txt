@@ -1,0 +1,11 @@
+ERZ: In deiner Stadt hat jeder nur hundert Wörter am Tag.
+ERZ: Jedes Wort mehr kostet fünfzig Euro.
+ERZ: Dein Lehrer spart. Er sagt nur:
+LEHRER(-.08): Test!
+ERZ(.25): Dein Freund Emil hat um acht Uhr schon achtundneunzig verbraucht.
+ERZ(-.1): Für eine Pizza.
+ERZ: Du bist schlauer. Du schreibst alles auf Zettel.
+ERZ(.1): Und am Abend hast du noch genau drei Wörter übrig.
+ERZ: Deine Mutter kommt nach Hause. Sie hat kein einziges mehr.
+ERZ(.1): Also schenkst du ihr deine drei.
+BEN(.35): Hab dich lieb.
