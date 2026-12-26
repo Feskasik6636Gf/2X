@@ -150,7 +150,7 @@ def leucht(c, staerke=3.):
 def glas(c='#3a4f78', streifen=True, licht=None):
     """Fensterscheibe wie im Vorbild: dunkle Flaeche mit hellen schraegen Streifen. licht = Farbe, wenn drinnen Licht brennt."""
     def bau(nt, b):
-        b.inputs['Roughness'].default_value = .12; b.inputs['Specular IOR Level'].default_value = .5; t = N(nt, 'TexCoord'); w = N(nt, 'TexWave', wave_type='BANDS', bands_direction='DIAGONAL', inp={'Scale': .85, 'Distortion': 0.}); nt.links.new(t.outputs['Object'], w.inputs['Vector']); r = N(nt, 'ValToRGB'); e = r.color_ramp.elements; e[0].position, e[1].position = .72, .76; l = lin(c); e[0].color = (*l, 1); e[1].color = (*[q * .55 + .3 for q in l], 1) if streifen else (*l, 1); nt.links.new(w.outputs[0], r.inputs[0]); nt.links.new(r.outputs[0], b.inputs['Base Color'])
+        b.inputs['Roughness'].default_value = .12; b.inputs['Specular IOR Level'].default_value = .5; t = N(nt, 'TexCoord'); w = N(nt, 'TexWave', wave_type='BANDS', bands_direction='DIAGONAL', inp={'Scale': .85, 'Distortion': 0.}); nt.links.new(t.outputs['Object'], w.inputs['Vector']); r = N(nt, 'ValToRGB'); e = r.color_ramp.elements; e[0].position, e[1].position = .72, .76; l = lin(c); e[0].color = (*l, 1); e[1].color = (*[q * .75 + .10 for q in l], 1) if streifen else (*l, 1); nt.links.new(w.outputs[0], r.inputs[0]); nt.links.new(r.outputs[0], b.inputs['Base Color'])
         if licht: b.inputs['Emission Color'].default_value = (*lin(licht), 1); b.inputs['Emission Strength'].default_value = 1.5
     return _neu_mat(('glas', c, streifen, licht), bau)
 
@@ -302,7 +302,7 @@ STIMMUNG = {
     'abend':    dict(sonne=(13, -62), kraft=4.6, sonnenfarbe='#ff9a4a', himmel=.42, himmelfarbe='#a58ad6', oben='#6a5bb8', unten='#ffb877', fig='#ffe9dc', fig_s='#b48fc4', vig=.30, dunst=('#f0a988', .014), kontrast=1.05, satt=1.10),
     'nacht':    dict(sonne=(48, 40), kraft=.75, sonnenfarbe='#8fa6ff', himmel=.36, himmelfarbe='#5660cc', oben='#0d1040', unten='#343a8c', fig='#bdaedf', fig_s='#7f78c4', vig=.36, dunst=('#2b2f78', .012), kontrast=1.05, satt=1.12, sterne=True),
     'lampe':    dict(sonne=(40, 30), kraft=.0, sonnenfarbe='#8fa6ff', himmel=.42, himmelfarbe='#a07fae', oben='#0d1040', unten='#2a2f78', fig='#ffe3c4', fig_s='#a584b8', vig=.38, dunst=None, kontrast=1.05, satt=1.08, sterne=True),
-    'mond':     dict(sonne=(36, -50), kraft=1.6, sonnenfarbe='#90a8ff', himmel=.62, himmelfarbe='#5a5fce', oben='#0a0d38', unten='#2a3180', fig='#8f94e2', fig_s='#585cb0', vig=.40, dunst=None, kontrast=1.06, satt=1.10, sterne=True),
+    'mond':     dict(sonne=(36, -50), kraft=1.6, sonnenfarbe='#90a8ff', himmel=.62, himmelfarbe='#5a5fce', oben='#0a0d38', unten='#2a3180', fig='#aaa6ea', fig_s='#716fc6', vig=.36, dunst=None, kontrast=1.04, satt=1.04, sterne=True),
     'regen':    dict(sonne=(60, 10), kraft=.45, sonnenfarbe='#dfe6f5', himmel=.62, himmelfarbe='#a9b2c9', oben='#6f7b93', unten='#a9b3c4', fig='#dcd6ec', fig_s='#aaa3cb', vig=.32, dunst=('#a3aabd', .024), kontrast=1.0, satt=.92),
     'wasser':   dict(sonne=(70, -20), kraft=2.0, sonnenfarbe='#bff6ff', himmel=.75, himmelfarbe='#3fb7c8', oben='#7fe9f0', unten='#1f7fa8', fig='#c4f0f7', fig_s='#7fb4d8', vig=.34, dunst=('#2c93b4', .07), kontrast=1.0, satt=1.05),
 }

@@ -12,13 +12,13 @@ def lin3(c): return np.array([(q / 255 / 12.92 if q <= 10 else ((q / 255 + .055)
 def f3(c): return np.array(rgb(c), np.float32) / 255
 
 
-GRAD = {'tag': dict(belichtung=1.42, gelbgruen=.42), 'abend': dict(gelbgruen=.20), 'lampe': dict(belichtung=1.22), 'zimmer': dict(gelbgruen=.10)}      # Entwicklung je Stimmung, gemessen gegen style.json; wirkt ohne neues Rendern
+GRAD = {'tag': dict(belichtung=1.42, gelbgruen=.42), 'abend': dict(gelbgruen=.20), 'lampe': dict(belichtung=1.22), 'mond': dict(belichtung=1.62, ton=(1.16, 1.0, .90)), 'nacht': dict(belichtung=1.25, ton=(1.0, .97, 1.08)), 'zimmer': dict(gelbgruen=.10)}      # Entwicklung je Stimmung, gemessen gegen style.json; wirkt ohne neues Rendern
 
 
 def entwickeln(x, st):
     """Linear -> Bild: weiche Schulter, damit Weiss nicht ausbrennt; Gruen wird waermer (Wiese im Vorbild #a5c545)."""
     st = {**GRAD.get(st.get('name'), {}), **st}
-    x = np.maximum(x.astype(np.float32), 0) * st.get('belichtung', 1.); L = x.max(2, keepdims=True) + 1e-6; w = 1.12; y = L / np.power(1 + np.power(L / w, 3.2), 1 / 3.2); o = srgb(x * (y / L)).astype(np.float32); k = st.get('gelbgruen', 0.)
+    x = np.maximum(x.astype(np.float32), 0) * st.get('belichtung', 1.) * np.float32(st.get('ton', (1, 1, 1))); L = x.max(2, keepdims=True) + 1e-6; w = 1.12; y = L / np.power(1 + np.power(L / w, 3.2), 1 / 3.2); o = srgb(x * (y / L)).astype(np.float32); k = st.get('gelbgruen', 0.)
     if k: d = np.clip(o[..., 1] - np.maximum(o[..., 0], o[..., 2]), 0, 1); o[..., 0] += k * d; o[..., 2] -= .35 * k * d; np.clip(o, 0, 1, out=o)
     return o
 

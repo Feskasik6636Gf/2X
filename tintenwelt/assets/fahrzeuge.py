@@ -11,6 +11,11 @@ def rad(x, y, z=0, r=.30, b=.2, felge='#d9dbe2', kappe=None, seite=None):
     s = seite or (-1 if y <= 0 else 1); zyl(x, y - b / 2, z + r, r, b, matt(GUMMI, .85), rot=(-90, 0, 0), seg=36, rund=.045); zyl(x, y + s * (b / 2 + .001) - (.03 if s > 0 else 0), z + r, r * .62, .03, metall(felge, .35), rot=(-90, 0, 0), seg=30); zyl(x, y + s * (b / 2 + .012) - (.03 if s > 0 else 0), z + r, r * .20, .03, matt(kappe or '#8a8f9c', .4), rot=(-90, 0, 0), seg=20); [zyl(x + math.cos(a) * r * .40, y + s * (b / 2 + .01) - (.02 if s > 0 else 0), z + r + math.sin(a) * r * .40, r * .075, .02, matt('#3a3848'), rot=(-90, 0, 0), seg=10, rund=0) for a in [i * 1.257 for i in range(5)]]
 
 
+def sitze(xs, y, z, k=1.):
+    """Sitzlehnen hinter der Scheibe: flache Schatten knapp vor dem Glas."""
+    for x in xs: kasten(x, y, z, .27 * k, .008, .25 * k, matt('#566084', .7), .003); kasten(x, y, z + .27 * k, .16 * k, .008, .10 * k, matt('#566084', .7), .003)
+
+
 def auto(x=0, y=0, z=0, rot=0, farbe='#c8352a', art='klein', licht=False):
     """art 'klein' (rund), 'kombi', 'lieferwagen'."""
     with ort(x, y, z, rot):
@@ -21,7 +26,7 @@ def auto(x=0, y=0, z=0, rot=0, farbe='#c8352a', art='klein', licht=False):
         if art == 'lieferwagen': kab = [(-w + .02, .7), (-w + .04, 1.95), (w - 1.25, 2.0), (w - .72, 1.35), (w - .5, .74)]; fe = [(w - 1.75, 1.10), (w - 1.75, 1.78), (w - 1.28, 1.78), (w - .86, 1.10)]; fs = [fe]
         elif art == 'kombi': kab = [(-w + .06, .72), (-w + .20, 1.32), (.45, 1.38), (w - 1.0, .76)]; fs = [[(-w + .30, .84), (-w + .36, 1.24), (-.62, 1.28), (-.62, .84)], [(-.54, .84), (-.54, 1.28), (.38, 1.29), (w - 1.28, .84)]]
         else: kab = [(-w + .25, .72), (-w + .48, 1.30), (-.35, 1.42), (.32, 1.36), (.92, .76)]; fs = [[(-w + .52, .84), (-w + .66, 1.22), (-.28, 1.31), (-.28, .84)], [(-.20, .84), (-.20, 1.31), (.24, 1.28), (.68, .84)]]
-        koerper(kab, B - .22, m, .09); [koerper(f, B - .19, gl, .02) for f in fs]
+        koerper(kab, B - .22, m, .09); [koerper(f, B - .19, gl, .02) for f in fs]; [sitze([sum(q[0] for q in f) / 4 - .05], u * ((B - .19) / 2 + .003), .845 if art != 'lieferwagen' else 1.11, .82) for f in fs for u in (-1, 1)]
         fx = max(p[0] for p in kab); px = max(p[0] for p in kab if p[1] > 1.25)       # Frontscheibe
         for a, b2 in ((kab[-2], kab[-1]),): mx, mz = (a[0] + b2[0]) / 2, (a[1] + b2[1]) / 2; w2 = math.degrees(math.atan2(a[1] - b2[1], b2[0] - a[0])); kasten(mx + .02 * math.sin(math.radians(w2)), 0, mz - .012 + .02, math.dist(a, b2) * .78, B - .40, .025, gl, .01, rot=(0, w2, 0))
         [kasten(u * (w - .01), 0, .30, .14, B + .02, .16, matt('#cfd3db' if art != 'lieferwagen' else '#3a3848', .4), .05) for u in (-1, 1)]
@@ -35,7 +40,7 @@ def bus(x=0, y=0, z=0, rot=0, farbe='#f2ead6', streifen='#2f8f7a', text='SCHULBU
     with ort(x, y, z, rot):
         B, H, w = 2.1, 2.55, L / 2; m = matt(farbe, .35, 0, glanz=.45); gl = glas('#33456e'); kasten(0, 0, .32, L, B, H - .32, m, .14, seg=3); kasten(0, 0, .72, L + .015, B + .015, .34, matt(streifen, .4, 0), .13, seg=3); kasten(0, 0, .28, L - .2, B - .06, .14, matt('#2a2836'), .03); kasten(0, 0, H, L - .5, B - .3, .1, m, .05)
         n = 5
-        for s in (-1, 1): [kasten(-w + .75 + i * 1.18, s * (B / 2 - .005), 1.22, 1.06, .04, .88, gl, .05) for i in range(n)]; [rad(q, s * (B / 2 - .12), 0, .40, .26, '#e9ebf0', '#e9b23a') for q in (-w + 1.5, w - 1.35)]; [prisma([(q + math.cos(a) * .50, .40 + math.sin(a) * .50) for a in [i * math.pi / 16 for i in range(17)]], .05, matt(GUMMI), 0, s * (B / 2 + .0) - .02, 0, r=.01) for q in (-w + 1.5, w - 1.35)]
+        for s in (-1, 1): [kasten(-w + .75 + i * 1.18, s * (B / 2 - .005), 1.22, 1.06, .04, .88, gl, .05) for i in range(n)]; sitze([-w + .75 + i * 1.18 + o for i in range(n) for o in (-.24, .26)], s * (B / 2 + .018), 1.25, 1.) ; [rad(q, s * (B / 2 - .12), 0, .40, .26, '#e9ebf0', '#e9b23a') for q in (-w + 1.5, w - 1.35)]; [prisma([(q + math.cos(a) * .50, .40 + math.sin(a) * .50) for a in [i * math.pi / 16 for i in range(17)]], .05, matt(GUMMI), 0, s * (B / 2 + .0) - .02, 0, r=.01) for q in (-w + 1.5, w - 1.35)]
         kasten(w - .02, 0, 1.12, .06, B - .3, 1.05, gl, .06); kasten(-w + .02, 0, 1.25, .06, B - .5, .85, gl, .06); [kugel(w, s * .75, .62, .13, matt('#fdf6de', .1), (.4, 1, 1)) for s in (-1, 1)]; [kasten(-w, s * .85, .62, .05, .14, .3, matt('#d9202a', .2), .02) for s in (-1, 1)]; [kasten(u * w, 0, .32, .16, B + .03, .2, matt('#3a3848', .6), .06) for u in (-1, 1)]
         tafel(w + .005, 0, 2.32, 1.5, .24, schriftzug(text, '#1b1830', '#ffb52e'), ('busz', text), .02, '#1b1830', 90, .6); tafel(0, -B / 2 - .012, 2.33, 2.0, .24, schriftzug(text, '#1b1830', '#ffb52e'), ('busz', text), .02, '#1b1830', 0, .6)
         kasten(w - .82, -B / 2 - .004, .42, .85, .05, 1.78, gl if not offen else matt('#1b1830'), .04); kasten(w - .82, -B / 2 - .03, .42, .03, .02, 1.78, matt('#2a2836'), 0); [rohr([(w - .1, s * (B / 2), 1.95), (w + .22, s * (B / 2 + .14), 1.95), (w + .22, s * (B / 2 + .14), 1.75)], .018, matt('#2a2836')) or kasten(w + .22, s * (B / 2 + .14), 1.38, .06, .16, .38, matt('#2a2836'), .03) for s in (-1, 1)]

@@ -28,8 +28,8 @@ def verbot(malen=None):
 
 def fenster(x, z, b=.75, h=1.05, laden=None, kasten_=None, licht=None, bogen=False, seed=0, y=0, sprossen=(2, 3), gardine=True):
     """Fenster in der Wand y (Vorderseite). licht = Farbe der erleuchteten Scheibe."""
-    w = matt(WEISS, .6, 0); kasten(x, y + .02, z - .06, b + .16, .12, h + .12, matt('#d9ceb6', .85), .012); kasten(x, y - .015, z, b, .03, h, glas('#33456e' if not licht else '#ffcf7a', not licht, licht), 0)
-    if gardine and not licht: kasten(x - b * .33, y - .034, z + .03, b * .22, .008, h - .06, matt('#e9e4ee', .9, .1, 9), 0); kasten(x + b * .33, y - .034, z + .03, b * .22, .008, h - .06, matt('#e9e4ee', .9, .1, 9), 0)
+    w = matt(WEISS, .6, 0); kasten(x, y + .045, z - .06, b + .16, .12, h + .12, matt('#d9ceb6', .85), .012); kasten(x, y - .015, z, b, .03, h, glas('#2f3a58' if not licht else '#ffcf7a', not licht, licht), 0)
+    if gardine and not licht: [kasten(x + u * b * (.40 - .055 * i), y - .034 - .004 * (i % 2), z + .03, b * .06, .008, h - .06, matt('#d9d2c6' if i % 2 else '#c4bcb2', .9, .06, 9), 0) for u in (-1, 1) for i in range(4)]
     for u in (-1, 1): kasten(x + u * (b / 2 - .025), y - .05, z, .05, .05, h, w, .008); kasten(x, y - .05, z + (h - .05 if u > 0 else 0), b, .05, .05, w, .008)
     for i in range(1, sprossen[0]): kasten(x - b / 2 + b * i / sprossen[0], y - .045, z, .035, .03, h, w, .005)
     for i in range(1, sprossen[1]): kasten(x, y - .043, z + h * i / sprossen[1] - .012, b, .025, .024, w, .004)

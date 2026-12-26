@@ -5,7 +5,7 @@ from welt import *
 GRUEN = ['#5f9f36', '#6fae35', '#4f8f3a', '#79b240']; HERBST = ['#d9822e', '#c9562a', '#e0a531', '#b8482a']
 
 
-def boden(b=60, t=60, mat=None, y=0, z=0): kasten(0, y, z - .3, b, t, .3, mat or gras(), 0)
+def boden(b=60, t=60, mat=None, y=0, z=-.012): kasten(0, y, z - .3, b, t, .3, mat or gras(), 0)
 
 
 def baum(x, y, z=0, h=3.2, farbe=None, seed=1, art='kugel'):
