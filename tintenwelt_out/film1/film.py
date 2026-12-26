@@ -76,7 +76,7 @@ def diele(): globals().update(_welt()); raeume.flur('#c8352a', True); moebel.lam
 # ---------------------------------------------------------------- Plaene
 @plan(ab=0, kulisse='markt', atmo='platz', boden='stein', licht='tag', lichtwerte=dict(sonne=(40, -48)), kamera=((-.6, -5.9, 1.5), (-.2, 4, 1.62), 46), zoom=(1.0, 1.07), mitte=((.5, .5), (.47, .53)), unschaerfe=.10, treff='Stadt', satz='In deiner Stadt hat jeder nur', bild='Marktplatz am Tag, Verbotsschild mit Sprechblase 100, Leute mit Zahlen ueber dem Kopf gehen vorbei', person='Ben: roter Hoodie; vier Buerger', emotion='ruhig, normaler Tag', aktion='Ben geht von links ins Bild, Buerger gehen vorbei', dinge='Gesetzesschild, Zahlenmarken', hintergrund='Haeuser, Brunnen, Turm, Wimpel', kam='weit, langsame Fahrt hinein', lichtwort='Sonne von links, 40 Grad', ton='Platz, Vogel, Musik beginnt')
 def p01(b):
-    ben = b.figur('ben', x=-2.9, y=1.1, yaw=60).gehe(-.6, 2.2, -.35, 1.1); ben.dazu(0, 99, 'kopf', marke((0, 100))); S = b.menge(4, -4.4, 4.4, 2.6, 4.2, 7)
+    ben = b.figur('ben', x=-2.9, y=1.1, yaw=60).gehe(-.6, 2.2, -.35, 1.1); ben.blick(wort('Stadt') - .02, 6, -10).mimik(wort('Stadt'), 'grinsen'); ben.dazu(0, 99, 'kopf', marke((0, 100))); S = b.menge(4, -4.4, 4.4, 2.6, 4.2, 7)
     for i, (q, n, z) in enumerate(zip(S, (74, 31, 88, 12), (.8, .8, .8, -.5))): q.dazu(0, 99, 'kopf', marke((0, n))); q.gehe(-1, 3.2, q.x + z * 1.6, q.y)
 
 
@@ -97,7 +97,7 @@ def p04(b):
     def f(g, t):
         def bild(g, t): text(g, '1 Wort zu viel', 0, -40, 84, '#33277a', 'halb'); strich(g, [(-420, 10), (420, 10)], 6, '#b9b2d6')
         EB.zettel(['50 €'], 'orange', font='fett', fg='#d9242a', gr=250, aermel='#2f4f9a', bild=bild)(g, t); u = (t - s) / .16
-        if u > 0: k = 1 + 1.6 * max(0, 1 - u); g.save(); g.translate(1250, 268); g.rotate(9); g.scale(k, k); g.drawPath(rechteck(-210, -62, 420, 124, 14), P('#d9242a', min(1, u) * .9, 10)); text(g, 'STRAFE', 0, 34, 92, '#d9242a', a=min(1, u) * .9); g.restore()
+        if u > 0: k = 1 + 1.6 * max(0, 1 - u); g.save(); g.translate(1420, 200); g.rotate(9); g.scale(k, k); g.drawPath(rechteck(-210, -62, 420, 124, 14), P('#d9242a', min(1, u) * .9, 10)); text(g, 'STRAFE', 0, 34, 92, '#d9242a', a=min(1, u) * .9); g.restore()
     b.vollbild(f); b.ton(b.t0, 'papier'); b.ton(wort('Euro'), 'stempel')
 
 
@@ -164,7 +164,7 @@ def p12(b):
 
 @plan(ab=lambda: 0, kulisse='zimmer', atmo='abend', boden='holz', licht='lampe', kamera=((.35, -5.5, 1.35), (.7, -.6, .90), 45), zoom=(1.0, 1.06), mitte=((.5, .5), (.55, .52)), unschaerfe=.14, treff='Abend', satz='Und am Abend hast du noch', bild='Wohnzimmer bei Lampenlicht, Ben laesst sich aufs Sofa fallen', person='Ben', emotion='zufrieden, muede', aktion='geht zum Sofa und setzt sich', dinge='Fernseher, Teppich, Lampe', hintergrund='Blumentapete, Pflanze, Bilder', kam='weit, langsam hinein', lichtwort='Stehlampe warm, Ecken dunkel', ton='Grille, Sofa')
 def p13(b):
-    ben = b.figur('ben', x=.55, y=-1.25, yaw=40).gehe(b.t0 - .55, b.t0 + .36, 1.45, -1.25, yaw_ende=0); ben.sitz(b.t0 + .42, .36, 'sitzen', .34, yaw=-6).mimik(b.t0 + .72, 'froh'); ben.dazu(0, 99, 'kopf', marke((0, 3))); b.ton(b.t0 + .62, 'sofa')
+    ben = b.figur('ben', x=.55, y=-1.25, yaw=40).gehe(b.t0 - .55, b.t0 + .36, 1.45, -1.25, yaw_ende=0); ben.sitz(b.t0 + .42, .36, 'sitzen', .34, yaw=-6).mimik(b.t0 + .72, 'froh'); ben.dazu(0, 99, 'kopf', marke((0, 4))); b.ton(b.t0 + .62, 'sofa')
 
 
 @plan(ab=lambda: 0, kulisse='zimmer', atmo='abend', boden='holz', licht='lampe', kamera=((1.35, -3.9, 1.12), (1.5, -.6, 1.14), 40), zoom=(1.0, 1.07), unschaerfe=.42, treff='drei', satz='genau drei Woerter übrig.', bild='Ben nah auf dem Sofa, zaehlt drei Finger ab, Zahl 3 leuchtet', person='Ben', emotion='zufrieden', aktion='hebt drei Finger, schaut zur Zahl', dinge='Zahlenmarke 3', hintergrund='Sofa, Berg-Bild', kam='halbnah, leicht hinein', lichtwort='Lampe von rechts', ton='Tick x3')
