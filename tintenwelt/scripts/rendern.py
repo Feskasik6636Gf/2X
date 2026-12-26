@@ -73,7 +73,7 @@ def main():
         J, liste = [], []; G = R.grenzen(); art = 'e' if a.entwurf else 'f'
         for i, p in enumerate(R.PLAENE):
             x, y = round(G[i][0] * 25), round(G[i][1] * 25)
-            for s in range(x, y, 40): z = os.path.join(O, 'bau', 'teile', f'{art}_{p.name}_{s:06d}_{min(y, s + 40)}.mp4'); liste.append(z); i in I and (nur or not os.path.exists(z)) and a.was == 'bilder' and J.append((os.path.basename(z), ich + ['_teil', str(i), str(s), str(min(y, s + 40)), str(W), str(res), z]))
+            for s in range(x, y, 40): z = os.path.join(O, 'bau', 'teile', f'{art}_{p.name}_{s:06d}_{min(y, s + 40)}.mp4'); liste.append(z); i in I and (nur or a.neu or not os.path.exists(z)) and a.was == 'bilder' and J.append((os.path.basename(z), ich + ['_teil', str(i), str(s), str(min(y, s + 40)), str(W), str(res), z]))
         if a.was == 'bilder': print(len(J), 'Teile', flush=True); sys.exit(schlange(J, 4))
         l = os.path.join(O, 'bau', 'liste.txt'); open(l, 'w').write(''.join(f"file '{z}'\n" for z in liste)); ton = os.path.join(O, 'ton.wav') if os.path.exists(os.path.join(O, 'ton.wav')) else os.path.join(O, 'stimme.wav'); ziel = os.path.join(O, 'film_entwurf.mp4' if a.entwurf else 'film.mp4')
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', l, '-i', ton, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', '25', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', ziel], check=True); print(ziel, os.path.getsize(ziel) // 1024, 'KB')

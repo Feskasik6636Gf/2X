@@ -23,8 +23,17 @@ VORLAUF = .0                                                               # so 
 
 # ---------------------------------------------------------------- Woerter
 def norm(s): return re.sub(r'[^a-zäöüß0-9]', '', s.lower())
+def stimme_da(o):
+    """Liegt nur mp3/m4a im Ordner, wird daraus stimme.wav (alle Schritte rechnen mit dieser Datei)."""
+    z = os.path.join(o, 'stimme.wav')
+    if os.path.exists(z): return
+    import glob, subprocess
+    q = [f for e in ('mp3', 'm4a', 'ogg', 'opus') for f in sorted(glob.glob(os.path.join(o, '*.' + e)))]
+    if q: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', q[0], '-ac', '1', '-ar', '48000', z], check=True)
+
+
 def lade(ordner):
-    ORDNER['film'] = ordner; p = os.path.join(ordner, 'woerter.json'); WOERTER.clear(); os.path.exists(p) and WOERTER.extend(json.load(open(p))['woerter'])
+    ORDNER['film'] = ordner; stimme_da(ordner); p = os.path.join(ordner, 'woerter.json'); WOERTER.clear(); os.path.exists(p) and WOERTER.extend(json.load(open(p))['woerter'])
 
 
 _ab = [0.]

@@ -576,10 +576,10 @@ def knochen(f, p):
     yaw = p['yaw']; s, co = math.sin(math.radians(yaw)), math.cos(math.radians(yaw)); L = f['beine']; hy = -L + p['hy']; hip = (p['hx'], hy); le = math.radians(p['lean']); R = f['rumpf'] * (1 + .012 * p['atem'])
     T = lambda x, y: (hip[0] + x * math.cos(le) - y * math.sin(le), hip[1] + x * math.sin(le) + y * math.cos(le))
     sb = .315 * f['breite'] * (1 + .62 * f['muskel'] + .24 * f['bauch'] - .15 * f['duenn']); sy = -R + .115; J = {'hip': hip, 'lean': le, 'R': R, 'T': T}
-    a = f['arm']; o1, o2 = .37 * a, .345 * a
+    a = f['arm']; o1, o2 = .37 * a, .345 * a; q = abs(co)            # 'l' ist immer die Seite links im Bild, auch von hinten: sonst kreuzen sich die Arme
     for n, u in (('l', -1), ('r', 1)):
-        S = T(u * sb * co + .03 * s * (1 if u > 0 else 0), sy + .012 * p['atem'] * -1); Z = (S[0] + p[n + 'x'] * a, S[1] + p[n + 'y'] * a); E, W = ik(S, Z, o1, o2, p[n + 'b'] or 1); J[n + 'arm'] = (S, E, W)
-        hb = .172 * f['breite'] * (1 + .12 * f['bauch'] + .15 * f['muskel']); H = T(u * hb * co * .98, -.02); fu = (u * (hb * co + .012) + p[n + 'fx'], -p[n + 'fy']); l2 = (L - .093) * .5; l1 = l2 * (1 - .82 * p['sitz'] * abs(co))
+        S = T(u * sb * q + .03 * s * (1 if u > 0 else 0), sy + .012 * p['atem'] * -1); Z = (S[0] + p[n + 'x'] * a, S[1] + p[n + 'y'] * a); E, W = ik(S, Z, o1, o2, p[n + 'b'] or 1); J[n + 'arm'] = (S, E, W)
+        hb = .172 * f['breite'] * (1 + .12 * f['bauch'] + .15 * f['muskel']); H = T(u * hb * q * .98, -.02); fu = (u * (hb * q + .012) + p[n + 'fx'], -p[n + 'fy']); l2 = (L - .093) * .5; l1 = l2 * (1 - .82 * p['sitz'] * abs(co))
         l0 = math.dist(H, (fu[0], fu[1] - .075)) / 2 * 1.001; v = (p.get(n + 'v') or 0) * abs(co); l1, l2 = lerp(l1, min(l1, l0), v), lerp(l2, min(l2, l0), v)
         kn, an = ik(H, (fu[0], fu[1] - .075), l1, l2, -1 if abs(s) > .42 else (p[n + 'k'] or 1) * (-1 if co < -.1 else 1)); J[n + 'bein'] = (H, kn, an, fu)
     J['kopf'] = T(p['kx'] + .05 * s, -R - f['hals'] - .478 * f['kopf'] + p['ky'] - .015 * p['atem']); return J
@@ -638,11 +638,13 @@ def _zeichne(g, f, p, m, t, licht, lw):
     if f['_hh']:                                                            # lange Haare fallen hinter Schultern und Armen
         ky = clamp(yaw * .72 + p['kyaw'] if abs(yaw) <= 90 else yaw + p['kyaw'], -180, 180); KK = Kugel(ky, p['nick'])
         if math.cos(KK.y) > -.1: g.save(); g.translate(*J['kopf']); g.scale(f['kopf'], f['kopf']); g.rotate(math.degrees(J['lean']) * .55 + p['kipp']); haar_hinten(g, f, KK, ky, t, lw); g.restore()
-    if ist_seite: (arm(fern) if not p[fern + 'o'] else vor_kopf.append(fern))
+    ruecken = [n for n in (fern, nah) if co < -.35 and not p[n + 'o'] and abs(J[n + 'arm'][2][0] - J['hip'][0]) < .40 * f['breite']]      # von hinten: Haende vor dem Bauch verdeckt der Ruecken
+    for n in ruecken: arm(n)
+    if ist_seite and fern not in ruecken: (arm(fern) if not p[fern + 'o'] else vor_kopf.append(fern))
     bein(fern); bein(nah); rock(); oberkoerper(); schenkel()
     vor()
-    if not ist_seite: (arm(fern) if not p[fern + 'o'] else vor_kopf.append(fern))
-    (arm(nah) if not p[nah + 'o'] else vor_kopf.append(nah))
+    if not ist_seite and fern not in ruecken: (arm(fern) if not p[fern + 'o'] else vor_kopf.append(fern))
+    if nah not in ruecken: (arm(nah) if not p[nah + 'o'] else vor_kopf.append(nah))
     g.save(); g.translate(*J['kopf']); g.scale(f['kopf'], f['kopf']); g.rotate(math.degrees(J['lean']) * .55 + p['kipp']); kopf(g, f, p, m, t, licht, lw); g.restore()
     if f['oben'] == 'hoodie' and co < -.35: g.save(); g.translate(*J['hip']); g.rotate(math.degrees(J['lean'])); kapuze_ruecken(g, f, yaw, lw); g.restore()
     for n in vor_kopf: arm(n)
