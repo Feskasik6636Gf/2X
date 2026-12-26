@@ -1,0 +1,14 @@
+ERZ: Du bekommst eine Million Euro, wenn du hundert Tage allein im Leuchtturm bleibst.
+ERZ(-.08): Eine Regel: Das Licht darf nie ausgehen.
+ERZ(-.05): Tag eins.
+BEN(-.05): Das ist ja Urlaub!
+ERZ(-.05): Tag dreißig. Dein bester Freund ist eine Möwe.
+BEN(-.05): Günther, sag doch auch mal was!
+ERZ(.2): Tag siebzig. Du hast einen Bart. Und Günther hat dein Bett.
+ERZ: Nacht neunundneunzig. Sturm.
+ERZ(.05): Klack. Das Licht ist aus.
+ERZ: Und ein Schiff fährt direkt auf die Felsen zu.
+ERZ(-.05): Du hast nur noch deine Taschenlampe.
+BEN(-.05): Hier! Hier drüben!
+ERZ: In letzter Sekunde dreht es ab.
+KAPITAEN(.05): Danke, Junge! Wir haben deine Million an Bord!

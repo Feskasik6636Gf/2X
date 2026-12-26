@@ -56,6 +56,23 @@ def taube(g, t=0, spiegel=1, geht=0., c='#9aa3bd', fliegt=False):
     p = plus(kreis(0, -.19, .15, .10), poly([(-.10, -.20), (-.30, -.14), (-.28, -.09), (-.08, -.12)])); tinte(g, p, P(c), .015); q = kapsel((.09, -.22), (.15 + n, -.33), .11, .09); tinte(g, q, P('#5f8a8f'), .015); kx = .17 + n; tinte(g, poly([(kx + .05, -.37), (kx + .13, -.35), (kx + .05, -.335)]), P('#f2a83a'), .010); tinte(g, kreis(kx, -.36, .065), P(c), .015); _auge(g, kx + .02, -.37, .024, (.1, 0), _blinzelt(t)); w = -50 * abs(math.sin(t * 16)) if fliegt else 0; g.translate(-.02, -.21); g.rotate(w); tinte(g, kapsel((.05, 0), (-.16, .04), .11, .04), P(dunkel(c, .18)), .013); g.restore()
 
 
+def moewe(g, t=0, spiegel=1, fliegt=False, ruft=0., hut=None, zu=False):
+    """Moewe, etwa 1 H hoch. ruft 0-1 oeffnet den Schnabel. (0,0) = Fuesse."""
+    g.save(); g.scale(spiegel, 1); n = .010 * math.sin(t * 2.4); hy = -.30
+    if not fliegt:
+        for x in (-.05, .07): strich(g, [(x, -.22), (x + .01, -.03)], .036, '#e8832a'); tinte(g, poly([(x - .05, 0), (x + .10, 0), (x + .02, -.05)]), P('#e8832a'), .012)
+    p = plus(kurve([(.20, hy - .16), (.23, hy + .02), (.06, hy + .13), (-.18, hy + .10), (-.44, hy - .02), (-.50, hy - .10), (-.26, hy - .16), (-.04, hy - .26)], True), kapsel((.12, hy - .10), (.17, -.68 + n), .27, .24)); q = kreis(.18, -.74 + n, .175); f = plus(p, q); tinte(g, f, P('#ffffff'), .020)
+    in_form(g, f, lambda: (g.drawPath(kreis(-.10, hy + .14, .36, .13), P('#c9c3e2', .75, blur=.04)), g.drawPath(kreis(.02, -.62, .07, .30), P('#d9d3ec', .55, blur=.03))))
+    o = .10 * ruft; tinte(g, kurve([(.30, -.735 + n + o * .4), (.42, -.70 + n + o), (.31, -.665 + n + o * .7)], True), P('#e08a1c'), .014); tinte(g, kurve([(.29, -.80 + n - o * .3), (.44, -.775 + n - o * .5), (.52, -.715 + n - o * .3), (.45, -.725 + n - o * .3), (.30, -.72 + n)], True), P('#f7b02e'), .016); g.drawPath(kreis(.455, -.735 + n - o * .3, .016), P('#d9382e'))
+    if zu: strich(g, [(.17, -.76 + n), (.215, -.745 + n), (.26, -.76 + n)], .024)
+    else: g.drawPath(kreis(.215, -.775 + n, .040, .046 if not _blinzelt(t, .4) else .006), P(TINTE)); g.drawPath(kreis(.228, -.79 + n, .012), P('#ffffff'))
+    strich(g, [(.145, -.865 + n), (.27, -.845 + n)], .026)                                    # Braue: der Blick des Vorbilds
+    if fliegt:
+        w = math.sin(t * 13); [tinte(g, kurve([(.10, hy - .20), (-.10 - .05 * k, hy - .30 - .40 * w), (-.34 - .10 * k, hy - .26 - .72 * w), (-.24, hy - .10 - .30 * w), (-.12, hy - .02)], True), P('#c9ccdc' if k == 0 else '#aeb2ca'), .018) for k in (1, 0)]
+    else: tinte(g, kurve([(.09, hy - .20), (.10, hy - .02), (-.10, hy + .06), (-.40, hy + .01), (-.56, hy - .10), (-.28, hy - .13), (-.06, hy - .24)], True), P('#b9bed2'), .018); strich(g, [(-.10, hy - .02), (-.30, hy - .02)], .010, TINTE, .6); tinte(g, kurve([(-.40, hy + .01), (-.56, hy - .10), (-.38, hy - .105)], True), P('#2c2350'), .012)
+    hut and hut(g); g.restore()
+
+
 def huhn(g, t=0, spiegel=1, geht=0., c='#ffffff'):
     g.save(); g.scale(spiegel, 1); n = .03 * math.sin(t * 8) if geht else .01 * math.sin(t * 2); [strich(g, [(x, -.18), (x + .01, -.02), (x + .07, -.01)], .026, '#f2a02e') for x in (-.04, .06)]; p = plus(kreis(0, -.32, .22, .18), rund([(-.12, -.36), (-.34, -.56), (-.30, -.26)], .04), kapsel((.12, -.38), (.17 + n, -.58), .20, .15)); tinte(g, p, P(c), D); tinte(g, kapsel((.04, -.33), (-.12, -.28), .16, .08), P(dunkel(c, .12)), .014); kx = .18 + n; [tinte(g, kreis(kx - .03 + i * .035, -.67, .03), P('#e0322e'), .011) for i in range(3)]; tinte(g, poly([(kx + .06, -.61), (kx + .15, -.585), (kx + .06, -.565)]), P('#f2a02e'), .011); tinte(g, kreis(kx + .07, -.535, .022, .035), P('#e0322e'), .010); _auge(g, kx + .02, -.61, .026, (.1, 0), _blinzelt(t)); g.restore()
 

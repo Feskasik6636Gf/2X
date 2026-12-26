@@ -18,7 +18,6 @@ def laden(ordner):
 def eine_platte(ordner, i, res, sp):
     """Laeuft im eigenen Prozess: Blender behaelt sonst alte Szenen im Speicher."""
     R = laden(ordner); import welt as W; p = R.PLAENE[i]; b = R.buehne(i); ziel = R.pfad_platte(p, res)
-    if p.fahrt: import fahrt; fahrt.rendern(p, b, res, sp); return
     if not os.path.exists(ziel): W.neu(); R.KULISSEN[p.kulisse](); W.licht(p.licht, **p.lichtwerte); W.kamera(p.kamera[0], p.kamera[1], fov=p.kamera[2]); W.platte(ziel + '.tmp.npz', res, res * 9 // 16, sp); os.replace(ziel + '.tmp.npz', ziel)
     for bau, weg, name, s2 in b.d3:
         z2 = R.pfad_sprite(p, name, res)
@@ -28,7 +27,6 @@ def eine_platte(ordner, i, res, sp):
 def fehlt(R, i, res):
     p = R.PLAENE[i]; b = R.buehne(i)
     if b.bild2d: return False
-    if p.fahrt: import fahrt; return fahrt.fehlt(p, b, res)
     return not os.path.exists(R.pfad_platte(p, res)) or any(not os.path.exists(R.pfad_sprite(p, n, res)) for _, _, n, _ in b.d3)
 
 
@@ -63,7 +61,7 @@ def main():
         J, da = [], set()
         if a.neu: [os.remove(q) for i in I for q in {R.pfad_platte(R.PLAENE[i], res)} if os.path.exists(q)]                # nach Aenderungen an assets/
         for i in I:
-            p = R.PLAENE[i]; k = p.schluessel + (p.name if p.fahrt or R.buehne(i).d3 else '')
+            p = R.PLAENE[i]; k = p.schluessel + (p.name if R.buehne(i).d3 else '')
             if fehlt(R, i, res) and k not in da: da.add(k); J.append((p.name, ich + ['_platte', str(i), str(res), str(a.samples or (10 if a.entwurf else p.samples))]))
         print(len(J), 'Platten zu rendern', flush=True); sys.exit(schlange(J, 2))
     if a.was == 'bogen':

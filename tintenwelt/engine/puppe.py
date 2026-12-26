@@ -125,6 +125,17 @@ def muskelarm(g, S, E, W, m, haut, stoff_, licht, lw=LINIE):
 
 
 # ---------------------------------------------------------------- Schuhe
+def _kappe_vorn(f, yaw): return f['schuhe'] == 'sneaker' and abs(yaw) < 40
+
+
+def schuhkappe(g, x, y, w, yaw, f, lw=LINIE):
+    """Sneaker von vorn bis 3/4: weisse Kuppel mit kleiner Laschenspitze, die VOR dem Hosensaum liegt; ein Querstreifen, dicke dunkle Sohle (01 3:29, 06 14:39)."""
+    s = abs(math.sin(math.radians(yaw))); a = .088 + .075 * min(1, s / .56); d = 1 if yaw >= 0 else -1; g.save(); g.translate(x + d * .05 * s, y); g.rotate(w); g.scale(d, 1)
+    q = skia.Path(); q.moveTo(-a, -.026); q.cubicTo(-a * .98, -.085, -a * .72, -.135, -a * .30, -.176); q.cubicTo(-a * .20, -.158, -a * .10, -.150, a * .06, -.148); q.cubicTo(a * .62, -.142, a * .96, -.095, a, -.026); q.close(); tinte(g, q, P(f['schuhfarbe']), lw)
+    in_form(g, q, lambda: g.drawPath(rechteck(-a - .02, -.19, a * .62, .2), P('#cfd3ee', .55, blur=.012))); strich(g, [(-a * .66, -.066), (a * .66, -.066)], .024, f['schuhzweit'])
+    tinte(g, rechteck(-a - .012, -.032, 2 * a + .030, .034, .006), P(TINTE), lw * .7); g.restore()
+
+
 def schuh(g, x, y, w, yaw, f, lw=LINIE):
     """x,y = Knoechel ueber der Sohlenmitte (y = Bodenhoehe), w = Winkel Grad."""
     c, z, art = f['schuhfarbe'], f['schuhzweit'], f['schuhe']; s = math.sin(math.radians(yaw)); g.save(); g.translate(x, y); g.rotate(w)
@@ -140,6 +151,7 @@ def schuh(g, x, y, w, yaw, f, lw=LINIE):
         o = rund([(-.115, -.21), (.055, -.21), (.10, -.13), (l * .82, -.095), (l, -.05), (l, -.015), (-.13, -.015), (-.135, -.08)], [.03, .03, .05, .05, .04, .01, .01, .04])
         if art == 'stiefel': o = plus(o, rechteck(-.125, -.34, .19, .2, .02))
         tinte(g, o, P(c), lw)
+        if art == 'sneaker': strich(g, [(l * .70, -.095), (l * .62, -.065), (l * .66, -.03)], .010, TINTE, .8); [strich(g, [(.075 + i * .035, -.150 + i * .022), (.055 + i * .035, -.118 + i * .020)], .013, z) for i in range(2)]
         if art == 'barfuss': [strich(g, [(l - .02 - i * .03, -.012), (l - .025 - i * .03, -.045)], .009) for i in range(3)]
         else:
             in_form(g, o, lambda: (g.drawPath(poly([(-.02, -.02), (.035, -.02), (.0, -.15), (-.04, -.15)]), P(z)), g.drawPath(poly([(.05, -.02), (.085, -.02), (.055, -.13), (.02, -.13)]), P(z)), g.drawPath(rechteck(-.2, -.06, .6, .06), P('#c9cdea', .5))) if art == 'sneaker' else g.drawPath(rechteck(-.2, -.07, .6, .07), P(dunkel(c, .3), .6)))
@@ -563,11 +575,12 @@ def _zeichne(g, f, p, m, t, licht, lw):
 
     def bein(n):
         H, K, E, F = J[n + 'bein']; bw = f['breite'] * (1 + .12 * f['bauch'] + .16 * mus - .3 * du); un = f['unten']; w = .325 * bw; fw = p[n + 'fa']
-        schuh(g, F[0], F[1], fw, yaw if co > -.35 or s > .42 else 0, f, lw)
+        kappe = _kappe_vorn(f, yaw); kappe or schuh(g, F[0], F[1], fw, yaw if co > -.35 or s > .42 else 0, f, lw)
         if un in ('rock', 'shorts', 'barbein'):
             glied(g, H, K, E, .17 * bw, .15 * bw, .135 * bw, f['haut'], licht, 0, True, lw)
             if un == 'shorts': q = (lerp(H[0], K[0], .75), lerp(H[1], K[1], .75)); glied(g, H, (lerp(H[0], q[0], .5), lerp(H[1], q[1], .5)), q, w, w, w * 1.05, f['untenfarbe'], licht, 0, True, lw, knie=True)
         else: glied(g, H, K, E, w * .98, w * .96, w * 1.05, f['untenfarbe'], licht, 1, True, lw, knie=True)
+        kappe and schuhkappe(g, F[0], F[1], fw, yaw, f, lw)
 
     def arm(n):
         S, E, W = J[n + 'arm']; aw = .232 * (1 + .42 * mus + .22 * f['bauch'] - .32 * du) * (.93 if f['typ'] in ('kind', 'kleinkind') else 1); w = math.atan2(W[1] - E[1], W[0] - E[0]); sp = 1 if n == 'l' else -1

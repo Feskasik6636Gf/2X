@@ -80,5 +80,20 @@ def _(b): q = b.figur('held', x=3.0, y=2.25, z=.12, yaw=-12); q.sitz(-1, .36, 's
 def _(b): b.figur('held', x=-1.7, y=-.9, yaw=48).gehe(12, 18, 1.0, -.9)
 @e('auto', 8, kulisse='e_auto', licht='tag', lichtwerte=dict(sonne=(44, -42)), kamera=((.2, -5.6, 1.5), (.4, 1, 1.05), 48), unschaerfe=.08)
 def _(b): b.figur(figur('mann', haar='stachel', haarfarbe='#6b3410', oben='hoodie', obenfarbe='#2f8f5a', zweit='#e9882a', brille=('rund', '#e9a42e')), x=-.75, y=-1.5, yaw=14, pose='offen', mimik='grinsen')
-@e('nacht', 9, bis=20., kulisse='e_nacht', licht='nacht', kamera=((-.4, -5.4, 1.45), (.1, 2, 1.45), 50), unschaerfe=.10)
+@e('nacht', 9, kulisse='e_nacht', licht='nacht', kamera=((-.4, -5.4, 1.45), (.1, 2, 1.45), 50), unschaerfe=.10)
 def _(b): b.figur('held', x=-.55, y=-.6, yaw=16, pose='stehen', mimik='wach'); b.figur('rot', x=.75, y=-.5, yaw=-24, pose='huefte', mimik='skeptisch')
+
+
+# ---------------------------------------------------------------- Bewegung: gehen, rennen, reden, greifen
+SEITE = dict(kulisse='e_strasse', licht='tag', lichtwerte=dict(sonne=(40, 48)), kamera=((0, -6.2, 1.35), (0, 3, 1.25), 46), unschaerfe=.10, zoom=(1., 1.02), boden='stein')
+@e('gehen', 10, **SEITE)
+def _(b): b.figur('held', x=-2.0, y=.4, yaw=60).gehe(b.t0 - .4, b.t1 + .4, 1.7, .4)
+@e('rennen', 11, **SEITE)
+def _(b): b.figur('held', x=-4.6, y=.4, yaw=70, mimik='angst').renne(b.t0 - .3, b.t1 + .3, 5.2, .4)
+@e('reden', 12, kulisse='e_strasse', licht='tag', lichtwerte=dict(sonne=(40, 48)), kamera=((0, -3.2, 1.35), (0, 3, 1.32), 40), unschaerfe=.35)
+def _(b):
+    q = b.figur('held', x=0, y=.2, yaw=12, mimik='cool'); t = b.t0; q.sprich(t + .1, t + 1.7, [.55 + .45 * math.sin(i * 1.9) * math.sin(i * .7 + 1) for i in range(60)]); q.pose(t + .35, 'offen', .30, yaw=16); q.pose(t + 1.15, 'zeigen_hoch', .28, yaw=4); q.mimik(t + 1.1, 'grinsen')
+@e('greifen', 13, bis=28., kulisse='e_kueche', licht='zimmer', lichtwerte=dict(sonne=(34, -56)), kamera=((.1, -4.2, 1.3), (0, -.6, 1.05), 44), unschaerfe=.15)
+def _(b):
+    q = b.figur('held', x=-.42, y=-1.5, yaw=30, mimik='wach'); g = b.t0 + .62; q.pose(b.t0 + .25, 'stehen', .34, yaw=38, lean=10, rx=.60, ry=.40, rh='offen', nick=12); q.pose(g, '', .06, rh='griff'); q.ding(g, 'r', RQ.apfel()); q.pose(g + .12, 'halten_r', .32, yaw=22, rx=.34, ry=-.12, rh='griff', rding=RQ.apfel()); q.mimik(g + .3, 'froh'); q.pose(g + .75, 'essen', .26, yaw=16, rding=RQ.apfel(), rh='griff')
+    b.flach(lambda g_: RQ.kiste_flach(g_) if hasattr(RQ, 'kiste_flach') else (tinte(g_, rechteck(-.34, -1.02, .68, 1.02, .03), P('#c9965c'), .02), strich(g_, [(-.34, -.52), (.34, -.52)], .014), g_.drawPath(rechteck(-.30, -.98, .6, .06, .02), P('#e6bd86', .8))), .42, -1.42, 0, 1.); b.flach(lambda g_: RQ.apfel()(g_), .40, -1.44, .56, 1., bis=g + .001, schatten=0)

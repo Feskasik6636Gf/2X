@@ -174,7 +174,7 @@ def p14(b):
 
 @plan(ab=lambda: 0, kulisse='diele', atmo='zimmer', boden='holz', licht='lampe', kamera=((-.2, -5.2, 1.35), (0, -.6, 1.10), 44), zoom=(1.0, 1.05), unschaerfe=.14, treff='Mutter', satz='Deine Mutter kommt nach Hause.', bild='Diele: die Mutter kommt muede herein, Tasche faellt zu Boden', person='Mutter: Dutt, tuerkiser Mantel, Augenringe', emotion='erschoepft', aktion='geht langsam, Schultern sinken', dinge='Tasche, Zahlenmarke 0', hintergrund='rote Tuer, Garderobe, Kommode', kam='in voller Groesse, leicht hinein', lichtwort='Lampe auf der Kommode', ton='Tuer, Schritte, Tasche')
 def p15(b):
-    m = b.figur('mutter', x=.95, y=-.75, yaw=-30, mimik='muede').gehe(b.t0 - .5, b.t0 + .95, -.05, -1.25, yaw_ende=-16); m.pose(-1, 'stehen', .01, yaw=-30, rh='griff', rding=RQ.tasche('#8a5a34', False)); T = wort('Hause') + .05; m.pose(T, 'schultern_tief', .4, yaw=-16, rding=None); m.dazu(0, 99, 'kopf', marke((0, 0), y=-.92))
+    m = b.figur('mutter', x=.95, y=-.75, yaw=-30, mimik='muede').gehe(b.t0 - .5, b.t0 + .95, -.05, -1.25, yaw_ende=-16); m.pose(-1, 'stehen', .01, yaw=-30, rh='griff', rding=RQ.tasche('#8a5a34', False)); T = wort('Hause') + .05; m.ding(T - .002, 'r', None); m.pose(T, 'schultern_tief', .4, yaw=-16, rding=None); m.dazu(0, 99, 'kopf', marke((0, 0), y=-.92))
     fall = lambda t: (.40, -1.22, max(0., .30 - 4.9 * max(0, t - T) ** 2)); b.flach(lambda g: (g.translate(0, -.52), RQ.tasche('#8a5a34', False)(g)), .4, -1.22, 0, 1.14, von=T, weg=fall); b.ton(b.t0, 'tuer'); b.ton(T + .24, 'plumps')
 
 

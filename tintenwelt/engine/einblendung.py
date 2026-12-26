@@ -128,6 +128,19 @@ def ding_gross(fn, farbe='orange', hand=None, gross=1500, y=.62, aermel='#0b4be0
 def farbe_c(c, a): r, g_, b = rgb(c); return skia.Color(int(r), int(g_), int(b), int(a * 255))
 
 
+def regen(g, t, n=230, wind=-.32, a=.42, farbe='#d6dcff'):
+    """Regenstriche in zwei Tiefen ueber dem ganzen Bild."""
+    R = random.Random(7)
+    for i in range(n):
+        nah = i % 4 == 0; l = 95 if nah else 48; v = 2600 if nah else 1700; x0, y0 = R.uniform(-300, 2300), R.uniform(0, 1300); y = (y0 + v * t) % 1300 - 110; x = x0 + wind * (y - 540); g.drawPath(poly([(x, y), (x + wind * l, y + l)], False), P(farbe, a * (1. if nah else .6), 3.4 if nah else 2.))
+
+
+def strahl(g, x, y, winkel, laenge=2200, auf=7., farbe='#ffe9a8', a=.55):
+    """Lichtkegel (Leuchtturm, Scheinwerfer) in Bildpunkten; winkel in Grad, 0 = rechts."""
+    w = math.radians(winkel); o = math.radians(auf)
+    for k, q in ((1., .5), (.55, .9)): p = poly([(x, y - 6), (x + math.cos(w - o * k) * laenge, y + math.sin(w - o * k) * laenge), (x + math.cos(w + o * k) * laenge, y + math.sin(w + o * k) * laenge), (x, y + 6)]); f = P(farbe, a * q * .6, blur=14); f.setShader(skia.GradientShader.MakeRadial((x, y), laenge, [farbe_c(farbe, a * q), farbe_c(farbe, 0)])); g.drawPath(p, f)
+
+
 def plakette(g, txt, x=44, y=66, s=34, k=1., mitte=False, farbe='#ffffff', fg=TINTE):
     """Weisse Pille mit Tintenrand: Ort, Zeit, Zahl. Erscheint in 4 Bildern."""
     if k <= 0: return

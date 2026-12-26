@@ -116,6 +116,8 @@ def bild(pl, akteure, W=1920, H=1080, cx=.5, cy=.5, zoom=1., rolle=0., wackel=(0
             d = math.dist(l['p'][:2], (q.x, q.y))
             if d < 6 and l['p'][2] > q.z + .4: X = np.zeros_like(S); _schatten(X, AO, pos2, t2, T1, T1, T2, F, np.array(l['p']), True, M * q.k, float(SIL), q.breit * SIL, q.oben * SIL, rx, ry, q.hoch * M, boden, 6.); np.maximum(Sl, X * min(.55, .9 * l['watt'] / 60 / (1 + d * d * .35)), out=Sl)
         if st['kraft'] <= .01 and not lampen: _schatten(np.zeros_like(S), AO, pos2, t2, T0, T1, T2, F, np.array([0., -.3, .95]), False, M * q.k, float(SIL), q.breit * SIL, q.oben * SIL, rx, ry, q.hoch * M, boden, 6.)
+    if Sl.max() > .01:                                                      # was selbst leuchtet oder dicht an einer Lampe steht, nimmt keinen Lampenschatten an
+        for l in lampen: dl = np.sqrt(((pos2 - np.array(l['p'], np.float32)) ** 2).sum(-1)); Sl = Sl * np.clip((dl - .32) / .5, 0, 1)
     up = lambda x: cv2.resize(x, (W, H), interpolation=cv2.INTER_LINEAR)[..., None]; S, AO, Sl = up(S), up(AO), up(Sl)
     o = a * (1 - S) + (b + .06 * (a - b)) * S; o = o * (1 - AO * (1 - np.array([.03, .05, .0], np.float32))) * (1 - Sl * np.array([.95, .9, .72], np.float32))
     for q in akteure:                                                       # 2. Figuren von hinten nach vorn

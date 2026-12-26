@@ -1,0 +1,86 @@
+[
+ {
+  "rolle": "ERZ",
+  "text": "Du bekommst eine Million Euro, wenn du hundert Tage allein im Leuchtturm bleibst.",
+  "t0": 0.12,
+  "t1": 3.5
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Eine Regel: Das Licht darf nie ausgehen.",
+  "t0": 3.68,
+  "t1": 5.68
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Tag eins.",
+  "t0": 5.89,
+  "t1": 6.55
+ },
+ {
+  "rolle": "BEN",
+  "text": "Das ist ja Urlaub!",
+  "t0": 6.76,
+  "t1": 7.66
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Tag dreißig. Dein bester Freund ist eine Möwe.",
+  "t0": 7.87,
+  "t1": 10.19
+ },
+ {
+  "rolle": "BEN",
+  "text": "Günther, sag doch auch mal was!",
+  "t0": 10.4,
+  "t1": 12.29
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Tag siebzig. Du hast einen Bart. Und Günther hat dein Bett.",
+  "t0": 12.75,
+  "t1": 15.58
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Nacht neunundneunzig. Sturm.",
+  "t0": 15.84,
+  "t1": 17.8
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Klack. Das Licht ist aus.",
+  "t0": 18.11,
+  "t1": 19.53
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Und ein Schiff fährt direkt auf die Felsen zu.",
+  "t0": 19.79,
+  "t1": 21.69
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Du hast nur noch deine Taschenlampe.",
+  "t0": 21.9,
+  "t1": 23.28
+ },
+ {
+  "rolle": "BEN",
+  "text": "Hier! Hier drüben!",
+  "t0": 23.49,
+  "t1": 24.8
+ },
+ {
+  "rolle": "ERZ",
+  "text": "In letzter Sekunde dreht es ab.",
+  "t0": 25.06,
+  "t1": 26.53
+ },
+ {
+  "rolle": "KAPITAEN",
+  "text": "Danke, Junge! Wir haben deine Million an Bord!",
+  "t0": 26.84,
+  "t1": 29.33
+ }
+]

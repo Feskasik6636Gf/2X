@@ -27,9 +27,14 @@ def lade(ordner):
     ORDNER['film'] = ordner; p = os.path.join(ordner, 'woerter.json'); WOERTER.clear(); os.path.exists(p) and WOERTER.extend(json.load(open(p))['woerter'])
 
 
-def wort(w, nr=1, ab=0., ende=False):
-    """Beginn (oder Ende) des nr-ten Vorkommens. Ein Anfang genuegt: wort('hausauf')."""
-    n = 0; q = norm(w)
+_ab = [0.]
+def wort(w, nr=None, ab=None, ende=False):
+    """Beginn (oder Ende) eines Worts; ein Anfang genuegt: wort('hausauf').
+    Ohne nr zaehlt im Plan das naechste Vorkommen ab Planbeginn, sonst das erste im Film. Mit nr das nr-te im ganzen Film."""
+    if nr is None and ab is None and _ab[0]:
+        try: return wort(w, 1, _ab[0] - .3, ende)
+        except KeyError: pass
+    n = 0; q = norm(w); nr, ab = nr or 1, ab or 0.
     for x in WOERTER:
         if x['t0'] >= ab - 1e-6 and norm(x['w']).startswith(q):
             n += 1
@@ -53,7 +58,7 @@ def huelle(t0, t1):
 # ---------------------------------------------------------------- Plan und Buehne
 class Plan:
     def __init__(s, fn, **k):
-        s.fn, s.name = fn, fn.__name__; d = dict(ab=0., kulisse=None, licht='tag', kamera=None, zoom=(1., 1.05), mitte=((.5, .5), (.5, .5)), unschaerfe=.30, fokus=None, samples=18, wackel=(), lichtwerte={}, fahrt=None, treff=None, hell=1., himmel=None, bis=None, rolle=0.); d.update(k); s.__dict__.update(d); s.felder = {f: k.get(f, '') for f, _ in FELDER}
+        s.fn, s.name = fn, fn.__name__; d = dict(ab=0., kulisse=None, licht='tag', kamera=None, zoom=(1., 1.05), mitte=((.5, .5), (.5, .5)), unschaerfe=.30, fokus=None, samples=18, wackel=(), lichtwerte={}, treff=None, hell=1., himmel=None, bis=None, rolle=0.); d.update(k); s.__dict__.update(d); s.felder = {f: k.get(f, '') for f, _ in FELDER}
 
     @property
     def schluessel(s): return hashlib.md5(json.dumps([s.kulisse, s.licht, s.lichtwerte, s.kamera, s.samples, _quelle(s.kulisse)], default=str).encode()).hexdigest()[:12]
@@ -74,7 +79,7 @@ def kulisse(fn): KULISSEN[fn.__name__] = fn; return fn
 
 
 class Buehne:
-    def __init__(s, p, t0, t1): s.plan, s.t0, s.t1, s.spieler, s.flache, s.schrift, s.toene, s.bild2d, s.d3 = p, t0, t1, [], [], [], [], None, []
+    def __init__(s, p, t0, t1): s.plan, s.t0, s.t1, s.spieler, s.flache, s.schrift, s.toene, s.bild2d, s.d3, s.oben, s.blitze = p, t0, t1, [], [], [], [], None, [], [], []
     def figur(s, name, x=0., y=-1.5, yaw=0, pose='stehen', mimik='cool', **k):
         f = FIG[name] if isinstance(name, str) else name; f = {**f, **{a: k.pop(a) for a in list(k) if a in f}}; q = Spieler(f, x, y, yaw, pose, mimik, name=name if isinstance(name, str) else 'x', **k); q.t0 = s.t0; s.spieler.append(q); return q
     def menge(s, n, x0, x1, y0, y1, seed=1, yaw=None, mimik=('cool', 'neutral', 'grinsen', 'skeptisch'), pose=('stehen', 'verschraenkt', 'huefte', 'stehen')):
@@ -90,6 +95,9 @@ class Buehne:
     def vollbild(s, fn): s.bild2d = fn                                                               # 2D-Einblendung statt Kulisse
     def plakette(s, txt, x=44, y=66, gr=38, von=None): s.schrift.append((txt, x, y, gr, s.t0 + .08 if von is None else von))
     def ton(s, t, name, db=0.): s.toene.append((t, name, db))
+    def ueber(s, fn): s.oben.append(fn)                                                              # fn(g, t) malt zuletzt ueber das ganze Bild, 1920 x 1080
+    def regen(s, n=230, wind=-.32, a=.42): s.ueber(lambda g, t: EB.regen(g, t, n, wind, a))
+    def blitz(s, t0): s.blitze.append(t0); s.ton(t0 + .12, "donner", -2)
 
 
 def statisten(n, seed=1):
@@ -100,14 +108,19 @@ def statisten(n, seed=1):
 
 
 def grenzen():
-    ab = [p.ab if not isinstance(p.ab, str) else wort(p.ab) for p in PLAENE]; e = max(dauer() + .35, ab[-1] + .8) if os.path.exists(os.path.join(ORDNER['film'], 'stimme.wav')) else ab[-1] + 2
+    ab = []
+    for p in PLAENE: ab.append(p.ab if not isinstance(p.ab, str) else wort(p.ab, 1, ab[-1] + .02 if ab else 0.))      # Woerter der Reihe nach
+    e = max(dauer() + .35, ab[-1] + .8) if os.path.exists(os.path.join(ORDNER['film'], 'stimme.wav')) else ab[-1] + 2
     ab = [max(0, round((a - (VORLAUF if i else 0)) * FPS) / FPS) for i, a in enumerate(ab)]; ab[0] = 0.
     if PLAENE[-1].bis: e = PLAENE[-1].bis
     return [(a, b) for a, b in zip(ab, ab[1:] + [round(e * FPS) / FPS])]
 
 
 def buehne(i):
-    p = PLAENE[i]; t0, t1 = grenzen()[i]; b = Buehne(p, t0, t1); p.fn(b); return b
+    p = PLAENE[i]; t0, t1 = grenzen()[i]; b = Buehne(p, t0, t1); _ab[0] = t0
+    try: p.fn(b)
+    finally: _ab[0] = 0.
+    return b
 
 
 _pl, _sp = {}, {}
@@ -128,16 +141,17 @@ def malen(b, t, W=1920, H=1080, res=1920):
     """Ein Bild des Films zur Zeit t."""
     p = b.plan
     def schrift(o):
-        if not b.schrift: return o
+        for q in b.blitze:
+            if q <= t < q + .36: o = np.clip(o * (1 + (1.5 if t < q + .08 or q + .14 <= t < q + .20 else .35 * (1 - (t - q) / .36))) + (.10 if t < q + .08 else 0), 0, 1)
+        if not b.schrift and not b.oben: return o
         import skia
-        sf = skia.Surface.MakeRasterN32Premul(W, H); g = sf.getCanvas(); g.clear(0); g.scale(W / 1920, H / 1080); [EB.plakette(g, s, x, y, gr, EB.pop(t, t0, .24)) for s, x, y, gr, t0 in b.schrift if t >= t0]; q = sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType, alphaType=skia.kPremul_AlphaType).astype(np.float32) / 255; return o * (1 - q[..., 3:]) + q[..., :3]
-    if b.bild2d: im = EB.bild(b.bild2d, t - b.t0, W, H); return (schrift(im.astype(np.float32) / 255) * 255 + .5).astype(np.uint8) if b.schrift else im
+        sf = skia.Surface.MakeRasterN32Premul(W, H); g = sf.getCanvas(); g.clear(0); g.scale(W / 1920, H / 1080); [fn(g, t) for fn in b.oben]; [EB.plakette(g, s, x, y, gr, EB.pop(t, t0, .24)) for s, x, y, gr, t0 in b.schrift if t >= t0]; q = sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType, alphaType=skia.kPremul_AlphaType).astype(np.float32) / 255; return o * (1 - q[..., 3:]) + q[..., :3]
+    if b.bild2d: im = EB.bild(b.bild2d, t - b.t0, W, H); return (schrift(im.astype(np.float32) / 255) * 255 + .5).astype(np.uint8) if b.schrift or b.oben else im
     u = (t - b.t0) / max(.04, b.t1 - b.t0); wk = [0, 0]
     for tw, st in p.wackel:
         if tw <= t < tw + .4: e = st * (1 - (t - tw) / .4) ** 2; wk = [e * math.sin(t * 91), e * math.cos(t * 77)]
     wk[0] += .0006 * math.sin(t * 1.7); wk[1] += .0006 * math.sin(t * 2.1 + 1)
-    if p.fahrt: import fahrt; pl = fahrt.zwischen(p, b, t, W); z, m = 1.0, (.5, .5)
-    else: pl = lade_platte(p, b, res); e = u * u * (3 - 2 * u) * .35 + u * .65; z = p.zoom[0] + (p.zoom[1] - p.zoom[0]) * e; m = [p.mitte[0][j] + (p.mitte[1][j] - p.mitte[0][j]) * e for j in (0, 1)]
+    pl = lade_platte(p, b, res); e = u * u * (3 - 2 * u) * .35 + u * .65; z = p.zoom[0] + (p.zoom[1] - p.zoom[0]) * e; m = [p.mitte[0][j] + (p.mitte[1][j] - p.mitte[0][j]) * e for j in (0, 1)]
     ak = [q.akteur(t, pl) for q in b.spieler if q.sicht[0] <= t < q.sicht[1]]
     for fn, x, y, zz, k, sch, fa, v, bi, weg, kw in b.flache:
         if v <= t < bi: x, y, zz = weg(t) if weg else (x, y, zz); nimmt = fn.__code__.co_argcount > 1; ak.append(K.Akteur((lambda g, fn=fn: fn(g, t)) if nimmt else fn, x, y, zz, k, 0, schatten=sch, farbig=fa, **kw))
