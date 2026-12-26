@@ -182,9 +182,9 @@ def aussentreppe(x=0, y=0, z=0, hoehe=2.5, breite=.9, rot=0, farbe='#d8ccb4', ge
         kasten(L + podest - .04, 0, hoehe + .92, .05, breite - .1, .05, m, .01); [kasten(L + podest - .04, v + (breite - .1) * q / 5, hoehe, .028, .028, .95, m, .004) for q in range(6)]
 
 
-def nachtstadt(y=26, breite=90, reihen=3, z=0, seed=1, wand='#54489a', ufer=True, boden_licht=True):
+def nachtstadt(y=26, breite=90, reihen=3, z=0, seed=1, wand='#2f2769', ufer=True, boden_licht=True):
     """Grosse Stadt bei Nacht: Reihen von Haeusern voller leuchtender Fenster, unten helle Laeden, davor Ufermauer und Wasser (01 1:58)."""
-    R = random.Random(seed); LF = ['#ffe58f', '#fff6d2', '#fff6d2', '#ffd06a', '#e6deff', '#a99af4', '#ffb3c4']; DF = ['#2b2470', '#352c84', '#5a4cb4']
+    R = random.Random(seed); LF = ['#ffe58f', '#fff6d2', '#fff6d2', '#ffd06a', '#e6deff', '#a99af4', '#ffb3c4']; DF = ['#1a1548', '#221c58', '#43388c']
     def front(nr, et, sp, w):
         r = random.Random(nr * 7 + 1)
         def malen(g, b, h):
@@ -207,9 +207,9 @@ def nachtstadt(y=26, breite=90, reihen=3, z=0, seed=1, wand='#54489a', ufer=True
     for r in range(reihen):
         x = -breite / 2 + R.uniform(-2, 0); k = 0
         while x < breite / 2:
-            b = R.choice((4.2, 5.4, 6.6)); et = R.randint(5, 7) + r; h = et * 1.32 + .7; v = R.randrange(9); w = R.choice((wand, '#6458a6', '#4c4292', '#5e5aa8')); yy = y + r * 7; zz = z + r * 2.6
+            b = R.choice((4.2, 5.4, 6.6)); et = R.randint(5, 7) + r; h = et * 1.32 + .7; v = R.randrange(9); w = R.choice((wand, '#3b3278', '#2a2462', '#37357a')); yy = y + r * 7; zz = z + r * 2.6
             kasten(x + b / 2, yy + 2, zz, b, 4, h, matt(w, .9), .02); flaeche(x + b / 2, yy - .03, zz + h / 2, b, h, bild(f'ns{v}{et}{b}{w}', int(b * 64), int(h * 64), front(v, et, int(b / 1.05), w), .8, 1.15))
             prisma([(-.15, h), (b + .15, h), (b - .7, h + 1.1), (.7, h + 1.1)], 4.2, matt('#2c2a6c', .8), x, yy - .1, zz); kasten(x + b * R.uniform(.25, .75), yy + 1, zz + h + .5, .5, .5, 1.3, matt('#5a4aa0', .9), .02)
             if r == 0 and boden_licht: lw = R.choice(('#ffd98a', '#ffc46a', '#fff0c0', '#ffb59a')); la = R.randrange(6); flaeche(x + b / 2, yy - .10, zz + .74, b - .4, 1.32, bild(f'na{la}{lw}{b}', int(b * 90), 120, auslage(la, lw), .8, 1.3)); kasten(x + b / 2, yy - .5, zz + 1.35, b - .3, .8, .1, matt(R.choice(('#c8352a', '#2f7f86', '#7a3a9a')), .7), .02)
             x += b + .06; k += 1
-    if ufer: kasten(0, y - 3.5, z - 2.2, breite, 6.6, 2.2, bruchstein('#7c70c8'), .03); kasten(0, y - 6.75, z - .05, breite, .3, .5, matt('#8478d6', .8), .04); [laterne(q, y - 6.2, z, an=True) for q in range(-int(breite / 2) + 4, int(breite / 2), 9)]
+    if ufer: kasten(0, y - 3.5, z - 2.2, breite, 6.6, 2.2, bruchstein('#5d52a6'), .03); kasten(0, y - 6.75, z - .05, breite, .3, .5, matt('#8478d6', .8), .04); [laterne(q, y - 6.2, z, an=True) for q in range(-int(breite / 2) + 4, int(breite / 2), 9)]

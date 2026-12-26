@@ -85,7 +85,7 @@ def vergleich(R, O, datei):
     import cv2, glob
     V = sys.modules['film'].VERGLEICH; Z = []
     for t, wo, titel in V:
-        bl, zs = wo.split(':'); z, s = [int(q) - 1 for q in zs.split(',')]; q = cv2.imread(glob.glob(os.path.join(WURZEL, 'references', 'frames', bl + '_*.jpg'))[0]); h, w = q.shape[0] // 4, q.shape[1] // 4; a = cv2.resize(q[z * h:(z + 1) * h, s * w:(s + 1) * w], (960, 540), interpolation=cv2.INTER_CUBIC); b = cv2.resize(bilder_aus(datei, [t], 1920)[0][..., ::-1], (960, 540), interpolation=cv2.INTER_AREA).copy(); b[:] = b
+        bl, zs = wo.split(':'); z, s = [int(q) - 1 for q in zs.split(',')]; q = cv2.imread(glob.glob(os.path.join(WURZEL, 'references', 'frames', bl + '*.jpg'))[0]); h, w = q.shape[0] // 4, q.shape[1] // 4; a = cv2.resize(q[z * h:(z + 1) * h, s * w:(s + 1) * w], (960, 540), interpolation=cv2.INTER_CUBIC); b = cv2.resize(bilder_aus(datei, [t], 1920)[0][..., ::-1], (960, 540), interpolation=cv2.INTER_AREA).copy(); b[:] = b
         for im, txt in ((a, 'REFERENZ'), (b, 'MEIN BILD ' + zeit(t) + ' ' + titel)): cv2.putText(im, txt, (14, 526), 0, .7, (0, 0, 0), 5, 16); cv2.putText(im, txt, (14, 526), 0, .7, (255, 255, 255), 2, 16)
         Z.append(np.hstack([a, np.zeros((540, 8, 3), np.uint8), b]))
     n = 5
