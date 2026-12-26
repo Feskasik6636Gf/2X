@@ -64,9 +64,12 @@ def leuchtturm(x, y, z=0, h=8.2, r=1.45, c1='#d9382e', c2='#f7f1e6', an=False, t
 def linse(x, y, z=0, an=True, h=1.5, watt=170):
     """Grosse Fresnel-Linse auf Sockel."""
     messing = metall('#d9a540', .28); dreh(x, y, z, [(.52, 0), (.50, .10), (.30, .22), (.26, .52), (.44, .62), (.46, .72), (0, .72)], matt('#2f6f6a', .45), 32); zyl(x, y, z + .70, .52, .06, messing, seg=36)
-    n = 9; hz = h / n
-    for i in range(n): k = 1 - ((i + .5) / n * 2 - 1) ** 2; r = .26 + .30 * k ** .7; dreh(x, y, z + .76 + i * hz, [(r * .84, 0), (r, hz * .5), (r * .84, hz)], leucht('#ffdf85', 5.5 if .15 < k else 3.) if an else matt('#a9cfd8', .12, 0), 36); (i % 3 == 0) and zyl(x, y, z + .76 + i * hz - .012, r * .92, .026, messing, seg=36)
-    [rohr([(x + math.cos(a) * (.30 + .30 * max(0, 1 - (k * 2 - 1) ** 2) ** .7), y + math.sin(a) * (.30 + .30 * max(0, 1 - (k * 2 - 1) ** 2) ** .7), z + .76 + h * k) for k in [j / 10 for j in range(11)]], .018, messing) for a in [math.radians(20 + 60 * i) for i in range(6)]]; dreh(x, y, z + .76 + h, [(.30, 0), (.32, .05), (.10, .20), (0, .22)], messing, 28)
+    rr = lambda k: .28 + .30 * max(0, 1 - (k * 2 - 1) ** 2) ** .7; n = 9                 # Tonnenform, Korb und Glas nutzen dieselbe Kurve
+    for i in range(n):
+        q = [((rr(k) - .022 - (.028 if e else 0)) , h * k) for k, e in (((i + 0) / n, 1), ((i + .22) / n, 0), ((i + .5) / n, 0), ((i + .78) / n, 0), ((i + 1) / n, 1))]; mitte = 1 - abs((i + .5) / n * 2 - 1)
+        dreh(x, y, z + .76, q, leucht(('#ffe7a4', '#ffd070')[i % 2], 1.15 + 1.5 * mitte) if an else matt(('#a9cfd8', '#8fbccb')[i % 2], .12, 0), 48)
+    [zyl(x, y, z + .76 + h * k - .013, rr(k) + .012, .026, messing, seg=48) for k in (.01, .335, .667, .99)]
+    [rohr([(x + math.cos(a) * (rr(k) + .012), y + math.sin(a) * (rr(k) + .012), z + .76 + h * k) for k in [j / 20 for j in range(21)]], .018, messing) for a in [math.radians(20 + 60 * i) for i in range(6)]]; dreh(x, y, z + .76 + h, [(.30, 0), (.32, .05), (.10, .20), (0, .22)], messing, 28)
     if an: lampe(x, y - .85, z + 1.5, '#ffd27a', watt, .3); lampe(x, y + .9, z + 1.5, '#ffd27a', watt * .5, .3)
 
 
@@ -103,7 +106,7 @@ def stube(nacht=False, bett_=True):
     """Kleines Zimmer im Turm: Bett, Ofen, rundes Fenster, Tisch. Rueckwand y = 0."""
     import raeume as RA, moebel as M
     RA.raum(5.0, 4.0, 2.75, '#3f7f8a', '#efe2c4', dielen('#b07a48', '#96623a'), fenster_links=(-1.4, 1.0, .9, 1.0), muster='streifen', muster_farbe='#d9c398')
-    m = metall('#c9963a', .3); rohr([(.15 + math.cos(a) * .46, -.05, 1.72 + math.sin(a) * .46) for a in [2 * math.pi * i / 40 for i in range(40)]], .065, m, 14, True); zyl(.15, -.012, 1.72, .44, .02, leucht('#9fd8f2', 1.3) if not nacht else leucht('#26307a', .8), rot=(90, 0, 0), seg=40, mitte=True); kugel(.02, -.03, 1.60, .20, matt('#ffffff' if not nacht else '#5a64b0', .9), (1.4, .1, .6), 2); [kasten(.15, -.05, 1.30, .03, .03, .86, m), kasten(-.28, -.05, 1.705, .86, .03, .03, m)]
+    m = metall('#c9963a', .3); rohr([(.15 + math.cos(a) * .46, -.05, 1.72 + math.sin(a) * .46) for a in [2 * math.pi * i / 40 for i in range(40)]], .065, m, 14, True); zyl(.15, -.012, 1.72, .44, .02, leucht('#9fd8f2', 1.3) if not nacht else leucht('#26307a', .8), rot=(90, 0, 0), seg=40, mitte=True); kugel(.02, -.03, 1.60, .20, matt('#ffffff' if not nacht else '#5a64b0', .9), (1.4, .1, .6), 2); [kasten(.15, -.05, 1.30, .03, .03, .86, m), kasten(.15, -.05, 1.705, .86, .03, .03, m)]
     bett_ and M.bett(1.72, -1.02, 0, 1.05, 1.9, 0, '#8a5530', '#c8402e', 'keine'); ofen(-1.0, -.45); rettungsring(1.75, -.10, 1.80); M.regal(-2.05, -.18, 1.15, .8, .85, .26, 0, '#8a5530', 2); konserven(-1.95, -.28, 0, 4, 2); fass(-2.1, -1.15); M.lampe_decke(.1, -1.5, 2.75, nacht, '#2f6f8a'); M.teppich(-.1, -1.75, 0, 2.0, 1.2, '#2f6f8a', '#f0e2c0')
 
 
@@ -111,7 +114,7 @@ def schiff(x=0, y=0, z=0, rot=0, farbe='#2f5f9a', L=9., licht_=True, deck=True):
     """Kleiner Frachter, Bug zeigt nach +x."""
     with ort(x, y, z, rot):
         w = L / 2; B = 2.5; rumpf_ = [(-w, .15), (-w * 1.02, 1.75), (w * .74, 1.75), (w * 1.05, 2.25), (w * .80, .15)]; prisma(rumpf_, B, matt(farbe, .45), 0, -B / 2, 0, r=.22); prisma([(-w * .985, 0), (-w * 1.0, .42), (w * .87, .42), (w * .79, 0)], B * 1.004, matt('#c8402e', .5), 0, -B / 2 * 1.004, 0, r=.05); kasten(-.12, 0, 1.70, L * .93, B * 1.02, .10, matt('#fbf4e4', .5), .03); deck and kasten(-.15, 0, 1.79, L * .86, B * .86, .02, holz('#b9793e', 'x'), 0)
-        hc = matt('#fbf4e4', .5); kasten(-w * .52, 0, 1.78, 2.5, 1.9, 1.35, hc, .08); kasten(-w * .50, 0, 3.10, 1.9, 1.7, .95, hc, .07); kasten(-w * .50, 0, 4.03, 2.2, 1.95, .12, matt('#c8402e', .5), .04); fl = leucht('#ffd98a', 3.4) if licht_ else glas('#3a4f78'); [kasten(-w * .50 + k * .56, -.86, 3.36, .42, .06, .46, fl, .03) for k in (-1, 0, 1)]; [zyl(-w * .52 + k * .6, -.94, 2.42, .17, .06, fl, rot=(90, 0, 0), seg=24, mitte=True) for k in (-1, 0, 1)]
+        hc = matt('#fbf4e4', .5); kasten(-w * .52, 0, 1.78, 2.5, 1.9, 1.35, hc, .08); kasten(-w * .50, 0, 3.10, 1.9, 1.7, .95, hc, .07); kasten(-w * .50, 0, 4.03, 2.2, 1.95, .12, matt('#c8402e', .5), .04); fl = leucht('#ffd98a', 3.4) if licht_ else glas('#3a4f78'); [kasten(-w * .50 + k * .56, .86 * u, 3.36, .42, .06, .46, fl, .03) for k in (-1, 0, 1) for u in (-1, 1)]; [zyl(-w * .52 + k * .6, .94 * u, 2.42, .17, .06, fl, rot=(90, 0, 0), seg=24, mitte=True) for k in (-1, 0, 1) for u in (-1, 1)]
         zyl(-w * .82, 0, 1.8, .34, 2.1, matt('#c8402e', .5), seg=26); zyl(-w * .82, 0, 3.35, .352, .38, matt('#fbf4e4', .5), seg=26); [kasten(k, 0, 1.78, 1.05, 1.5, .62, matt(c, .6), .03) for k, c in ((w * .02, '#e08a3a'), (w * .30, '#3f8f7a'))]; zyl(w * .62, 0, 1.8, .06, 2.5, holz('#8a5530', 'z')); kugel(w * .62, 0, 4.32, .13, leucht('#ff7a5a', 6.) if licht_ else matt('#c8402e')); rohr([(w * .62, 0, 4.2), (w * 1.0, 0, 2.3)], .02, matt('#3a3448')); rohr([(w * .62, 0, 4.2), (-w * .25, 0, 4.1)], .02, matt('#3a3448'))
 
 

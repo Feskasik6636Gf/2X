@@ -97,7 +97,7 @@ class Buehne:
     def ton(s, t, name, db=0.): s.toene.append((t, name, db))
     def ueber(s, fn): s.oben.append(fn)                                                              # fn(g, t) malt zuletzt ueber das ganze Bild, 1920 x 1080
     def regen(s, n=230, wind=-.32, a=.42): s.ueber(lambda g, t: EB.regen(g, t, n, wind, a))
-    def blitz(s, t0): s.blitze.append(t0); s.ton(t0 + .12, "donner", -2)
+    def blitz(s, t0, k=1.): s.blitze.append((t0, k)); s.ton(t0 + .12, "donner", -2)          # k = Staerke; .3 in Raeumen mit Lampe
 
 
 def statisten(n, seed=1):
@@ -141,8 +141,8 @@ def malen(b, t, W=1920, H=1080, res=1920):
     """Ein Bild des Films zur Zeit t."""
     p = b.plan
     def schrift(o):
-        for q in b.blitze:
-            if q <= t < q + .36: o = np.clip(o * (1 + (1.5 if t < q + .08 or q + .14 <= t < q + .20 else .35 * (1 - (t - q) / .36))) + (.10 if t < q + .08 else 0), 0, 1)
+        for q, kr in b.blitze:
+            if q <= t < q + .36: e = kr * (.85 if t < q + .08 or q + .14 <= t < q + .20 else .28 * (1 - (t - q) / .36)); gr = o.mean(2, keepdims=True); o = np.clip((o + (gr - o) * .22 * min(1, e)) * (1 + e) + .07 * e, 0, 1)
         if not b.schrift and not b.oben: return o
         import skia
         sf = skia.Surface.MakeRasterN32Premul(W, H); g = sf.getCanvas(); g.clear(0); g.scale(W / 1920, H / 1080); [fn(g, t) for fn in b.oben]; [EB.plakette(g, s, x, y, gr, EB.pop(t, t0, .24)) for s, x, y, gr, t0 in b.schrift if t >= t0]; q = sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType, alphaType=skia.kPremul_AlphaType).astype(np.float32) / 255; return o * (1 - q[..., 3:]) + q[..., :3]

@@ -68,7 +68,7 @@ def hand(g, art, haut, spiegel=1, ding=None, s=1., lw=LINIE, dreh=0., bildspiege
     if not halten: [fin(q) for q in h['f']]
     tinte(g, kreis(.085, 0, .095, .1), kern(), lw)
     if ding:
-        g.save(); g.translate(.155 if art != 'prise' else .262, 0 if art != 'prise' else -.112); g.scale(1, spiegel); getattr(ding, 'aufrecht', False) and (g.rotate(-dreh), g.scale(bildspiegel, 1)); g.scale(1 / s, 1 / s); ding(g); g.restore()
+        g.save(); g.translate(.155 if art != 'prise' else .262, 0 if art != 'prise' else -.112); g.scale(1, spiegel); getattr(ding, 'aufrecht', False) and (g.rotate(-dreh), g.scale(bildspiegel, 1)); g.scale(1 / s, 1 / s); sicher(g, ding); g.restore()
     if halten: [fin(q) for q in h['f']]
     fin(h['d'], .083); g.restore()
 
@@ -125,6 +125,11 @@ def muskelarm(g, S, E, W, m, haut, stoff_, licht, lw=LINIE):
 
 
 # ---------------------------------------------------------------- Schuhe
+def sicher(g, fn, *a):
+    """Fremde Zeichenfunktion: vergessenes restore() verschiebt sonst den Rest der Figur."""
+    n = g.getSaveCount(); fn(g, *a); g.restoreToCount(n)
+
+
 def _kappe_vorn(f, yaw): return f['schuhe'] == 'sneaker' and abs(yaw) < 40
 
 
@@ -510,7 +515,18 @@ def _bart(g, K, f, lw):
     q = kurve(pt, False, .4); q.lineTo(.8, .9) if f['bart'] == 'voll' else q.lineTo(pt[-1][0] + .03, .9); q.lineTo(-.8, .9) if f['bart'] == 'voll' else q.lineTo(pt[0][0] - .03, .9); q.close(); q = schnitt(q, kreis(0, .03, .52, .53)); tinte(g, q, P(f['haarfarbe']), .014)
 
 
+def _sonnenbrille(g, K, c):
+    """Dunkle Glaeser mit zwei schraegen Glanzstreifen; brille=('sonne', Farbe)."""
+    pts = []
+    for u in (-1, 1):
+        x, y, z = K.p(u * .195, .035)
+        if z > .12: g.save(); g.translate(x, y); g.scale(max(.4, z), 1); o = rund([(-.155, -.095), (.155, -.095), (.135, .06), (.06, .115), (-.06, .115), (-.135, .06)], .045); tinte(g, o, P(c), .03); in_form(g, o, lambda: (strich(g, [(-.10, .10), (-.01, -.10)], .035, '#ffffff', .30), strich(g, [(-.03, .11), (.05, -.10)], .016, '#ffffff', .30))); g.restore(); pts.append((x, y, z, u))
+    if len(pts) == 2: strich(g, [(pts[0][0] + .14 * pts[0][2], pts[0][1] - .05), (pts[1][0] - .14 * pts[1][2], pts[1][1] - .05)], .04)
+    for x, y, z, u in pts: e = K.p(u * .49, -.02); strich(g, [(x + u * .15 * z, y - .06), (e[0], e[1])], .034) if (abs(e[0]) > abs(x) and e[2] > -.4) else None
+
+
 def _brille(g, f, K, lw):
+    if isinstance(f['brille'], (tuple, list)) and f['brille'][0] == 'sonne': return _sonnenbrille(g, K, f['brille'][1])
     b_ = f['brille']; duenn_ = isinstance(b_, (tuple, list)); c = b_[1] if duenn_ else b_ if isinstance(b_, str) else '#2a2036'; pts = []; w0, w1 = (.030, .017) if duenn_ else (.052, .026)      # ('rund', Farbe) = duenner Rahmen
     for u in (-1, 1):
         x, y, z = K.p(u * .195, .045)

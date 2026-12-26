@@ -16,7 +16,7 @@ FIG['mutter'] = figur('frau', haar='dutt', haarfarbe='#7a3a1e', oben='mantel', o
 | **Лицо** | `kopfform` ball / breit (щёки) / birne (истощён) · `auge` · `braue` · `wimpern` ресницы · `ohr` |
 | **Волосы `haar`** | None (лысый герой) · kurz · pony · scheitel · seite · bob · lang · dutt · zopf · zoepfe · afro · locken · stachel · buerste · iro · glatze |
 | **Борода `bart`** | schnauz · zwirbel (закрученные усы) · voll · spitz · stoppeln; можно вместе: `('schnauz','stoppeln')` |
-| **Очки `brille`** | `True` толстые · `('rund','#4a2c1c')` тонкие |
+| **Очки `brille`** | `True` толстые · `('rund','#4a2c1c')` тонкие · `('sonne','#1f1738')` тёмные |
 | **Головной убор `hut`** | kappe · schirm · polizei · koch · и др., с цветом: `('polizei','#2f4f9a')` |
 | **Верх `oben`** | hoodie · pulli · shirt · top · hemd · karo · streifen · jacke · mantel · kittel · weste · latz · kleid. Цвета: `obenfarbe`, `innen`, `zweit` |
 | **Низ `unten`** | jeans · shorts · rock · barbein, `untenfarbe` |
@@ -60,7 +60,7 @@ ben.dazu(t0, t1, 'kopf', fn)           # рисунок, прикреплённ�
 ## 5. Вещи в руках (`requisiten`, `RQ`)
 handy papier brief buch stift tasse glas flasche brot apfel pizza eis schluessel lupe geld muenze blume hammer schirm koffer tasche paket ballon pokal birne mikro taschenlampe besen loeffel schild fahne ball kuchen feuer · в воздухе: staub schreck herzchen zzz blase.
 Бумага с текстом: `RQ.papier('2 Kugeln,\nbitte!', .78, .56, griff='unten')`, иначе рука закроет слова.
-Звери (`TI`): hund katze taube huhn maus fisch, ставить через `b.flach(lambda g, t: TI.hund(g, t), x, y)`.
+Звери (`TI`): hund katze taube huhn maus fisch moewe (`fliegt=`, `ruft=`, `hut=`), ставить через `b.flach(lambda g, t: TI.hund(g, t), x, y)`.
 
 **Нет нужной вещи → нарисуй её по правилам, не ставь кубик:**
 ```python
@@ -69,4 +69,7 @@ def gitarre(g):                      # (0,0) = где держит рука, 1 =
     tinte(g, rechteck(-.03, -.62, .06, .5, .01), P('#7a4a2a'), .014)
     g.drawPath(kreis(0, .06, .05), P(TINTE)); strich(g, [(-.10, -.02), (-.06, .05)], .02, '#ffffff', .6)   # 1 блик
 ```
+Рисуй в обычной функции с `g.save()`/`g.restore()` парами. Цепочки `g.save() or …` в lambda не работают: save() возвращает число, и остальное пропускается.
+Сидит в мебели сбоку (шезлонг, кресло): ставь героя на 5–10 см **ближе к камере**, чем передний край мебели, иначе рейка пройдёт через тело.
+
 Силуэт узнаётся за .5 с · 2–4 цвета · контур `TINTE` .014–.02 H · один блик · один тёмный край.

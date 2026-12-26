@@ -32,5 +32,8 @@
 - Соседние планы отличаются крупностью или местом. Одинаковых подряд нет.
 - Переход = прямая склейка на начале фразы или на главном слове. «Спустя неделю» = `b.plakette('Eine Woche später')`.
 
+## Поверх картинки
+`b.regen(n, wind, a)` дождь · `b.blitz(t, k)` молния с громом (`k=.3` в комнате с лампой, иначе всё выгорает) · `b.ueber(lambda g, t: …)` любой рисунок поверх кадра 1920×1080 · `EB.strahl(g, x, y, winkel, laenge, auf)` луч маяка или прожектора.
+
 ## 2D-вставки (`EB`)
 zettel · handy_gross · kalender · zaehler · vergleich · ding_gross · tafel_zeichnung · kurve_diagramm · zeitungsseite · karte_plan, фон `EB.grund(g, 'orange'|'blau'|'rot'|'violett'|'gruen'|'grau')`. Каждые 6–8 планов. Одна мысль, одно число, рукав цвета персонажа.

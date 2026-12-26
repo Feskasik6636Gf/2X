@@ -204,5 +204,5 @@ for n, z in dict(p05=wort('Dein', ab=4.5), p06=wort('Er', ab=5.6), p07=wort('Tes
     next(p for p in PLAENE if p.name == n).ab = z
 
 # ---------------------------------------------------------------- Musik: (von, bis, Stimmung oder Titel, dB, Start im Stueck)
-MUSIK = [(0, 6.55, 'schelmisch', 0, 0), (7.60, 9.40, 'albern', -1, 0), (12.10, 14.60, 'cool', 0, 8), (17.50, 20.30, 'traurig', 0, 0), (20.50, None, 'gefuehl', 2, 0)]
+MUSIK = [(0, 6.55, 'schelmisch', -13, 0), (7.60, 9.40, 'albern', -14, 0), (12.10, 14.60, 'cool', -13, 8), (17.50, 20.30, 'traurig', -13, 0), (20.50, None, 'gefuehl', -11, 0)]
 VERGLEICH = [(.8, '03:2,3', 'Platz'), (5.5, '04:1,2', 'Zimmer am Tag, Hinterkopf'), (7.5, '04:3,1', 'Figuren im Raum'), (13.3, '01:4,2', 'Park'), (18.0, '04:2,2', 'Abendlicht')]

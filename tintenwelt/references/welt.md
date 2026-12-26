@@ -17,6 +17,7 @@ def pizzeria():
 | `raeume` | raum (своя комната) · kueche · wohnzimmer · kinderzimmer · klassenzimmer · flur · supermarkt; `nacht=True` включает лампу |
 | `moebel` | tisch stuhl sofa sessel bett schrank kommode regal teppich bild_wand uhr fernseher kuehlschrank kuechenzeile lampe_tisch lampe_steh lampe_decke obstschale topf teller tasse buch wecker kiste koffer ball eimer staffelei_tafel |
 | `fahrzeuge` | auto (klein, kombi, lieferwagen) · bus · fahrrad · roller · boot · eiswagen |
+| `kueste` | meer (волны до горизонта) · insel · leuchtturm(an=) · linse · laterne_innen (комната лампы) · stube (каюта) · schiff · deck · schaum · fels · rettungsring · fass · konserven · ofen · liegestuhl |
 | `natur` | baum busch hecke wiese blumen berg huegel wald stein topfpflanze boden |
 | `welt` | kasten zyl kugel dreh prisma rohr flaeche + материалы matt lack metall putz holz ziegel dielen karo bruchstein gras stoff glas wasser leucht |
 
@@ -44,3 +45,8 @@ def kaktus(x, y, z=0):
 
 ## 4. Эпохи, страны, погода
 Меняются материалы и 3–4 предмета, стиль тот же: Средневековье = bruchstein + holz + факел + флаг; Япония = тёмное дерево, бумажные стены (`leucht` слабо), красный фонарь; космос = lack белый + leucht полосы + иллюминатор. Дождь `licht='regen'`, вода `licht='wasser'`.
+**Шторм ночью:** `licht='nacht', lichtwerte=dict(kraft=.9, himmel=.40, sterne=False, wolkenfarbe='#39427e')` + `b.regen(300)` + `b.blitz(t)`. Белые облака ночью = ошибка, облака всегда темнее лица героя.
+
+## 5. Кадрирование по высоте
+Герой 1,45 м, центр головы на 1,2 м. Цель камеры (второй кортеж) по z: крупно 1,10–1,20, по пояс 1,0–1,1, сидит на полу .85, общий план с домом 1,7. Цель выше 1,5 = герой уезжает под нижний край.
+**После правки в `assets/`** старые фоны не обновятся сами: `rendern.py ORDNER platten --neu --nur p03,p08`.

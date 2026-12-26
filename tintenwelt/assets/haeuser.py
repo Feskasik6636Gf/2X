@@ -64,7 +64,7 @@ def dach(b, t, z, h=1.3, farbe='#c65a35', ueber=.28, y=0):
 
 def markise(x, z, b, c1='#c8352a', c2='#fbf4e8', t=.85, y=0):
     n = max(4, int(b / .28))
-    for i in range(n): m = stoff(c1 if i % 2 == 0 else c2); q = b / n; px = x - b / 2 + q * (i + .5); kasten(px, y - t / 2, z, q, t, .03, m, 0, rot=(20, 0, 0)); zyl(px, y - t * .985, z - .155, q / 2, .03, m, rot=(90, 0, 0), seg=16, rund=0); kasten(px, y - t * .985 - .015, z - .155, q, .03, .06, m, 0)
+    for i in range(n): m = stoff(c1 if i % 2 == 0 else c2); q = b / n; px = x - b / 2 + q * (i + .5); kasten(px, y - t / 2, z, q, t, .03, m, 0, rot=(20, 0, 0)); zyl(px, y - t * .985, z - .155, q / 2, .03, m, rot=(90, 0, 0), seg=16, rund=0); kasten(px, y - t * .985 - .010, z - .155, q, .03, .06, m, 0)
 
 
 def laden(x, b, name, farbe='#2f7f6a', y=0, h=2.35, waren=True, markise_=True, licht=None, seed=1, tuer=True):

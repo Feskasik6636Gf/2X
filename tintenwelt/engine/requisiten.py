@@ -33,7 +33,7 @@ def papier(txt='', b=.42, h=.52, farbe='#fffdf4', fg='#3a2a7a', font='hand', lin
             if not zeilen and linien: [strich(g, [(-b * .38, -h * .5 + i * h * .115), (b * (.38 if i % 3 != 2 else .1), -h * .5 + i * h * .115)], .012, '#8d86b8', .8) for i in range(1 if not bild else 5, 8)]
             if bild: g.save(); g.translate(0, -h * .22); g.scale(b, b); bild(g); g.restore()
             n = len(zeilen)
-            for i, z in enumerate(zeilen): s = gr or min(h * .7 / max(1, n), b * .82 / max(.3, breite(z, 1, font))); text(g, z, 0, -h * .12 + (i - (n - 1) / 2) * s * 1.05 + s * .33, s, fg, font)
+            for i, z in enumerate(zeilen): s = gr or min(h * .7 / max(1, n), b * .82 / max(.3, breite(z, 1, font))); text(g, z, 0, -h * (.12 if griff != 'unten' else .20) + (i - (n - 1) / 2) * s * 1.05 + s * .33, s, fg, font)
         in_form(g, p, innen); g.restore()
     return f
 
@@ -210,7 +210,8 @@ def mikro():
 
 def taschenlampe(an=True):
     @haelt
-    def f(g): an and g.drawPath(poly([(.24, -.07), (2.6, -.85), (2.6, .85), (.24, .07)]), P('#fff2b8', .30, blur=.05)); tinte(g, rechteck(-.16, -.04, .32, .08, .02), P('#d9342a'), D); tinte(g, poly([(.14, -.045), (.24, -.085), (.24, .085), (.14, .045)]), P('#c9ccd6'), D)
+    def f(g): an and g.drawPath(poly([(.24, -.07), (2.5, -.72), (2.5, .72), (.24, .07)]), P('#fff', shader=verlauf((.24, 0), (2.5, 0), [(0, '#fff6cc', .75), (.35, '#fff2b8', .40), (1, '#fff2b8', 0)]), blur=.02)); tinte(g, rechteck(-.16, -.04, .32, .08, .02), P('#d9342a'), D); tinte(g, poly([(.14, -.045), (.24, -.085), (.24, .085), (.14, .045)]), P('#c9ccd6'), D)
+    f.weit = 2.6 if an else 0                                             # Lichtkegel braucht mehr Malflaeche als die Figur
     return f
 
 

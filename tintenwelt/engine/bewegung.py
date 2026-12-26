@@ -1,6 +1,6 @@
 """Bewegung: ein Spieler hat eine Zeitleiste aus Posen, Mienen, Wegen und Dingen. stand(t) liefert das Bild zu jeder Zeit.
 Zeiten in Sekunden, Wege in Metern, Posen in H. Alles ist eine reine Funktion der Zeit, darum darf jeder Rechenkern ein eigenes Bild malen."""
-import math, random
+import zlib, math, random
 import puppe as PU
 from zeichnen import clamp, lerp, mix
 
@@ -95,7 +95,7 @@ class Spieler:
     """Eine Figur in einem Plan. Reihenfolge der Aufrufe = Reihenfolge der Zeit."""
     def __init__(s, fig, x=0., y=-1.5, yaw=0, pose_='stehen', mimik='cool', z=0., seed=None, k=None, name=''):
         s.fig, s.x, s.y, s.z, s.name = dict(fig), x, y, z, name; s.basis = pose(pose_) if isinstance(pose_, str) else {**R, **pose_}; s.basis['yaw'] = yaw if 'yaw' not in (POSEN.get(pose_, {}) if isinstance(pose_, str) else pose_) else s.basis['yaw']; s.miene = PU.mimik(mimik) if isinstance(mimik, str) else mimik
-        s.ep, s.em, s.wege, s.spr, s.ef, s.rede, s.zusatz, s.extra = [], [], [], [], [], [], [], []; s.seed = seed if seed is not None else (hash((name, round(x, 2))) % 997); s.k = k or s.fig['mass']; s.mundbilder = None; s.sicht = (-1e9, 1e9)
+        s.ep, s.em, s.wege, s.spr, s.ef, s.rede, s.zusatz, s.extra = [], [], [], [], [], [], [], []; s.seed = seed if seed is not None else (zlib.crc32(f'{name}{x:.2f}'.encode()) % 997); s.k = k or s.fig['mass']; s.mundbilder = None; s.sicht = (-1e9, 1e9)
 
     # -- Zeitleiste
     def pose(s, t, name='', dauer=.32, **k):
@@ -176,7 +176,7 @@ class Spieler:
         for t0, d, name, k in s.em:
             if t < t0: break
             z = {**(PU.mimik(name) if name else m), **k}; u = clamp((t - t0) / d, 0, 1) if d > 0 else 1; m = {a: (z[a] if a in ('stern', 'herz', 'spirale') and u > .4 else m[a] if a in ('stern', 'herz', 'spirale') else (z[a] if u > .35 else m[a]) if a in ('zu', 'froh') else m[a] + (z[a] - m[a]) * raus(u)) for a in m}
-        if f['muede']: m['lid'] = max(m['lid'], .25 + .4 * f['muede'])
+        if f['muede']: m['lid'] = max(m['lid'], .25 + .4 * f['muede']) if m['lid'] > .2 else m['lid'] + .10 * f['muede']
         for t0, t1, hu in s.rede:
             if t0 <= t < t1:
                 i = int((t - t0) * FPS)
@@ -201,7 +201,7 @@ class Spieler:
             if ex:
                 sp = -1 if p['yaw'] < 0 else 1; J = PU.knochen(f, PU.spiegeln(p) if sp < 0 else p); wo = dict(kopf=J['kopf'], boden=(0, h), l=J['larm' if sp > 0 else 'rarm'][2], r=J['rarm' if sp > 0 else 'larm'][2])
                 for _, _, o, fn in ex: g.save(); g.translate(wo[o][0] * sp, wo[o][1]); fn(g, t); g.restore()
-        return K.Akteur(mal, x, y, s.z, s.k, h, **kw)
+        weit = max([getattr(p.get(a), 'weit', 0) for a in ('lding', 'rding', 'vding')]); return K.Akteur(mal, x, y, s.z, s.k, h, **{**(dict(breit=2.4 + weit, oben=4.3 + weit * .5) if weit else {}), **kw})
 
 
 def pruefe(sp, t0, t1):
