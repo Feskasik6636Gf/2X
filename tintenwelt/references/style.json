@@ -911,10 +911,6 @@
    10,
    23
   ],
-  "effekte_pro_min": [
-   10,
-   17
-  ],
   "musik_anteil": [
    0.5,
    0.79
@@ -1150,7 +1146,15 @@
     "first10_words": 0,
     "first30_shots": 18
    }
-  }
+  },
+  "effekte_gehoert_pro_min_schaetzung": [
+   10,
+   17
+  ],
+  "effekte_einsaetze_je_min_pause": [
+   38,
+   93
+  ]
  },
  "schrift": {
   "plakette": {
