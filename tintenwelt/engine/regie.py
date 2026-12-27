@@ -10,7 +10,8 @@
 import sys, os, json, math, re, hashlib
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [p for p in (HIER, os.path.join(HIER, '..', 'assets')) if p not in sys.path]
 import numpy as np
-from puppe import figur, mimik
+from puppe import figur, mimik, hungern
+from kostueme import kostuem, welt_aller, anpassen, KOSTUEME, WELTEN, WELT, strahl
 from bewegung import Spieler, POSEN, FPS, pruefe, pose
 import komposition as K, einblendung as EB, requisiten as RQ, tiere as TI
 from zeichnen import *
@@ -90,7 +91,7 @@ def kulisse(fn): KULISSEN[fn.__name__] = fn; return fn
 class Buehne:
     def __init__(s, p, t0, t1): s.plan, s.t0, s.t1, s.spieler, s.flache, s.schrift, s.toene, s.bild2d, s.d3, s.oben, s.blitze = p, t0, t1, [], [], [], [], None, [], [], []
     def figur(s, name, x=0., y=-1.5, yaw=0, pose='stehen', mimik='cool', **k):
-        f = FIG[name] if isinstance(name, str) else name; f = {**f, **{a: k.pop(a) for a in list(k) if a in f}}; q = Spieler(f, x, y, yaw, pose, mimik, name=name if isinstance(name, str) else 'x', **k); q.t0 = s.t0; s.spieler.append(q); return q
+        f = FIG[name] if isinstance(name, str) else name; neu = {a: k.pop(a) for a in list(k) if a in f}; f = {**f, **neu}; f = hungern(f, neu) if 'hunger' in neu else f; f = f if k.pop('ausnahme', False) else {**anpassen(f, name if isinstance(name, str) else len(s.spieler)), **neu}; q = Spieler(f, x, y, yaw, pose, mimik, name=name if isinstance(name, str) else 'x', **k); q.t0 = s.t0; s.spieler.append(q); return q
     def menge(s, n, x0, x1, y0, y1, seed=1, yaw=None, mimik=('cool', 'neutral', 'grinsen', 'skeptisch'), pose=('stehen', 'verschraenkt', 'huefte', 'stehen')):
         """Statisten: andere Frisuren, gedaempfte Farben, eigene Posen."""
         o = []
@@ -112,7 +113,7 @@ class Buehne:
 def statisten(n, seed=1):
     import random
     R = random.Random(seed); H = ['kurz', 'pony', 'scheitel', 'seite', 'bob', 'lang', 'afro', 'locken', 'dutt', 'zopf', 'stachel', 'zoepfe']; F = ['#6b3410', '#2e1c2e', '#c9702a', '#e2b04a', '#8a3a22', '#b9b4c6']; O = ['#a5563f', '#5f7f6a', '#7a6a9a', '#b98a4a', '#6f8aa5', '#a86a7a', '#8a8f5f', '#c0a27a']; o = []
-    for i in range(n): h = H[(i * 5 + seed) % len(H)]; w = h in ('bob', 'lang', 'dutt', 'zopf', 'zoepfe'); o.append(figur(['frau', 'teen'][i % 2] if w else ['mann', 'teen', 'dick', 'mann'][i % 4], haar=h, haarfarbe=R.choice(F), oben=R.choice(['pulli', 'jacke', 'hemd', 'shirt', 'streifen']), obenfarbe=O[(i * 3 + seed) % len(O)], unten='jeans', untenfarbe=R.choice(['#3a4260', '#4a3f4a', '#5a5348']), mass=R.uniform(.98, 1.2), brille=R.choice([None, None, None, True])))
+    for i in range(n): h = H[(i * 5 + seed) % len(H)]; w = h in ('bob', 'lang', 'dutt', 'zopf', 'zoepfe'); o.append(figur(['frau', 'teen'][i % 2] if w else ['mann', 'teen', 'dick', 'mann'][i % 4], haar=h, haarfarbe=R.choice(F), oben=R.choice(['pulli', 'jacke', 'hemd', 'shirt', 'streifen']), obenfarbe=O[(i * 3 + seed) % len(O)], zweit=O[(i * 3 + seed + 5) % len(O)], unten='jeans', untenfarbe=R.choice(['#3a4260', '#4a3f4a', '#5a5348']), mass=R.uniform(.98, 1.2), brille=R.choice([None, None, None, True])))
     return o
 
 

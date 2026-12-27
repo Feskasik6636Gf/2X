@@ -60,11 +60,18 @@ def nacht(r):
     return mische(im, f('#fff4d8'), s)
 
 
+def sand(r):
+    """Strandsand von oben: Koerner, Windrippeln, Muschelsplitter."""
+    Y, X = np.mgrid[0:H, 0:B].astype(np.float32); z = rauschen(r, B, H, (3, 7, 16), (1, .6, .4)); w = np.sin((Y + 34 * z + X * .10) / 21.) * np.clip(.55 + .45 * rauschen(r, B, H, (4, 8), (1, .6)), 0, 1); korn = cv2.resize(r.normal(0, 1, (H, B)).astype(np.float32), (B, H)); korn = .6 * korn + 1.1 * cv2.GaussianBlur(korn, (0, 0), 1.3); im = mische(np.broadcast_to(f('#efcd90'), (H, B, 3)), f('#d9a867'), np.clip(.30 + .30 * z, 0, 1)) * relief(w * 3.2 + .9 * korn, .20)
+    for _ in range(260): c = f(['#fff2dc', '#c98f6a', '#a87a50', '#f2b8a0'][int(r.integers(0, 4))]); x, y, k = int(r.uniform(0, B)), int(r.uniform(0, H)), int(r.integers(2, 6)); im = np.ascontiguousarray(im); cv2.ellipse(im, (x + 2, y + 3), (k + 1, max(1, k * 2 // 3)), float(r.uniform(0, 180)), 0, 360, tuple(float(q) for q in f('#a8783f')), -1, cv2.LINE_AA); cv2.ellipse(im, (x, y), (k, max(1, k * 2 // 3)), float(r.uniform(0, 180)), 0, 360, tuple(float(q) for q in c), -1, cv2.LINE_AA)
+    return im
+
+
 # Name im Film -> Unterlage. Alte Farbnamen bleiben gueltig.
 ARTEN = {
     'orange': lambda r: holz('#e2a25e', '#a8632e', r), 'gelb': lambda r: holz('#efc583', '#c08a45', r), 'blau': lambda r: holz('#d9b98c', '#a57f55', r, 6, '#6fa9cf'), 'tuerkis': lambda r: holz('#d9b98c', '#a57f55', r, 6, '#5fb5b2'), 'gruen': lambda r: holz('#d9b98c', '#a57f55', r, 6, '#8cbf86'),
     'violett': lambda r: holz('#7a5648', '#452c38', r, 5), 'dunkel': lambda r: holz('#7a5648', '#452c38', r, 5), 'grau': lambda r: marmor('#c9c5d2', '#8d88a0', r), 'rot': lambda r: decke('#d8432f', r), 'karo_blau': lambda r: decke('#3f77b8', r), 'nacht': nacht,
-    'stein': lambda r: stein('#bfb09a', '#94846f', '#6f6258', r), 'ziegel': lambda r: stein('#cf7a58', '#a8523c', '#d6c3ac', r, 230, 100), 'kork': kork, 'leinen': lambda r: leinen('#e6d8ba', r), 'marmor': lambda r: marmor('#f1ede6', '#b0a79e', r)}
+    'sand': sand, 'stein': lambda r: stein('#bfb09a', '#94846f', '#6f6258', r), 'ziegel': lambda r: stein('#cf7a58', '#a8523c', '#d6c3ac', r, 230, 100), 'kork': kork, 'leinen': lambda r: leinen('#e6d8ba', r), 'marmor': lambda r: marmor('#f1ede6', '#b0a79e', r)}
 
 
 @functools.lru_cache(None)

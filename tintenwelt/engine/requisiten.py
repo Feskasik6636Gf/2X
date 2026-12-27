@@ -317,3 +317,39 @@ def blase(txt, b=None, s=.16, spitze=(-.2, .45), farbe='#ffffff', fg=TINTE, denk
         else: p = plus(p, poly([(spitze[0] * .3 - .07, h / 2 - .03), (spitze[0] * .3 + .07, h / 2 - .03), spitze]))
         tinte(g, p, P(farbe), .018); [text(g, z, 0, (i - (len(zeilen) - 1) / 2) * s * 1.15 + s * .36, s, fg) for i, z in enumerate(zeilen)]
     return f
+
+
+def dose(etikett='BOHNEN', farbe='#c8352a', offen=False, b=.26, h=.33):
+    """Konservendose in der Hand; offen = Deckel hochgebogen."""
+    def f(g):
+        _dose(g, etikett, farbe, offen, b, h)
+    return ding(f)
+
+
+def _dose(g, etikett, farbe, offen, b, h):
+    y0, y1 = -h * .62, h * .38; bl = verlauf((-b / 2, 0), (b / 2, 0), [(0, '#8d90a4', 1), (.25, '#f1f3fa', 1), (.55, '#b9bccb', 1), (1, '#74778c', 1)]); q = rechteck(-b / 2, y0, b, y1 - y0, .035); tinte(g, q, P('#c9ccd6', shader=bl), D); e = rechteck(-b / 2, y0 + h * .17, b, h * .62); et = verlauf((-b / 2, 0), (b / 2, 0), [(0, dunkel(farbe, .30), 1), (.3, hell(farbe, .14), 1), (.65, farbe, 1), (1, dunkel(farbe, .36), 1)])
+    in_form(g, q, lambda: (g.drawPath(e, P(farbe, shader=et)), g.drawPath(rechteck(-b / 2, y0 + h * .17, b, .016), P('#f6d27a')), g.drawPath(rechteck(-b / 2, y0 + h * .77, b, .016), P('#f6d27a')), g.drawPath(kreis(0, y0 + h * .60, b * .30, h * .125), P('#fff2d6')), [(g.save(), g.translate(x, y0 + h * z), g.rotate(w), g.drawPath(kreis(0, 0, .026, .017), P('#8a4a22')), g.drawPath(kreis(-.007, -.006, .009, .004), P('#d99a6a')), g.restore()) for x, z, w in ((-.03, .59, 20), (.03, .57, -25), (.0, .65, 5))], text(g, etikett, 0, y0 + h * .385, .052, '#fff8e6'), [strich(g, [(-b / 2, y0 + z), (b / 2, y0 + z)], .008, '#5a5d72', .55) for z in (.022, .04)]))
+    if offen:
+        dk = kurve([(-b * .46, y0 - .01), (-b * .50, y0 - .13), (-b * .10, y0 - .24), (b * .18, y0 - .19), (b * .04, y0 - .05)], True, .6); tinte(g, dk, P('#d6d9e4'), D); in_form(g, dk, lambda: strich(g, [(-b * .36, y0 - .11), (-b * .08, y0 - .17), (b * .08, y0 - .15)], .012, '#ffffff', .9)); g.drawPath(kreis(0, y0 + .005, b * .5, .035), P(TINTE)); g.drawPath(kreis(0, y0 + .012, b * .42, .020), P('#4a3a5a'))
+    else: tinte(g, kreis(0, y0 + .004, b * .5, .034), P('#e4e7f0'), D); strich(g, [(-.05, y0 + .0), (.05, y0 + .008)], .012, '#9a9db0')
+
+
+def burger(g, t=0, s=1., beine=False):
+    """Saftiger Burger, etwa .8 breit, Unterkante y = 0."""
+    g.save(); g.scale(s, s); B_ = lambda q, c, l=.022: tinte(g, q, P(c), l)
+    q = kurve([(-.36, -.13), (.36, -.13), (.34, -.03), (.22, .0), (-.22, .0), (-.34, -.03)], True, .4); B_(q, '#e2943c'); in_form(g, q, lambda: g.drawPath(kreis(0, .02, .34, .05), P('#b5672a', .8, blur=.02)))
+    q = kurve([(-.39, -.20), (.39, -.20), (.41, -.14), (.36, -.095), (-.36, -.095), (-.41, -.14)], True, .5); B_(q, '#7a3b1e'); in_form(g, q, lambda: [g.drawPath(kreis(x, -.16 + .03 * (i % 2), .022, .013), P('#a85a30')) for i, x in enumerate((-.32, -.24, -.15, -.06, .04, .13, .22, .31))])
+    q = poly([(-.38, -.225), (.38, -.225), (.40, -.19), (.27, -.175), (.17, -.085), (.07, -.175), (-.17, -.18), (-.26, -.12), (-.34, -.18), (-.40, -.19)]); B_(q, '#ffc02e'); strich(g, [(-.30, -.207), (.05, -.207)], .012, '#ffe79a')
+    q = plus(kapsel((-.31, -.245), (-.05, -.245), .055), kapsel((.05, -.245), (.31, -.245), .055)); B_(q, '#e0402f'); strich(g, [(-.28, -.256), (-.12, -.256)], .012, '#ff9a84')
+    q = kurve([(-.42, -.275)] + [(-.42 + .84 * i / 12, -.245 + (.035 if i % 2 else -.005)) for i in range(13)] + [(.42, -.285), (0, -.32)], True, .7); B_(q, '#6fbf3a'); strich(g, [(-.32, -.285), (-.1, -.295), (.12, -.29), (.32, -.285)], .012, '#b4ea7a')
+    q = kurve([(-.39, -.30), (-.37, -.46), (-.20, -.60), (0, -.635), (.20, -.60), (.37, -.46), (.39, -.30), (0, -.285)], True, .55); B_(q, '#eda144', .026)
+    in_form(g, q, lambda: (g.drawPath(kreis(0, -.27, .42, .09), P('#b8692a', .75, blur=.03)), g.drawPath(kreis(-.14, -.53, .17, .05), P('#ffdca0', .85, blur=.02)), [(g.save(), g.translate(x, y), g.rotate(w), g.drawPath(kreis(0, 0, .022, .013), P('#fff3d2')), g.drawPath(kreis(0, 0, .022, .013), P('#a8602a', .8, .005)), g.restore()) for x, y, w in ((-.22, -.46, 30), (-.10, -.55, -10), (.02, -.50, 40), (.12, -.57, 15), (.22, -.48, -30), (-.02, -.60, 0), (.10, -.43, 60), (-.13, -.42, 80), (.29, -.40, 10))]))
+    for i in range(3): u = (t * .55 + i / 3) % 1; x = -.16 + .16 * i; strich(g, [(x + .025 * math.sin(4 * u + z * 1.7 + i), -.70 - .22 * u - z * .05) for z in range(5)], .020, '#ffffff', .75 * math.sin(math.pi * u))
+    g.restore()
+
+
+def pizzastapel(g, n=6, b=.86):
+    """Turm aus Pizzakartons, oben eine offene Pizza. Unterkante y = 0."""
+    for i in range(n):
+        x = .035 * math.sin(i * 2.3); y = -.105 * i; q = rechteck(x - b / 2, y - .10, b, .10, .012); tinte(g, q, P('#e3b27a' if i % 2 else '#efc48c'), .018); in_form(g, q, lambda: (g.drawPath(rechteck(x - b / 2, y - .03, b, .03), P('#a8703a', .5)), g.drawPath(rechteck(x - .12, y - .10, .24, .10), P('#d9342a')), text(g, 'PIZZA', x, y - .03, .055, '#fff6e2'), strich(g, [(x - b / 2 + .03, y - .085), (x + b / 2 - .03, y - .085)], .008, '#fff0d2', .8)))
+    y = -.105 * n; tinte(g, kreis(0, y - .02, b * .47, .085), P('#d98a3a'), .018); tinte(g, kreis(0, y - .04, b * .41, .066), P('#ffc84a'), .010); [tinte(g, kreis(x, y - .04 + z, .055, .020), P('#d9402f'), .009) for x, z in ((-.24, .0), (-.10, -.026), (.06, .012), (.22, -.012), (-.12, .028), (.12, -.034))]; [g.drawPath(kreis(x, y - .04 + z, .020, .009), P('#5a9a3a')) for x, z in ((-.17, -.012), (.0, -.012), (.15, .024), (-.03, .036))]

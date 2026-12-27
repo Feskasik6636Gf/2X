@@ -83,3 +83,23 @@ def maus(g, t=0, spiegel=1, c='#b9b2c8'):
 
 def fisch(g, t=0, spiegel=1, c='#f7932a', s=1.):
     g.save(); g.scale(spiegel * s, s); q = 14 * math.sin(t * 8); g.save(); g.translate(-.17, 0); g.rotate(q); tinte(g, rund([(.02, 0), (-.16, -.13), (-.12, 0), (-.16, .13)], .03), P(dunkel(c, .15)), .015); g.restore(); p = kreis(0, 0, .20, .14); tinte(g, p, P(c), .016); in_form(g, p, lambda: g.drawPath(rechteck(-.03, -.2, .06, .4), P('#fff', .9))); tinte(g, kapsel((-.03, .02), (-.10, .06), .05, .02), P(dunkel(c, .2)), .011); _auge(g, .11, -.03, .034, (.15, 0)); strich(g, [(.15, .05), (.175, .035)], .012); g.restore()
+
+
+def krabbe(g, t=0, spiegel=1, c='#e8542f', geht=0., zwickt=0., blick=(0, 0), wuetend=False):
+    """Krabbe von vorn, etwa .9 breit, Boden bei y = 0. zwickt 0-1 = Schere offen (0) bis zu (1), geht = Tempo der Beine."""
+    d, he = dunkel(c, .28), hell(c, .28); hub = .012 * math.sin(t * 9) * (1 if geht else .3); g.save(); g.scale(spiegel, 1)
+    for u in (-1, 1):
+        for i in range(3):
+            w = math.sin(t * 13 * geht + i * 2.1 + (u > 0) * 1.6) * .045 if geht else 0; a, k, e = (u * (.20 + .02 * i), -.17 + .03 * i), (u * (.40 + .035 * i), -.27 + .085 * i + w), (u * (.46 + .03 * i - .05 * i), -.005 - max(0, w) * .6); [strich(g, [a, k, e], b, q) for b, q in ((.066, TINTE), (.036, d))]
+    for u in (-1, 1):                                                       # Scherenarme
+        z = zwickt if u > 0 else .35 + .2 * math.sin(t * 5); ex, ey = u * .47, -.46 + hub * 2; [strich(g, [(u * .25, -.24 + hub), (u * .42, -.27), (ex, ey + .07)], b, q) for b, q in ((.095, TINTE), (.060, c))]
+        g.save(); g.translate(ex, ey); g.scale(u, 1); g.rotate(-14); w = 30 * (1 - z)
+        g.save(); g.rotate(-w); q = kurve([(-.05, .05), (-.11, -.08), (-.06, -.24), (.045, -.30), (.02, -.17), (.035, -.02)], True, .55); tinte(g, q, P(c), .020); in_form(g, q, lambda: g.drawPath(kreis(-.07, -.14, .035, .10), P(he, .8, blur=.012))); g.restore()
+        g.save(); g.rotate(w * .55); q = kurve([(.0, .05), (.10, -.02), (.135, -.13), (.085, -.24), (.055, -.13), (.01, -.05)], True, .55); tinte(g, q, P(d), .020); g.restore(); tinte(g, kreis(.01, .03, .062), P(c), .020); g.restore()
+    for u in (-1, 1): [strich(g, [(u * .09, -.30 + hub), (u * .105, -.46 + hub)], b, q) for b, q in ((.050, TINTE), (.026, c))]
+    q = kurve([(-.31, -.20 + hub), (-.24, -.34 + hub), (0, -.385 + hub), (.24, -.34 + hub), (.31, -.20 + hub), (.21, -.08 + hub), (0, -.045 + hub), (-.21, -.08 + hub)], True, .62); tinte(g, q, P(c), .024)
+    in_form(g, q, lambda: (g.drawPath(kreis(0, -.02 + hub, .34, .10), P(d, .75, blur=.03)), g.drawPath(kreis(-.10, -.31 + hub, .13, .035), P(he, .9, blur=.012)), [g.drawPath(kreis(x, y + hub, r), P(he, .75)) for x, y, r in ((-.20, -.22, .018), (-.15, -.17, .012), (.19, -.23, .016), (.14, -.29, .012), (.22, -.17, .010))]))
+    for u in (-1, 1):
+        _auge(g, u * .105, -.50 + hub, .062, blick, _blinzelt(t, 3))
+        if wuetend: strich(g, [(u * .19, -.60 + hub), (u * .04, -.545 + hub)], .028)
+    strich(g, [(-.06, -.165 + hub), (0, -.145 + hub if not wuetend else -.18 + hub), (.06, -.165 + hub)], .022); g.restore()

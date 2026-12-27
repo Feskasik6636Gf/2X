@@ -1,0 +1,10 @@
+ERZ: Du strandest auf einer einsamen Insel. Dein ganzes Essen: eine Dose Bohnen.
+BEN(-.05): Easy. Die reicht ewig!
+ERZ(-.05): Tag zehn. Die Dose ist leer.
+ERZ(-.05): Tag zwanzig. Deine Wangen sind weg.
+ERZ(-.05): Tag dreißig. Sogar die Krabbe sieht aus wie ein Burger.
+BEN(-.05): Nur ein Bissen!
+ERZ(.05): Zwack.
+ERZ: Und dann: ein Schiff!
+KAPITAEN(-.05): Junge, willst du eine Pizza?
+BEN(-.08): Zehn!

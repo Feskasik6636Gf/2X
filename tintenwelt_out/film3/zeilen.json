@@ -1,0 +1,62 @@
+[
+ {
+  "rolle": "ERZ",
+  "text": "Du strandest auf einer einsamen Insel. Dein ganzes Essen: eine Dose Bohnen.",
+  "t0": 0.12,
+  "t1": 3.98
+ },
+ {
+  "rolle": "BEN",
+  "text": "Easy. Die reicht ewig!",
+  "t0": 4.19,
+  "t1": 5.91
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Tag zehn. Die Dose ist leer.",
+  "t0": 6.12,
+  "t1": 7.6
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Tag zwanzig. Deine Wangen sind weg.",
+  "t0": 7.81,
+  "t1": 9.46
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Tag dreißig. Sogar die Krabbe sieht aus wie ein Burger.",
+  "t0": 9.67,
+  "t1": 12.13
+ },
+ {
+  "rolle": "BEN",
+  "text": "Nur ein Bissen!",
+  "t0": 12.34,
+  "t1": 13.35
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Zwack.",
+  "t0": 13.66,
+  "t1": 14.12
+ },
+ {
+  "rolle": "ERZ",
+  "text": "Und dann: ein Schiff!",
+  "t0": 14.38,
+  "t1": 15.59
+ },
+ {
+  "rolle": "KAPITAEN",
+  "text": "Junge, willst du eine Pizza?",
+  "t0": 15.8,
+  "t1": 17.46
+ },
+ {
+  "rolle": "BEN",
+  "text": "Zehn!",
+  "t0": 17.64,
+  "t1": 18.19
+ }
+]
