@@ -156,11 +156,17 @@ def haus(x=0, y=0, rot=0, b=6., t=5., stock=2, farbe=None, laden_farbe=None, dac
 
 
 def hochhaus(x, y, b=8., t=6., stock=7, farbe='#e6d3a8', seed=1, licht=0., z=0, rot=0):
-    """Ferner Wohnblock: viele kleine Fenster, wenig Bauteile."""
-    R = random.Random(seed); H = stock * 2.6
+    """Wohnblock: Fenster mit Rahmen, Vorhaengen und Blumen, Balkone, Gesimse, Tuer, Dach mit Antennen und Wassertank."""
+    R = random.Random(seed); H = stock * 2.6; hs = matt(Z.hell(farbe, .4), .85, .12, 1.); n = max(2, int(b / 1.7)); g = matt(R.choice(('#2f7f86', '#a8482a', '#4f6fa0', '#5f8a55')), .6, .12, 3)
     with ort(x, y, z, rot):
-        kasten(0, t / 2, 0, b, t, H, putz(farbe), .03); kasten(0, t / 2, H, b + .2, t + .2, .25, matt(Z.hell(farbe, .4)), .03); n = int(b / 1.5); alle = [(-b / 2 + b * (i + .5) / n, -.02, .9 + s * 2.6) for i in range(n) for s in range(stock)]; an = [q for q in alle if R.random() < licht]; aus = [q for q in alle if q not in an]
-        for L, li in ((aus, None), (an, '#ffcf7a')): L and viele(L, lambda: (kasten(0, 0, 0, .85, .06, 1.2, matt(WEISS, .7, 0), 0), kasten(0, -.03, .06, .72, .02, 1.08, glas('#3a4f78', False, li) if not li else leucht(li, 1.4), 0)))
+        kasten(0, t / 2, 0, b, t, H, putz(farbe, .09, .6, ziegel_c='#b5583c'), .03); kasten(0, t / 2, 0, b + .1, t + .1, .8, bruchstein('#b9a27e'), .02); kasten(0, t / 2, H, b + .3, t + .3, .22, hs, .03); kasten(0, t / 2, H + .22, b + .05, t + .05, .4, putz(Z.hell(farbe, .15), .06), .03); [kasten(0, -.02, s * 2.6 + 2.42, b + .06, .12, .09, hs, .01) for s in range(stock)]
+        for i in range(n):
+            for s in range(stock):
+                fx, fz = -b / 2 + b * (i + .5) / n, .85 + s * 2.6; an = R.random() < licht
+                if s == 0 and i == n // 2: haustuer(fx, 0, .95, 2.05, R.choice(('#2f6f9a', '#8a3a2a', '#3f7a5a')), 0); continue
+                fenster(fx, fz, .92, 1.2, None, R.random() < .35, '#ffcf7a' if an else None, seed=R.randrange(9))
+                if s and (i + seed) % 3 == 0: kasten(fx, -.45, fz - .28, 1.5, .9, .10, hs, .02); [zyl(fx - .72 + k * .16, -.86, fz - .18, .012, .72, g, seg=6, rund=0) for k in range(10)]; kasten(fx, -.86, fz + .52, 1.5, .05, .05, g, .01); s % 2 and D.blumenbeet(fx, -.93, fz + .36, 1.3, .18, .26, (('#d92e2a', '#ffffff'), ('#e94f8a', '#f2c23a'))[s % 4 // 2], seed + s, 1.)
+        m = matt('#6a6478', .6, 0); [rohr(q, .02, m, 6) for q in ([(-b * .2, t / 2, H + .5), (-b * .2, t / 2, H + 2.2)], [(-b * .2 - .5, t / 2, H + 1.9), (-b * .2 + .5, t / 2, H + 1.9)], [(-b * .2 - .35, t / 2, H + 1.6), (-b * .2 + .35, t / 2, H + 1.6)])]; kasten(b * .24, t * .5, H + .4, 1.2, 1.2, 1.1, ziegel('#b5583c', '#9a4630', '#d9c4ae', .30, .11, .014), .02)
 
 
 # ---------------------------------------------------------------- Strasse

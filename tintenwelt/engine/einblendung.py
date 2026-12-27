@@ -1,11 +1,10 @@
 """2D-Einblendungen in voller Bildgroesse (Vorbild 14 %): Ding oder Papier gross auf weichem, farbigem Grund, dazu eine grosse Hand.
 Jede Funktion gibt fn(g, t) zurueck; Flaeche 1920x1080, t = Sekunden seit Beginn des Plans."""
-import math, random, skia
+import functools, math, random, skia
 from zeichnen import *
 import puppe as PU
 W, H = 1920, 1080
 STRICH = 7                                                                 # Kontur in Pixeln
-GRUND = {'orange': ('#eec08a', '#b9713e'), 'blau': ('#a9d2ee', '#5d8fc4'), 'violett': ('#8d8fdc', '#4d3f9a'), 'rot': ('#ec9268', '#b9492e'), 'gruen': ('#bfe0b4', '#5f9a78'), 'grau': ('#d8d6e2', '#8f8cab'), 'nacht': ('#3f3f8a', '#17143f'), 'gelb': ('#fbe3a0', '#dba247'), 'tuerkis': ('#a6e4e0', '#3f9aa8')}
 
 
 def raus(u): u = clamp(u, 0, 1); return 1 - (1 - u) ** 3
@@ -13,19 +12,64 @@ def pop(t, t0=0., d=.28):                                                  # Gro
     u = clamp((t - t0) / d, 0, 1); return 0 if t < t0 else 1 - (1 - u) ** 2 * math.cos(u * 4.6)
 
 
-_grund = {}
+@functools.lru_cache(None)
+def _unterlage(art, seed, mit_kram):
+    import flaechen as F
+    art = art if art in F.ARTEN else 'leinen'; sf = skia.Surface.MakeRasterN32Premul(F.B, F.H); q = sf.getCanvas(); q.drawImage(F.bild_von(art, seed), 0, 0); mit_kram and beiwerk(q, art, seed); return sf.makeImageSnapshot()
 
 
-def grund(g, farbe='orange', t=0., seed=1):
-    """Weicher Verlauf mit hellen Kreisen, treibt langsam."""
-    a, e = GRUND.get(farbe, farbe) if isinstance(farbe, str) else farbe
-    if (a, e) not in _grund: sf = skia.Surface.MakeRasterN32Premul(W // 4, H // 4); q = sf.getCanvas(); q.scale(.25, .25); q.drawPaint(P('#fff', shader=verlauf((W * .2, 0), (W * .75, H), [(0, a, 1), (1, e, 1)]))); q.drawPath(kreis(W * .5, H * .42, W * .36, H * .5), P('#ffffff', .20, blur=170)); _grund[a, e] = sf.makeImageSnapshot()
-    g.drawImageRect(_grund[a, e], skia.Rect(0, 0, W, H), skia.SamplingOptions(skia.FilterMode.kLinear)); R = random.Random(seed)
-    for i in range(11): x, y, r = R.random() * W, R.random() * H, R.uniform(38, 130); g.drawPath(kreis(x + 14 * math.sin(t * .5 + i), y - t * R.uniform(3, 11), r), P('#ffffff', R.uniform(.07, .17), blur=5))
+def grund(g, farbe='orange', t=0., seed=1, beiwerk_=True):
+    """Echte Unterlage statt Farbflaeche (siehe flaechen.ARTEN): 'orange' = Holztisch, 'rot' = karierte Decke, 'blau' = blau gestrichene Bretter, 'violett' = dunkles Holz, 'stein', 'kork', 'nacht' ... Wandert langsam, Staub im Licht, Kleinkram am Rand."""
+    im = _unterlage(farbe, seed, beiwerk_); g.drawImageRect(im, skia.Rect.MakeXYWH(-W * .05 - 7 * t, -H * .05 - 4 * t, W * 1.1, H * 1.1), skia.SamplingOptions(skia.FilterMode.kLinear)); R = random.Random(seed)
+    for i in range(26): x, y, r = R.random() * W, R.random() * H, R.uniform(2, 6); g.drawPath(kreis(x + 22 * math.sin(t * .6 + i), (y - t * R.uniform(8, 26)) % H, r), P('#fff6dc', R.uniform(.18, .42), blur=2))
 
 
+def beiwerk(g, art, seed=1):
+    """Kleinkram am Bildrand, von oben gesehen: Tasse, Stifte, Klammern, Muenzen, Basilikum, Tomaten, Muscheln, Tau."""
+    R = random.Random(seed + 5)
+    def mit(x, y, r, fn, k=1.): g.save(); g.translate(x, y); g.rotate(r); g.scale(k, k); fn(); g.restore()
+    def tasse():
+        q = plus(kreis(0, 0, 118), rechteck(90, -26, 92, 52, 22)); schatten(g, q, .38, 26); tinte(g, minus(rechteck(80, -30, 104, 60, 26), rechteck(110, -10, 48, 20, 9)), P('#e0402f'), 6); tinte(g, kreis(0, 0, 118), P('#e8503c'), 6); g.drawPath(kreis(0, 0, 100), P('#b8301f')); g.drawPath(kreis(0, 4, 94), P('#fff', shader=radial((-20, -20), 120, [(0, '#a8683a', 1), (1, '#5a2f1c', 1)]))); [g.drawPath(kreis(-30 + 22 * math.cos(i), -24 + 18 * math.sin(i * 1.7), 7 + i % 4), P('#e6c094', .75, 2.5)) for i in range(9)]; g.drawPath(kreis(0, 0, 108), P('#ffffff', .30, 5))
+    def bleistift(c='#f2b82e'):
+        q = rechteck(-210, -15, 420, 30, 6); schatten(g, q, .34, 12); tinte(g, q, P('#fff', shader=verlauf((0, -15), (0, 15), [(0, hell(c, .35), 1), (.5, c, 1), (1, dunkel(c, .3), 1)])), 5); tinte(g, poly([(210, -15), (262, 0), (210, 15)]), P('#f3d9ae'), 5); g.drawPath(poly([(246, -5), (262, 0), (246, 5)]), P(TINTE)); tinte(g, rechteck(-246, -15, 38, 30, 6), P('#ef8fa0'), 5); tinte(g, rechteck(-214, -16, 16, 32, 2), P('#c9ccd6'), 3)
+    def klammer(c): [g.drawPath(kurve([(-34, 10), (30, 10), (36, -2), (28, -12), (-24, -12), (-30, -3), (-22, 4), (20, 4)]), P(f_, a_, w_)) for f_, a_, w_ in (('#2a1a3a', .3, 11), (dunkel(c, .2), 1, 7), (hell(c, .35), 1, 3))]
+    def muenze(c, r=34): schatten(g, kreis(0, 0, r), .4, 8); tinte(g, kreis(0, 0, r), P('#fff', shader=radial((-r * .3, -r * .3), r * 1.5, [(0, hell(c, .5), 1), (1, dunkel(c, .15), 1)])), 4); g.drawPath(kreis(0, 0, r * .74), P(dunkel(c, .3), .8, 3))
+    def blatt(c='#4c9a3a'): q = kurve([(-46, 0), (-14, -24), (26, -16), (50, 0), (26, 16), (-14, 24)], True); schatten(g, q, .34, 9); tinte(g, q, P('#fff', shader=verlauf((0, -24), (0, 24), [(0, hell(c, .22), 1), (.5, c, 1), (.52, dunkel(c, .12), 1), (1, dunkel(c, .22), 1)])), 4); g.drawPath(poly([(-44, 0), (46, 0)], False), P(dunkel(c, .35), .8, 3)); [g.drawPath(poly([(k, 0), (k + 12, u * 12)], False), P(dunkel(c, .35), .6, 2)) for k in (-24, -6, 12) for u in (-1, 1)]
+    def tomate(r=62): schatten(g, kreis(0, 0, r), .4, 18); tinte(g, kreis(0, 0, r), P('#fff', shader=radial((-r * .3, -r * .35), r * 1.5, [(0, '#ff7a5a', 1), (.5, '#e23a28', 1), (1, '#9a1a22', 1)])), 5); [g.drawPath(kurve([(0, 0), (math.cos(a) * r * .26, math.sin(a) * r * .2), (math.cos(a + .2) * r * .52, math.sin(a + .2) * r * .52)], False), P('#3f8a34', 1, 9)) for a in [i * 1.257 for i in range(5)]]; g.drawPath(kreis(-r * .36, -r * .42, r * .16, r * .10), P('#ffffff', .7))
+    def pilz(): q = plus(kreis(0, -14, 44, 32), rechteck(-15, 0, 30, 44, 10)); schatten(g, q, .34, 10); tinte(g, q, P('#f1e2c8'), 5); g.drawPath(kurve([(-30, -4), (0, 6), (30, -4)], False), P('#a88a68', 1, 4)); g.drawPath(kreis(-12, -24, 13, 7), P('#ffffff', .6))
+    def muschel(c): q = kurve([(0, 34), (-40, -4), (-30, -34), (0, -44), (30, -34), (40, -4)], True); schatten(g, q, .36, 10); tinte(g, q, P('#fff', shader=verlauf((0, -44), (0, 34), [(0, hell(c, .5), 1), (1, c, 1)])), 5); [g.drawPath(poly([(0, 32), (x, -36 + abs(x) * .3)], False), P(dunkel(c, .25), .7, 3)) for x in (-26, -13, 0, 13, 26)]
+    def tau_(): pts = [(-300 + 60 * i, 34 * math.sin(i * .8)) for i in range(11)]; [g.drawPath(kurve(pts, False), P(c_, a_, w_)) for c_, a_, w_ in (('#2a1a3a', .3, 46), (TINTE, 1, 38), ('#d9b67a', 1, 27))]; [g.drawPath(poly([(x - 9, y - 11), (x + 9, y + 11)], False), P('#9a7440', .9, 4)) for x, y in [(-300 + 15 * i, 34 * math.sin(i * .2)) for i in range(41)]]
+    def zirkel(): [(g.drawPath(poly([(0, 0), q], False), P(TINTE, 1, 22)), g.drawPath(poly([(0, 0), q], False), P('#d9a93a', 1, 12))) for q in ((-60, 230), (64, 226))]; tinte(g, kreis(0, 0, 26), P('#f2cf7a'), 5)
+    def kompass():
+        schatten(g, kreis(0, 0, 124), .45, 26); tinte(g, kreis(0, 0, 124), P('#fff', shader=verlauf((-124, -124), (124, 124), [(0, '#ffe39a', 1), (1, '#a86a1f', 1)])), 6); g.drawPath(kreis(0, 0, 100), P('#fbf4e2')); [g.drawPath(poly([(math.cos(a) * 84, math.sin(a) * 84), (math.cos(a) * 96, math.sin(a) * 96)], False), P('#5a3a2a', 1, 5 if i % 4 == 0 else 2.5)) for i, a in enumerate([math.pi * 2 * i / 16 for i in range(16)])]; [text(g, s_, x, y + 13, 34, '#5a3a2a') for s_, x, y in (('N', 0, -62), ('S', 0, 62), ('O', 62, 0), ('W', -62, 0))]; g.save(); g.rotate(28); g.drawPath(poly([(0, -72), (13, 0), (-13, 0)]), P('#d9342a')); g.drawPath(poly([(0, 72), (13, 0), (-13, 0)]), P('#3a4a7a')); g.drawPath(kreis(0, 0, 9), P(TINTE)); g.restore(); g.drawPath(kreis(-26, -34, 50, 22), P('#ffffff', .35))
+    def kruemel(cs, n=70, r=(2, 8)): [g.drawPath(kreis(x + 2, y + 3, q), P('#2a1a3a', .25)) or g.drawPath(kreis(x, y, q, q * R.uniform(.6, 1)), P(R.choice(cs))) for x, y, q in [(R.random() * W * 1.1, R.random() * H * 1.1, R.uniform(*r)) for _ in range(n)]]
+    if art in ('orange', 'gelb', 'gruen', 'tuerkis', 'grau', 'leinen', 'marmor'): kruemel(('#f6dfb4', '#8a5a30', '#fff3da'), 46, (1.5, 5)); g.drawPath(kreis(330, 900, 104), P('#6a3418', .26, 9)); mit(250, 190, 24, tasse, 1.15); mit(1860, 250, 78, bleistift); mit(1950, 330, 96, lambda: bleistift('#4f8fd0')); [mit(x, y, r, lambda c=c: klammer(c), 1.3) for x, y, r, c in ((150, 700, 30, '#c9ccd6'), (230, 640, 110, '#e8604a'), (1760, 1090, 14, '#6fb0e6'), (560, 90, 70, '#c9ccd6'))]; [mit(x, y, 0, lambda c=c: muenze(c, 40)) for x, y, c in ((1690, 120, '#e0a94a'), (1620, 170, '#c98a5a'), (420, 1090, '#d9dbe2'))]
+    elif art in ('rot', 'karo_blau'): kruemel(('#fff6e2', '#ffffff', '#f3d9a4', '#c98a45'), 150, (1.5, 8)); [mit(x, y, r, blatt, k) for x, y, r, k in ((210, 270, 30, 1.7), (320, 200, 120, 1.3), (1850, 820, -30, 1.8), (1770, 930, 60, 1.35), (260, 960, 200, 1.5), (1500, 90, 15, 1.2))]; [mit(x, y, 20, tomate, k) for x, y, k in ((180, 640, 1.35), (300, 760, 1.0), (1930, 420, 1.45), (1800, 520, 1.0))]; [mit(x, y, r, pilz, k) for x, y, r, k in ((1720, 230, 40, 1.5), (420, 1090, -30, 1.5), (90, 440, 70, 1.3))]
+    elif art in ('violett', 'dunkel'): kruemel(('#d9b67a', '#8a5a40'), 40, (1.5, 4)); mit(230, 210, -20, kompass, 1.25); mit(1840, 160, 34, zirkel, 1.2); mit(1800, 1130, -8, tau_, 1.2); [mit(x, y, 0, lambda c=c: muenze(c, 36)) for x, y, c in ((130, 860, '#e0a94a'), (200, 930, '#e0a94a'), (120, 960, '#c98a5a'))]
+    elif art == 'blau': kruemel(('#f3e2bd', '#e0c48e', '#fff3da'), 220, (1.2, 5)); [mit(x, y, r, lambda c=c: muschel(c), k) for x, y, r, c, k in ((190, 250, -20, '#f2a08a', 1.7), (320, 160, 40, '#f3d9a4', 1.2), (1880, 330, 30, '#e8b0c4', 1.5), (170, 960, 80, '#f3d9a4', 1.3))]; mit(1600, 90, 6, tau_, 1.1); mit(260, 1100, -4, lambda: bleistift('#e8604a'))
+
+
+def F_struktur(g, p, art='papier', a=1.): import flaechen as F; F.struktur(g, p, art, a)
 def schatten(g, p, a=.30, d=20): g.save(); g.translate(d * .7, d); g.drawPath(p, P('#2a1a5a', a, blur=d * .9)); g.restore()
-def rahmen(g, p, farbe='#ffffff', lw=STRICH, a=.30): schatten(g, p, a); tinte(g, p, P(farbe), lw)
+def rahmen(g, p, farbe='#ffffff', lw=STRICH, a=.30, art='papier'):
+    """Form mit Schatten, Kontur und sichtbarer Struktur (Papierfaser, Teig, Stoff)."""
+    import flaechen as F; schatten(g, p, a); tinte(g, p, P(farbe), lw); art and F.struktur(g, p, art)
+
+
+KUESTEN = ((.10, .20, .24), (.90, .85, .30), (.62, .30, .08), (.35, .72, .06))
+
+
+def seekarte(g, w, k, route=True, kuesten=KUESTEN):
+    """Alte Seekarte: Kuesten mit Flachwasser, Tiefenzahlen, Gitter, Windrose. route = rote Linie quer darueber."""
+    g.clear(farbe('#efe0b8')); R = random.Random(6); g.drawPath(rechteck(w * .03, k * .04, w * .94, k * .92), P('#8a6a3a', 1, w * .008)); g.save(); g.clipRect(skia.Rect.MakeXYWH(w * .045, k * .06, w * .91, k * .88)); g.drawPaint(P('#a9cfd8')); [g.drawPath(poly([(0, k * i / 9), (w, k * i / 9)], False), P('#6a9ab0', .5, 1.5)) for i in range(10)]; [g.drawPath(poly([(w * i / 12, 0), (w * i / 12, k)], False), P('#6a9ab0', .5, 1.5)) for i in range(13)]
+    land = skia.Path()
+    for cx, cy, r in kuesten: q = kurve([(w * cx + math.cos(a) * w * r * (1 + .25 * math.sin(a * 5 + cx * 9) + .1 * math.sin(a * 11)), k * cy + math.sin(a) * w * r * .8 * (1 + .22 * math.sin(a * 4 + cy * 7))) for a in [2 * math.pi * i / 40 for i in range(40)]], True); land = plus(land, q); [g.drawPath(q, P(c, a_, b_)) for c, a_, b_ in (('#7fb4c4', .8, w * .03), ('#e6cf94', 1, None), ('#8a6a3a', 1, w * .004))]
+    for _ in range(90):                                                       # Tiefenzahlen nur im Wasser, Baeume und Huegel nur an Land
+        x, y = w * R.uniform(.07, .93), k * R.uniform(.12, .92)
+        if not land.contains(x, y): _ % 2 and text(g, str(R.randrange(4, 60)), x, y, k * .032, '#3f6a80', 'hand')
+        elif _ % 3: g.drawPath(kreis(x, y, k * .012), P('#8aa060')); g.drawPath(poly([(x, y + k * .010), (x, y + k * .024)], False), P('#7a5a34', 1, k * .005))
+        else: g.drawPath(kurve([(x - k * .035, y), (x - k * .012, y - k * .034), (x + k * .010, y - k * .006), (x + k * .024, y - k * .024), (x + k * .045, y)], False), P('#8a6a3a', .9, k * .006))
+    route and g.drawPath(poly([(w * .30, k * .55), (w * .48, k * .42), (w * .70, k * .60)], False), P('#c8352a', .9, w * .005)); cx, cy = w * .80, k * .24; [g.drawPath(poly([(cx, cy), (cx + math.cos(a) * w * .07, cy + math.sin(a) * w * .07), (cx + math.cos(a + .3) * w * .018, cy + math.sin(a + .3) * w * .018)]), P(c)) for i, a in enumerate([math.pi / 4 * j for j in range(8)]) for c in ('#8a3a2a' if i % 2 == 0 else '#d9b06a',)]; g.restore()
 
 
 def hand_gross(g, x, y, winkel=0, art='griff', groesse=640, aermel='#0b4be0', spiegel=1, haut='#ffffff', ding=None, laenge=2.4):

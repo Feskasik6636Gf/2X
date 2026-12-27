@@ -32,7 +32,7 @@ def insel_abend():
 
 @kulisse
 def insel_sturm():
-    globals().update(_k()); KU.meer(-.75, .42, '#232f78', '#7f8fd8', seed=7); KU.insel(5.2, farbe='#6a668a', offen=None); KU.schaum(0, 0, -.55, 6.6, 70, 5, .24, 1, .82); KU.leuchtturm(.4, 1.2, an=True, watt=700)
+    globals().update(_k()); KU.meer(-.75, .42, '#232f78', '#7f8fd8', seed=7); KU.insel(5.2, farbe='#6a668a', offen=None); KU.schaum(0, 0, -.55, 6.6, 70, 5, .24, 1, .82); KU.leuchtturm(.4, 1.2, an=True, watt=700); KU.boje(-9.5, -6, -1.0, s=1.5, an=True, watt=90); KU.treibgut(8.8, -7.5, -.72, 3); WE.lampe(1.6, -3.6, 2.6, '#ffb765', 120, .4); WE.lampe(-3.4, -3.4, 1.4, '#ffb765', 60, .4)
 
 
 def _laterne(an, nacht):
@@ -64,6 +64,7 @@ def stube_bett(): globals().update(_k()); KU.stube(); M.stuhl(.55, -.55, 0, 160)
 def klippen():
     globals().update(_k()); KU.meer(-.75, .46, '#232f78', '#7f8fd8', seed=9)
     for i, (x, y, z, r) in enumerate(((5.2, 7.2, -.6, 1.9), (7.3, 8.4, -.4, 2.6), (3.6, 6.4, -.9, 1.0), (8.9, 6.2, -.9, 1.5), (6.2, 5.4, -1.0, .8), (10.8, 9.5, -.4, 2.4))): KU.fels(x, y, z, r, '#5f5a80', i, (1, 1, 1.15)); KU.schaum(x, y, -.55, r * 1.08, int(16 + r * 10), i, .17)
+    KU.boje(2.5, 5.0, -.95, s=.85, an=True, watt=130); KU.treibgut(6.9, 3.6, -.72, 8)
 
 
 @kulisse
@@ -118,13 +119,11 @@ def steuerrad(w):
 def striche(n, ab, d):
     """Strichliste auf Stein: n Tage, die letzten entstehen im Bild."""
     def f(g, t):
-        g.drawPath(rechteck(0, 0, 1920, 1080), P('#b9ad9a')); R = random.Random(3)
-        for j in range(6):
-            for i in range(8): x = i * 290 - (140 if j % 2 else 0); p = rechteck(x + 8, j * 190 + 8, 274, 174, 26); g.drawPath(p, P(mix('#c9bda8', '#a0937f', R.random()))); g.drawPath(rechteck(x + 22, j * 190 + 16, 246, 14, 7), P('#e6dcc8', .55)); g.drawPath(rechteck(x + 20, j * 190 + 160, 250, 14, 7), P('#7a6c60', .45))
+        EB.grund(g, 'stein', t, 3)
         k = n - ab * (1 - clamp(t / d, 0, 1)); s = .94 + .05 * t; g.save(); g.translate(960, 500); g.scale(s, s)
         for q in range(int(math.ceil(k))):
             b, r = q // 5, q % 5; x, y = (b % 5) * 280 - 610, (b // 5) * 235 - (math.ceil(n / 25) - 1) * 118 + 20; e = min(1, k - q); a = ((x + r * 42, y - 78), (x + r * 42 + 6, y + 78)) if r < 4 else ((x - 38, y + 58), (x + 172, y - 58)); p = [a[0], (a[0][0] + (a[1][0] - a[0][0]) * e, a[0][1] + (a[1][1] - a[0][1]) * e)]
-            strich(g, [(u + 4, v + 5) for u, v in p], 17, '#ffffff', .55); strich(g, p, 15, '#4a3a5a'); sp = p[1]
+            L = 9; RR = random.Random(q); pp = [(p[0][0] + (p[1][0] - p[0][0]) * z / L + RR.uniform(-3, 3), p[0][1] + (p[1][1] - p[0][1]) * z / L) for z in range(L + 1)]; strich(g, [(u + 4, v + 5) for u, v in pp], 17, '#fff6e2', .60); strich(g, pp, 15, '#3f3348'); strich(g, [(u - 3, v - 2) for u, v in pp], 5, '#1f1830', .7); [g.drawPath(kreis(u + RR.uniform(-14, 14), v + RR.uniform(-9, 9), RR.uniform(1.5, 4)), P('#efe4d0', .75)) for u, v in pp for _ in range(2)]; sp = p[1]
         EB.hand_gross(g, sp[0] + 150, sp[1] + 60, -140, 'prise', 560, ROT, 1, haut='#fccbaa'); tinte(g, poly([(sp[0], sp[1]), (sp[0] + 70, sp[1] - 14), (sp[0] + 96, sp[1] + 40), (sp[0] + 44, sp[1] + 52)]), P('#6f6a7a'), 7); g.restore()
     return f
 
@@ -243,9 +242,9 @@ def KU_(): import kueste; return kueste
 def karte(b):
     u0 = wort('Felsen') - b.t0
     def f(g, t):
-        EB.grund(g, 'violett', t); g.save(); g.translate(960, 540); g.rotate(-1.5); p = rechteck(-800, -430, 1600, 860, 34); EB.rahmen(g, p, '#a9d2ee'); in_form(g, p, lambda: [strich(g, [(-760 + i * 230 + (j % 2) * 110, -340 + j * 150), (-725 + i * 230 + (j % 2) * 110, -360 + j * 150), (-690 + i * 230 + (j % 2) * 110, -340 + j * 150)], 7, '#6fa3cf') for i in range(7) for j in range(6)])
-        for x, y, r in ((470, 40, 120), (590, -70, 90), (560, 150, 100)): tinte(g, poly([(x - r, y + r * .6), (x - r * .5, y - r * .5), (x, y - r), (x + r * .6, y - r * .3), (x + r, y + r * .6)]), P('#8d8794'), 8)
-        k = clamp(t / (u0 + .15), 0, 1); n = int(11 * k); [strich(g, [(-560 + i * 84, 90 - i * 6), (-515 + i * 84, 87 - i * 6)], 15, '#d9242a') for i in range(n)]; x = -600 + 700 * k; g.save(); g.translate(x, 70 - 60 * k); g.rotate(4 * math.sin(t * 9)); tinte(g, poly([(-110, 0), (120, -14), (84, 62), (-90, 62)]), P('#2f5f9a'), 8); tinte(g, rechteck(-70, -70, 86, 70, 8), P('#fbf4e4'), 8); tinte(g, rechteck(-52, -120, 30, 52, 4), P('#c8402e'), 7); g.restore()
+        EB.grund(g, 'violett', t); g.save(); g.translate(960, 540); g.rotate(-1.5); p = rechteck(-800, -430, 1600, 860, 14); EB.rahmen(g, p, '#efe0b8'); in_form(g, p, lambda: (g.translate(-800, -430), EB.seekarte(g, 1600, 860, False, ((.06, .16, .21), (.03, .92, .13), (.60, .10, .10), (.47, .84, .07), (.98, .98, .11))))); EB.F_struktur(g, p); [g.drawPath(poly(q, False), P(c_, a_, w_)) for x in (-267, 267) for q, c_, a_, w_ in (([(x, -430), (x, 430)], '#5a3a1c', .22, 5), ([(x + 5, -430), (x + 5, 430)], '#fff6da', .5, 4))]
+        for i, (x, y, r) in enumerate(((470, 40, 120), (590, -70, 90), (560, 150, 100))): q = [(x - r, y + r * .6), (x - r * .72, y - r * .1), (x - r * .5, y - r * .5), (x - r * .2, y - r * .62), (x, y - r), (x + r * .3, y - r * .55), (x + r * .6, y - r * .3), (x + r * .75, y + r * .15), (x + r, y + r * .6)]; g.drawPath(kreis(x, y + r * .62, r * 1.35, r * .28), P('#f4fbff', .75)); o = poly(q); tinte(g, o, P('#fff', shader=verlauf((x - r, y - r), (x + r, y + r * .6), [(0, '#b9b2c0', 1), (.5, '#8d8794', 1), (1, '#5f586c', 1)])), 8); in_form(g, o, lambda: [strich(g, z, w_, c_, .6) for z, w_, c_ in (([(x, y - r), (x - r * .1, y - r * .3), (x + r * .08, y + r * .6)], 6, '#4a4458'), ([(x - r * .5, y - r * .5), (x - r * .42, y), (x - r * .55, y + r * .6)], 5, '#4a4458'), ([(x + r * .5, y - r * .3), (x + r * .44, y + r * .2), (x + r * .6, y + r * .6)], 5, '#4a4458'), ([(x - r * .8, y + r * .1), (x - r * .5, y - r * .42)], 9, '#dcd6e2'), ([(x - r * .3, y - r * .5), (x, y - r * .9)], 9, '#dcd6e2'))]); EB.F_struktur(g, o, 'teig', .7)
+        k = clamp(t / (u0 + .15), 0, 1); n = int(11 * k); [strich(g, [(-560 + i * 84, 90 - i * 6), (-515 + i * 84, 87 - i * 6)], 15, '#d9242a') for i in range(n)]; x = -600 + 700 * k; g.save(); g.translate(x, 70 - 60 * k); g.rotate(4 * math.sin(t * 9)); ru = poly([(-110, 0), (120, -14), (84, 62), (-90, 62)]); tinte(g, ru, P('#2f5f9a'), 8); in_form(g, ru, lambda: (g.drawPath(rechteck(-130, 40, 280, 30), P('#c8402e')), g.drawPath(poly([(-120, 13), (130, 0)], False), P('#fbf4e4', 1, 6)), [tinte(g, kreis(z, 26, 8), P('#ffd98a'), 3) for z in (-60, -28, 4, 36)])); tinte(g, rechteck(-70, -70, 86, 70, 8), P('#fbf4e4'), 8); [tinte(g, rechteck(z, -52, 20, 24, 4), P('#6fb0dc'), 3) for z in (-60, -34, -8)]; tinte(g, rechteck(-52, -120, 30, 52, 4), P('#c8402e'), 7); g.drawPath(rechteck(-52, -102, 30, 12), P('#fbf4e4')); strich(g, [(60, -14), (60, -84)], 6); strich(g, [(60, -82), (110, -16)], 3); g.restore()
         if t > u0: z = 1 + 1.2 * max(0, 1 - (t - u0) / .12); g.save(); g.translate(520, 20); g.scale(z, z); [strich(g, q, w, c) for w, c in ((58, TINTE), (40, '#e8242a')) for q in ([(-90, -90), (90, 90)], [(-90, 90), (90, -90)])]; g.restore()
         g.restore()
     return f

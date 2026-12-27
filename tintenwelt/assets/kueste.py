@@ -17,6 +17,7 @@ def meer(z=-.9, welle=.10, farbe='#1f86a8', kamm='#8fd8dc', y0=-14, y1=170, b=13
         for i in range(nx): x, y = float(X[j, i]), float(Y[j, i]); H[j, i] = .8 * noise.noise(Vector((x * .42, y * .75, seed * 3.1))) + .35 * noise.noise(Vector((x * 1.3, y * 2.1, seed)))
     H += .55 * np.sin(X * .55 + Y * .9 + seed) + .45 * np.sin(-X * .38 + Y * 1.35 + 1.7 * seed); V = np.stack([X, Y, z + welle * H * (.5 + .5 * d)], -1).reshape(-1, 3); k = np.clip(.42 + .42 * H, 0, 1); fl = np.zeros_like(X)
     for a, c, r in flach: fl = np.maximum(fl, np.clip(1.45 - np.hypot(X - a, (Y - c) * 1.12) / r, 0, 1))
+    q = np.geomspace(1.02, 7., 14); m_ = len(q); weit = np.stack([X[-1][None] * q[:, None], np.repeat((y1 * q)[:, None], nx, 1), np.full((m_, nx), z)], -1).reshape(-1, 3); V = np.concatenate([V, weit]); k = np.vstack([k, np.full((m_, nx), .42)]); fl = np.vstack([fl, np.zeros((m_, nx))]); ny += m_           # glatte Flaeche bis zum wahren Horizont
     i = np.arange(nx * ny).reshape(ny, nx); F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
     def bau(nt, bs):
         a = N(nt, 'VertexColor'); a.layer_name = 'f'; sp = N(nt, 'SeparateColor'); nt.links.new(a.outputs[0], sp.inputs[0]); hoch, unt = sp.outputs[0], sp.outputs[1]; n1 = _rausch(nt, _welt(nt, (.55, 2.0, 1)), 1.25, 5., .62, .5); n2 = _rausch(nt, _welt(nt, (1.6, 6.5, 1)), 1., 4., .6, .4); n3 = _rausch(nt, _welt(nt, (.022, .13, 1)), 1., 5., .6); n4 = _rausch(nt, _welt(nt, (.10, .75, 1)), 1., 4., .6)
@@ -24,7 +25,7 @@ def meer(z=-.9, welle=.10, farbe='#1f86a8', kamm='#8fd8dc', y0=-14, y1=170, b=13
         r = N(nt, 'ValToRGB'); e = r.color_ramp; e.elements[0].position, e.elements[1].position = .36, .80; e.elements[0].color = (*lin(Z.dunkel(farbe, .30)), 1); e.elements[1].color = (*lin(kamm), 1); q = e.elements.new(.52); q.color = (*lin(farbe), 1); q = e.elements.new(.64); q.color = (*lin(Z.mix(farbe, kamm, .38)), 1); nt.links.new(w, r.inputs[0]); f = _ton(nt, _mal(nt, r.outputs[0], _spanne(nt, n3, .3, .7, .74, 1.20)), _spanne(nt, n3, .3, .7, .485, .515))
         if flach:
             m = _spanne(nt, _rechne(nt, 'ADD', unt, _rechne(nt, 'MULTIPLY', n1, .30)), .20, .95, 0., .80); f = _misch(nt, m, f, _mal(nt, _rgb_(nt, seicht), _spanne(nt, w, .35, .75, .62, 1.25))); vm = N(nt, 'VectorMath', operation='ADD'); nt.links.new(_welt(nt, (1.05, 1.9, 1)), vm.inputs[0]); nt.links.new(_rechne(nt, 'MULTIPLY', n1, 1.6), vm.inputs[1]); vo = N(nt, 'TexVoronoi', feature='DISTANCE_TO_EDGE', inp={'Randomness': 1.}); nt.links.new(vm.outputs[0], vo.inputs['Vector']); netz_ = _rechne(nt, 'MULTIPLY', _spanne(nt, vo.outputs['Distance'], 0., .075, 1., 0.), _rechne(nt, 'MULTIPLY', m, .50)); f = _misch(nt, netz_, f, '#d9fff4')
-        su = _rechne(nt, 'MULTIPLY', _spanne(nt, _rechne(nt, 'ADD', _rechne(nt, 'MULTIPLY', n2, .55), _rechne(nt, 'MULTIPLY', n1, .45)), .575, .64, 0., 1.), _spanne(nt, hoch, .50, .92, .10, 1.)); f = _misch(nt, _rechne(nt, 'MULTIPLY', su, .25 + .70 * gischt), f, Z.mix(kamm, '#ffffff', .62))
+        su = _rechne(nt, 'MULTIPLY', _spanne(nt, _rechne(nt, 'ADD', _rechne(nt, 'MULTIPLY', n2, .55), _rechne(nt, 'MULTIPLY', n1, .45)), .575 - .035 * max(0, gischt - .5), .64 - .04 * max(0, gischt - .5), 0., 1.), _spanne(nt, hoch, .50 - .12 * gischt, .92 - .16 * gischt, .10, 1.)); f = _misch(nt, _rechne(nt, 'MULTIPLY', su, .25 + .70 * gischt), f, Z.mix(kamm, '#ffffff', .62))
         nt.links.new(f, bs.inputs['Base Color']); bs.inputs['Roughness'].default_value = .13; bs.inputs['Specular IOR Level'].default_value = .55; _bump(nt, bs, _rechne(nt, 'ADD', n1, _rechne(nt, 'MULTIPLY', n2, .5)), .55, .10)
     o = D.netz(V, F, np.stack([k, fl, 0 * k], -1).reshape(-1, 3), _neu_mat(('meer', farbe, kamm, bool(flach), seicht, round(gischt, 2)), bau), 'meer'); o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); return o
 
@@ -54,7 +55,15 @@ def segelboot(x, y, z=-.95, s=1., rot=0, farbe='#d9482e', segel='#fdf6e6'):
         prisma([(-1.5, .0), (1.25, .0), (1.85, .62), (-1.65, .55)], .9, matt(farbe, .5), 0, -.45, -.15, r=.12); kasten(-.1, 0, .40, 2.7, .72, .05, holz('#c9965c', 'x'), .01); zyl(.15, 0, .3, .035, 4.3, holz('#8a5530', 'z')); prisma([(.22, .95), (1.75, .75), (.24, 4.4)], .015, stoff(segel), r=.002); prisma([(.05, .85), (-1.5, .85), (.05, 4.3)], .015, stoff(Z.mix(segel, farbe, .10)), r=.002); prisma([(.18, 4.5), (.18, 4.85), (.62, 4.68)], .01, matt(farbe), r=0)
 
 
-def boje(x, y, z=-.95, farbe='#d9342a', s=1.):
+def treibgut(x, y, z=-.75, seed=1, n=7):
+    """Was der Sturm uebrig laesst: Planken, Fass, Mast mit Segelfetzen, Kisten im Wasser."""
+    R = random.Random(seed); [kasten(x + R.uniform(-1.6, 1.6), y + R.uniform(-1.1, 1.1), z + R.uniform(.02, .10), R.uniform(.8, 1.9), .20, .06, holz(R.choice(('#a8713e', '#8a5a34', '#c9965c')), 'x'), .01, rot=(R.uniform(-9, 9), R.uniform(-8, 8), R.uniform(-40, 40))) for _ in range(n)]
+    with ort(x + 1.1, y - .5, z + .02, 30, rx=78): fass(0, 0, -.3)
+    with ort(x - .9, y + .3, z - .1, 0, ry=24): zyl(0, 0, 0, .07, 2.5, holz('#8a5530', 'z'), seg=14); rohr([(-.55, 0, 1.9), (.55, 0, 2.0)], .04, holz('#8a5530', 'x'), 10); prisma([(-.5, 1.85), (.5, 1.95), (.42, 1.2), (.20, 1.35), (.05, .95), (-.18, 1.25), (-.42, .85)], .02, stoff('#d9d2c4'), 0, .05, 0, r=0); [rohr([(u * .5, 0, 1.9), (u * .15, 0, .3)], .012, tau(), 6) for u in (-1, 1)]
+
+
+def boje(x, y, z=-.95, farbe='#d9342a', s=1., an=False, watt=60):
+    if an: kugel(x + .18 * s, y, z + 1.42 * s, .13 * s, leucht('#ffcf7a', 9.)); lampe(x + .3 * s, y - .5, z + 2.3 * s, '#ffb35a', watt, .12)
     with ort(x, y, z, 0, s, ry=8): dreh(0, 0, -.2, [(.0, 0), (.42, .05), (.46, .45), (.18, .62), (.10, 1.4), (0, 1.4)], matt(farbe, .45, .12), 20); zyl(0, 0, .62, .31, .12, matt('#f7f1e6'), r2=.24); dreh(0, 0, 1.2, [(.14, 0), (.14, .16), (0, .24)], leucht('#ffe08a', 2.), 12)
 
 
@@ -143,7 +152,7 @@ def linse(x, y, z=0, an=True, h=1.5, watt=170):
     messing = metall('#d9a540', .28); so = matt('#2f6f6a', .45, .14, 2.); dreh(x, y, z, [(.52, 0), (.50, .10), (.30, .22), (.26, .52), (.44, .62), (.46, .72), (0, .72)], so, 36); zyl(x, y, z + .70, .52, .06, messing, seg=44); [kugel(x + math.cos(a) * .505, y + math.sin(a) * .505, z + .05, .018, messing, fein=1) for a in [2 * math.pi * i / 20 for i in range(20)]]; [prisma([(0, 0), (.20, 0), (.05, .30), (0, .34)], .04, so, x + math.cos(a) * .24, y + math.sin(a) * .24 , z + .16, (0, 0, math.degrees(a)), .01) for a in [2 * math.pi * i / 6 + .3 for i in range(6)]]; zyl(x, y, z + .56, .30, .05, messing, seg=36); [kasten(x + math.cos(a) * .30, y + math.sin(a) * .30, z + .565, .05, .035, .04, messing, .004, rot=(0, 0, math.degrees(a))) for a in [2 * math.pi * i / 22 for i in range(22)]]; kasten(x, y - .40, z + .28, .22, .05, .14, messing, .01); kasten(x, y - .43, z + .30, .17, .01, .10, matt('#1f3a44', .5), .004)
     rr = lambda k: .28 + .30 * max(0, 1 - (k * 2 - 1) ** 2) ** .7; n = 17                # Tonnenform, Korb und Glas nutzen dieselbe Kurve
     for i in range(n):
-        q = [((rr(k) - .022 - (.030 if e else 0)), h * k) for k, e in (((i + 0) / n, 1), ((i + .22) / n, 0), ((i + .5) / n, 0), ((i + .78) / n, 0), ((i + 1) / n, 1))]; mitte = 1 - abs((i + .5) / n * 2 - 1)
+        q = [((rr(k) - .010 - (.008 if e else 0)), h * k) for k, e in (((i + 0) / n, 1), ((i + .22) / n, 0), ((i + .5) / n, 0), ((i + .78) / n, 0), ((i + 1) / n, 1))]; mitte = 1 - abs((i + .5) / n * 2 - 1)
         dreh(x, y, z + .76, q, _glut(('#fff3cf', '#ffe7a8')[i % 2], ('#ffb93e', '#ffa62e')[i % 2], round(.95 + 1.5 * mitte, 2)) if an else matt(('#a9cfd8', '#8fbccb')[i % 2], .12, .12, 3.), 56)
     [zyl(x, y, z + .76 + h * k - .013, rr(k) + .012, .026, messing, seg=56) for k in (.01, .17, .335, .5, .667, .83, .99)]
     [rohr([(x + math.cos(a) * (rr(k) + .012), y + math.sin(a) * (rr(k) + .012), z + .76 + h * k) for k in [j / 20 for j in range(21)]], .018, messing) for a in [math.radians(20 + 45 * i) for i in range(8)]]; dreh(x, y, z + .76 + h, [(.30, 0), (.32, .05), (.10, .20), (0, .22)], messing, 28); rohr([(x, y, z + .95 + h), (x, y, z + 3.2)], .02, messing, 8)

@@ -30,7 +30,7 @@ def schild_100(g, w, h):
 def _welt():
     from natur import baum, busch, topfpflanze, wiese, blumen, boden, stein, hecke
     from haeuser import haus, laden, strasse, platz, laterne, bank, wimpel, brunnen, turm, pfosten_schild, hochhaus, zaun, tafel, schriftzug, markise, haustuer, fenster
-    import welt, moebel, raeume, fahrzeuge
+    import welt, moebel, raeume, fahrzeuge, deko
     return locals()
 
 
@@ -50,7 +50,7 @@ def klasse():
 
 @kulisse
 def klasse_hinten():
-    globals().update(_welt()); raeume.raum(7.4, 5.6, 2.9, '#6fa39a', '#f4e8c8', welt.dielen('#c99a5a', '#b88646'), fenster_rechts=(-1.6, .9, 1.7, 1.5), muster='punkte', muster_farbe='#e9b23a'); moebel.regal(-2.4, -.2, 0, 1.3, 1.5, .32, 0, '#b9793e', 4); moebel.bild_wand(-.5, 0, 1.85, .95, .62, 'boot', '#c8352a'); moebel.bild_wand(.9, 0, 1.8, .62, .8, 'blume', '#2f6fb8'); moebel.uhr(2.0, 0, 2.2, .18, 9, 41); moebel.kommode(2.6, -.25, 0, 1.1, .8, .42, 0, '#b9793e'); topfpflanze(2.9, -.25, .8, .6, '#f1ece0', 4); [moebel.tisch(x, -2.35, 0, 1.15, .5, .56, '#d9b080') for x in (-1.45, 0, 1.45)]; [moebel.buch(x + .3, -2.4, .56, 10, c) for x, c in ((-1.45, '#c8352a'), (0, '#2f6fb8'), (1.45, '#e9b23a'))]
+    globals().update(_welt()); raeume.raum(7.4, 5.6, 2.9, '#6fa39a', '#f4e8c8', welt.dielen('#c99a5a', '#b88646'), fenster_rechts=(-1.6, .9, 1.7, 1.5), muster='punkte', muster_farbe='#e9b23a'); moebel.regal(-2.4, -.2, 0, 1.3, 1.5, .32, 0, '#b9793e', 4); moebel.bild_wand(-.5, 0, 1.85, .95, .62, 'boot', '#c8352a'); moebel.bild_wand(.9, 0, 1.8, .62, .8, 'blume', '#2f6fb8'); moebel.uhr(2.0, 0, 2.2, .18, 9, 41); deko.girlande((-3.6, -.05, 2.78), (3.6, -.05, 2.78), 30, .16); deko.heizkoerper(.35, .16, 1.3); deko.pinnwand(1.95, 1.55, .95, .62, seed=2); deko.kinderbilder(-.45, 1.26, 5, 1.70, seed=4); deko.steckdose(1.40); [deko.ranzen(x, -.28, 0, c, r) for x, c, r in ((-1.15, '#d9342a', 14), (-.75, '#e9b23a', -8), (1.45, '#3c8a6a', -12))]; moebel.kommode(2.6, -.25, 0, 1.1, .8, .42, 0, '#b9793e'); topfpflanze(2.9, -.25, .8, .6, '#f1ece0', 4); [moebel.tisch(x, -2.35, 0, 1.15, .5, .56, '#d9b080') for x in (-1.45, 0, 1.45)]; [moebel.buch(x + .3, -2.4, .56, 10, c) for x, c in ((-1.45, '#c8352a'), (0, '#2f6fb8'), (1.45, '#e9b23a'))]
 
 
 @kulisse
@@ -61,7 +61,11 @@ def pizzeria():
 
 @kulisse
 def park():
-    globals().update(_welt()); boden(80, 80); kasten = welt.kasten; kasten(0, .2, -.02, 60, 2.6, .03, welt.matt('#dcc59a', .95, .12, 2), .01); wiese(-9, 9, -3, 12, 260, 3, frei=(-10, 10, -1.2, 1.6)); [baum(x, y, 0, h, seed=i) for i, (x, y, h) in enumerate(((-5.2, 5.5, 3.6), (-2.2, 9, 4.2), (4.9, 6.2, 3.8), (8, 10, 4.4), (-9, 9, 4.2), (1.8, 12, 4.4)))]; [busch(x, 4.4 + i % 2, 0, .55, seed=i) for i, x in enumerate((-3.6, -1.0, 3.4, 6.3))]; bank(-2.6, 2.3); laterne(-4.0, 2.2); from natur import huegel, wald; wald(-22, 22, 24, 26, 3); [hochhaus(x, 40, 7, 5, 4, c, i) for i, (x, c) in enumerate(((-16, '#e9a46c'), (-7, '#f0cf6a'), (4, '#eadcbc'), (13, '#9fb58c')))]
+    globals().update(_welt()); from natur import weg, rundbeet, teich, lattenzaun, spielplatz, wald, hecke; boden(80, 80); weg(((-12, .3), (-4, .1), (4, .2), (12, .5)), 2.3); weg(((2.6, 1.2), (.6, 4.6), (-3.2, 8.5), (-9, 11.5), (-17, 12.5)), 1.5, .010, seed=4)
+    def rand(a, b): import numpy as np; x = np.interp(b, (1.2, 4.6, 8.5, 11.5, 12.5), (2.6, .6, -3.2, -9, -17)); return (np.abs(b - .2) > 1.25) & ((np.abs(a - x) > 1.35) | (b < 1.2))
+    import detail; detail.rasen(-9, 9, -3, 13, 66000, seed=3, nah=.6, blumen=.03, steine=90, frei=lambda a, b: ~rand(a, b))
+    [baum(x, y, 0, h, seed=i, fein=f) for i, (x, y, h, f) in enumerate(((-5.4, 5.8, 3.7, 1), (-1.7, 13.5, 4.2, .7), (5.2, 7.2, 3.9, 1), (9, 12, 4.6, .7), (-11, 14.5, 4.6, .6)))]; [busch(x, y, 0, .5, seed=i, bluehend=c) for i, (x, y, c) in enumerate(((-4.4, 4.3, None), (3.5, 5.6, ('#e94f8a', '#ffd24a')), (6.6, 5.3, None), (-7.2, 5.4, ('#ffffff', '#ffd24a'))))]; bank(-2.6, 2.3); bank(4.3, 9.4, 0, -12); laterne(-4.0, 2.2); laterne(2.6, 7.4); rundbeet(-.6, 7.3, .95); rundbeet(7.6, 9.5, .8, 5); teich(3.2, 13.6, 3.0); spielplatz(-6.6, 13.2, 0, 14); lattenzaun(-24, 24, 19); wald(-26, 26, 25, 27, 3)
+    [haus(x, y, 0, b, 5, s_, c, l, seed=i, schmuck=0, dachfarbe=d) for i, (x, y, b, s_, c, l, d) in enumerate(((-15, 31, 7, 2, '#e9a46c', '#5f8a55', '#b5503a'), (-6.6, 32, 6.4, 3, '#f0cf6a', '#2f7f86', '#8a4a5a'), (1.6, 33, 6.6, 2, '#eadcbc', '#c22e22', '#c65a35'), (9.4, 32, 6.2, 3, '#a9c4a0', '#2f6fb8', '#a8482f'), (17, 31, 6.6, 2, '#e8b7a0', '#3c8a6a', '#c65a35')))]; turm(-2.6, 44, 0, 15, 3)
     fahrzeuge.eiswagen(1.75, 1.35)
 
 
@@ -134,14 +138,15 @@ def p09(b):
 
 @plan(ab=lambda: 0, treff='Pizza', satz='Für eine Pizza.', bild='Riesige Pizza mit viel zu vielen Belaegen', person='-', emotion='absurd', aktion='Belaege regnen im Takt darauf, Schild 98 Woerter', dinge='Pizza, Salami, Pilze, Oliven', hintergrund='roter weicher Grund', kam='2D-Einblendung von oben', lichtwort='weich', ton='Plopp x5')
 def p10(b):
-    import random; R = random.Random(4); Q = [(i * 2.39996, 345 * ((i * 17 % 64 + .5) / 64) ** .5, R.choice('SSPOBKP'), R.uniform(0, 360)) for i in range(64)]
+    import random; R = random.Random(4); Q = [(i * 2.39996, 345 * ((i + .8) / 64) ** .5, R.choice('SSPOBKP'), R.uniform(0, 360)) for i in R.sample(range(64), 64)]
     def f(g, t):
-        EB.grund(g, 'rot', t); g.save(); g.translate(960, 560); k = EB.pop(t, 0, .22); g.scale(k, k); g.rotate(-4 + 5 * t); tinte_ = EB.rahmen; tinte_(g, kreis(0, 0, 455), '#d9963f'); tinte(g, kreis(0, 0, 392), P('#f6c552'), 0); g.drawPath(kreis(-60, -70, 270), P('#fbd977', .8, blur=40))
+        EB.grund(g, 'rot', t); g.save(); g.translate(960, 560); k = EB.pop(t, 0, .22); g.scale(k, k); g.rotate(-4 + 5 * t); tinte_ = EB.rahmen; EB.schatten(g, kreis(0, 0, 505), .5, 34); tinte(g, kreis(0, 0, 505), P('#b9783c'), 7); [g.drawPath(kreis(0, 0, 60 + 34 * i), P('#8a5224', .45, 4)) for i in range(14)]; EB.F_struktur(g, kreis(0, 0, 505)); tinte_(g, kreis(0, 0, 455), '#d9963f', art='teig'); [g.drawPath(kreis(math.cos(q) * r_, math.sin(q) * r_, w_, w_ * .8), P(c_, a_, blur=7)) for q, r_, w_, c_, a_ in [(R2.uniform(0, 6.3), R2.uniform(408, 440), R2.uniform(12, 34), R2.choice(('#8a4a1c', '#f3c27a', '#a8602a')), R2.uniform(.35, .7)) for R2 in [random.Random(2)] for _ in range(46)]]; g.drawPath(kreis(0, 0, 400), P('#c8402a')); kaese = kurve([(math.cos(q * .157) * (386 + 9 * math.sin(q * 2.3)), math.sin(q * .157) * (386 + 9 * math.sin(q * 2.3))) for q in range(40)], True); g.drawPath(kaese, P('#f6c552')); [in_form(g, kaese, lambda c_=c_, z_=z_: [g.drawPath(kreis(R3.uniform(-370, 370), R3.uniform(-370, 370), R3.uniform(18, 70), R3.uniform(14, 46)), P(c_, .55, blur=9)) for R3 in [random.Random(z_)] for _ in range(34)]) for z_, c_ in enumerate(('#fbe08e', '#e9a63a', '#fff0b4', '#d98a34'))]; EB.F_struktur(g, kaese, 'teig')
         for i, (w, r, a, d) in enumerate(Q):
             u = clamp((t - .10 - i * .012) / .14, 0, 1)
             if u <= 0: continue
             g.save(); g.translate(math.cos(w) * r, math.sin(w) * r - 260 * (1 - u) ** 2); g.rotate(d); s = 1 + .5 * (1 - u); g.scale(s, s)
-            if a == 'S': tinte(g, kreis(0, 0, 50), P('#d23c2c'), 6); [g.drawPath(kreis(x, y, 6), P('#f3a08a')) for x, y in ((-16, -12), (14, 8), (-4, 20), (18, -18))]
+            g.drawPath(kreis(5, 8, 46), P('#6a1a10', .28, blur=6))
+            if a == 'S': tinte(g, kreis(0, 0, 50), P('#fff', shader=radial((-14, -16), 74, [(0, '#ea5a40', 1), (1, '#b02a20', 1)])), 6); g.drawPath(kreis(0, 0, 43), P('#8a1c18', .55, 4)); [g.drawPath(kreis(x, y, 6), P('#f3a08a')) for x, y in ((-16, -12), (14, 8), (-4, 20), (18, -18))]
             elif a == 'P': tinte(g, plus(kreis(0, -12, 34, 24), rechteck(-10, -6, 20, 38, 8)), P('#f1e2c8'), 6)
             elif a == 'O': tinte(g, minus(kreis(0, 0, 20), kreis(0, 0, 8)), P('#3a3550'), 5)
             elif a == 'B': tinte(g, kurve([(-34, 0), (0, -16), (34, 0), (0, 16)], True), P('#4f9a3a'), 5)

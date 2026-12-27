@@ -76,10 +76,7 @@ def ranzen(x, y, z=0, farbe='#d9342a', rot=0):
 
 
 # ---------------------------------------------------------------- Gemaltes an der Wand
-def _seekarte(g, w, k):
-    g.clear(Z.farbe('#efe0b8')); R = random.Random(6); g.drawPath(Z.rechteck(w * .03, k * .04, w * .94, k * .92), Z.P('#8a6a3a', 1, w * .008)); g.save(); g.clipRect(skia.Rect.MakeXYWH(w * .045, k * .06, w * .91, k * .88)); g.drawPaint(Z.P('#a9cfd8')); [g.drawPath(Z.poly([(0, k * i / 9), (w, k * i / 9)], False), Z.P('#6a9ab0', .5, 1.5)) for i in range(10)]; [g.drawPath(Z.poly([(w * i / 12, 0), (w * i / 12, k)], False), Z.P('#6a9ab0', .5, 1.5)) for i in range(13)]
-    for cx, cy, r in ((.10, .20, .24), (.90, .85, .30), (.62, .30, .08), (.35, .72, .06)): q = [(w * cx + math.cos(a) * w * r * (1 + .25 * math.sin(a * 5 + cx * 9) + .1 * math.sin(a * 11)), k * cy + math.sin(a) * w * r * .8 * (1 + .22 * math.sin(a * 4 + cy * 7))) for a in [2 * math.pi * i / 40 for i in range(40)]]; [g.drawPath(Z.kurve(q, True), Z.P(c, a_, b_)) for c, a_, b_ in (('#7fb4c4', .8, w * .03), ('#e6cf94', 1, None), ('#8a6a3a', 1, w * .004))]; [Z.text(g, str(R.randrange(4, 60)), w * R.uniform(.1, .9), k * R.uniform(.1, .95), k * .035, '#3f6a80', 'hand') for _ in range(26)]
-    g.drawPath(Z.poly([(w * .30, k * .55), (w * .48, k * .42), (w * .70, k * .60)], False), Z.P('#c8352a', .9, w * .005)); cx, cy = w * .80, k * .24; [g.drawPath(Z.poly([(cx, cy), (cx + math.cos(a) * w * .07, cy + math.sin(a) * w * .07), (cx + math.cos(a + .3) * w * .018, cy + math.sin(a + .3) * w * .018)]), Z.P(c)) for i, a in enumerate([math.pi / 4 * j for j in range(8)]) for c in ('#8a3a2a' if i % 2 == 0 else '#d9b06a',)]; g.restore()
+from einblendung import seekarte as _seekarte
 
 
 def _weltkarte(g, w, k):

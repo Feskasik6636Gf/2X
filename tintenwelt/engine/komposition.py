@@ -50,8 +50,10 @@ def himmel_malen(w, h, st, seed=3, horizont=.62):
     if decke:                                                               # Sturm: Baenke von hinten nach vorn ueber den ganzen Himmel
         for k in range(4):
             y, s = H * (.96 - .25 * k), h * (.10 + .06 * k)
-            for i in range(5): _wolke(im, w * (i / 4 + r.uniform(-.1, .1)), y + r.uniform(-.03, .03) * h, w * r.uniform(.36, .56), s * r.uniform(.9, 1.3), r, dunkel(mix(o, wf, .30), .06), mix(o, wf, .78), hell(wf, .16 - .02 * k), 1, .80, 2.1)
-        im = dun(im, .25)
+            for i in range(5): _wolke(im, w * (i / 4 + r.uniform(-.1, .1)), y + r.uniform(-.03, .03) * h, w * r.uniform(.36, .56), s * r.uniform(.9, 1.3), r, dunkel(mix(o, wf, .16), .10), mix(o, wf, .72), hell(wf, .34 - .05 * k), 1, .84, 1.7)
+        im = dun(im, .25); X = np.arange(w, dtype=np.float32)[None, :, None] / w; z = _fbm(r, w, h, (5, 11, 26), (1, .7, .4))[..., None]; z = (z - z.mean()) / z.std()
+        for cx, cy, b, k, c in ((.24, .34, .20, .55, '#9aa4ff'), (.82, .18, .15, .38, '#c9b4ff')): q = np.exp(-((X - cx) / b) ** 2 - ((yy / H - cy) / (b * 1.25)) ** 2) * np.clip(.62 + .42 * z, 0, 1.4) * k; im = im + (f3(c) - im) * np.clip(q, 0, .8)      # Wetterleuchten hinter den Wolken
+        sch = cv2.resize(r.normal(0, 1, (3, 150)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC); M_ = np.float32([[1, .34, -.34 * H], [0, 1, 0]]); sch = cv2.warpAffine(sch, M_, (w, h), borderMode=cv2.BORDER_REFLECT)[..., None]; vor = np.clip((yy / H - .70) / .10, 0, 1) * np.clip((1.0 - yy / H) / .02, 0, 1); fl = np.exp(-((X - .16) / .11) ** 2) + .9 * np.exp(-((X - .66) / .09) ** 2) + .7 * np.exp(-((X - .93) / .06) ** 2); im = im + (f3(dunkel(o, .05)) - im) * np.clip(vor * fl * (.55 + .22 * sch), 0, .85)      # Regenschleier unter der Decke
     else:
         sch = dict(tag='#9fb9e6', zimmer='#afc8e8', abend='#b57aa8', wasser='#9fdce8').get(st['name'], mix(o, wf, .45)); kp = mix(wf, sch, .30 if not nacht else .45); schl = _fbm(r, w, h, (3, 7), (1, .6)); c = np.clip(cv2.resize(r.normal(0, 1, (46, 7)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC) * .5 + schl * .5 - .25, 0, 1)[..., None] * np.clip(1 - np.abs(yy / H - .36) / .34, 0, 1) * (.42 if not nacht else .16); im = im * (1 - c) + f3(wf) * c
         for i in range(9): _wolke(im, w * (i / 8 + r.uniform(-.05, .05)), H * r.uniform(.93, .99), w * r.uniform(.14, .26), h * r.uniform(.035, .062), r, mix(sch, u, .45), mix(kp, u, .30), mix(wf, u, .10), -1, .80)
@@ -65,6 +67,11 @@ def _fleckfrei(o, n=3):
     md = cv2.medianBlur(o, n); L = o.max(2); w = (L < .62 * md.max(2)) & (md.max(2) > .30); w &= cv2.boxFilter(w.astype(np.float32), -1, (7, 7), normalize=False) < 9; o[w] = md[w]; return o
 
 
+def _fernrand(x, al, tief):
+    """Randpunkte weit entfernter Dinge (Horizont, Berge) bekommen die Farbe ihrer vollen Nachbarn: keine dunklen Punktreihen am Himmel."""
+    x = x.astype(np.float32); a = al[..., 0]; fern = cv2.erode(np.where(a > .985, np.minimum(tief, 1e5), 1e5).astype(np.float32), np.ones((5, 5), np.uint8)) > 38; w = (a > .985).astype(np.float32); n = cv2.boxFilter(w, -1, (7, 7), normalize=False); m = cv2.boxFilter(x * w[..., None], -1, (7, 7), normalize=False) / np.maximum(n, 1)[..., None]; rand = cv2.dilate(((a > .002) & (a < .985)).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0; b = rand & fern & (n > 2) & ((a < .985) | (x.max(2) < .85 * m.max(2))); x[b] = m[b]; return x
+
+
 class Platte:
     def __init__(s, pfad, fokus=None, unschaerfe=0., himmel=None):
         z = np.load(pfad); s.m = json.loads(str(z['meta'])); st = s.st = s.m['stimmung']; s.w, s.h = s.m['w'], s.m['h']; s.Mk = np.array(s.m['Mk'], np.float64); s.f = s.w / 2 / math.tan(math.radians(s.m['kam']['fov']) / 2)
@@ -74,7 +81,7 @@ class Platte:
         def fertig(x):
             x = entwickeln(x, st)
             if st.get('dunst'): c, k = st['dunst']; q = 1 - np.exp(-np.maximum(s.tief - 7, 0) * k); q = np.clip(q, 0, .8)[..., None]; x = x * (1 - q) + f3(c) * q
-            o = (x * al + hm * (1 - al)).astype(np.float32)                 # Combined ist vormultipliziert, Rand passt
+            x = _fernrand(x, al, s.tief); o = (x * al + hm * (1 - al)).astype(np.float32)                 # Combined ist vormultipliziert, Rand passt
             return _fleckfrei(o)
         s.a, s.b = fertig(z['a']), fertig(z['b']); s.fokus, s.staerke = fokus, unschaerfe
         if unschaerfe > 0 and fokus: s.a, s.b = s._tiefe(s.a), s._tiefe(s.b)
