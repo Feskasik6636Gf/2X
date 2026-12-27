@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """text.txt -> stimme.wav  (Fish Audio). Zeilen: ROLLE: Satz.   Rollen stehen in sprecher.json: {"ERZ": {"id": "...", "tempo": 1.0, "db": 0}}.
-Benutzung: python3 scripts/stimme.py FILMORDNER [--pause .26] [--neu]
+Zeile genauer:  ROLLE(+.4,-3): [flüsternd] Satz.   +.4 = so viel Sekunden mehr Pause davor, -3 = so viel dB leiser (Gefuehl hoerbar machen).
+Gefuehl steht in eckigen Klammern am Satzanfang, wird gespielt, nicht gesprochen und nie untertitelt.
+Benutzung: python3 scripts/stimme.py FILMORDNER [--pause .26] [--neu] [--zeile 3,7]   (--zeile: nur diese Zeilen neu sprechen, Zaehlung ab 1)
 Kein Schluessel im Code: in der Claude-Umgebung setzt der Proxy ihn ein, sonst Umgebungsvariable FISH_API_KEY."""
 import sys, os, json, re, subprocess, hashlib, urllib.request, time, argparse
 import numpy as np, soundfile as sf
@@ -25,15 +27,16 @@ def lufs(x):
 
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument('ordner'); a.add_argument('--pause', type=float, default=.26); a.add_argument('--neu', action='store_true'); a = a.parse_args(); os.chdir(a.ordner); os.makedirs('bau/stimme', exist_ok=True)
+    a = argparse.ArgumentParser(); a.add_argument('ordner'); a.add_argument('--pause', type=float, default=.26); a.add_argument('--neu', action='store_true'); a.add_argument('--zeile', default=''); a = a.parse_args(); os.chdir(a.ordner); os.makedirs('bau/stimme', exist_ok=True)
     S = json.load(open('sprecher.json')); Z = [z.strip() for z in open('text.txt', encoding='utf8') if z.strip() and not z.startswith('#')]; T, zeilen, t = [], [], .12; T.append(np.zeros(int(t * SR), np.float32))
-    for z in Z:
-        m = re.match(r'([A-ZÄÖÜ_0-9]+)\s*(?:\(([-+.\d]+)\))?\s*:\s*(.*)', z); rolle, extra, satz = m.group(1), m.group(2), m.group(3); s = S[rolle]; k = hashlib.md5((satz + s['id']).encode()).hexdigest()[:10]; p = f'bau/stimme/{k}.mp3'
-        if a.neu or not os.path.exists(p): open(p, 'wb').write(hole(satz, s['id']))
-        w = p[:-4] + '.wav'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', p, '-ac', '1', '-ar', str(SR), '-af', f"highpass=f=70,atempo={s.get('tempo', 1.)}", w], check=True); x, _ = sf.read(w, dtype='float32'); x = schneide(x); x = x * 10 ** ((-19 + s.get('db', 0) - lufs(np.tile(x, max(1, int(np.ceil(3 * SR / len(x))))))) / 20)
+    nochmal = {int(q) for q in a.zeile.split(',') if q}
+    for nr, z in enumerate(Z, 1):
+        m = re.match(r'([A-ZÄÖÜ_0-9]+)\s*(?:\(([-+.\d]*)(?:,\s*([-+.\d]+))?\))?\s*:\s*(.*)', z); assert m, 'Zeile %d nicht lesbar: %s' % (nr, z); rolle, extra, laut, satz = m.groups(); s = S[rolle]; k = hashlib.md5((satz + s['id']).encode()).hexdigest()[:10]; p = f'bau/stimme/{k}.mp3'
+        if a.neu or nr in nochmal or not os.path.exists(p): open(p, 'wb').write(hole(satz, s['id']))
+        w = p[:-4] + '.wav'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', p, '-ac', '1', '-ar', str(SR), '-af', f"highpass=f=70,atempo={s.get('tempo', 1.)}", w], check=True); x, _ = sf.read(w, dtype='float32'); x = schneide(x); x = x * 10 ** ((-19 + s.get('db', 0) + float(laut or 0) - lufs(np.tile(x, max(1, int(np.ceil(3 * SR / len(x))))))) / 20)
         pause = a.pause + (float(extra) if extra else 0)
         if zeilen: n = max(0, int(pause * SR)); T.append(np.zeros(n, np.float32)); t += n / SR
-        zeilen.append(dict(rolle=rolle, text=re.sub(r'\[[^\]]*\]\s*', '', satz), t0=round(t, 3), t1=round(t + len(x) / SR, 3))); T.append(x); t += len(x) / SR; print(f"{zeilen[-1]['t0']:6.2f}-{t:6.2f} {rolle:8s} {satz}", flush=True)
+        zeilen.append(dict(nr=nr, rolle=rolle, text=re.sub(r'\s*\[[^\]]*\]\s*', ' ', satz).strip(), t0=round(t, 3), t1=round(t + len(x) / SR, 3))); T.append(x); t += len(x) / SR; print(f"{zeilen[-1]['t0']:6.2f}-{t:6.2f} {rolle:8s} {satz}", flush=True)
     x = np.concatenate(T + [np.zeros(int(.3 * SR), np.float32)]); sf.write('stimme.wav', np.clip(x, -.98, .98), SR); json.dump(zeilen, open('zeilen.json', 'w'), ensure_ascii=False, indent=1); n = sum(len(z['text'].split()) for z in zeilen); print(f'{t:.1f} s, {n} Woerter, {n / t * 60:.0f} je Minute')
 
 

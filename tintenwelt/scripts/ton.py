@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Mischt Stimme, Musik, Atmosphaere, Schritte und Effekte -> ton.wav und quellen.md.
 Benutzung: python3 scripts/ton.py ORDNER
-Effekte stehen im Film: b.ton(t, 'plopp', db). Orte: @plan(atmo='platz', boden='stein'). Musik: MUSIK = [(von, bis, 'schelmisch' oder Titel, db, Start im Stueck)] in film.py."""
+Effekte stehen im Film: b.ton(t, 'plopp', db). Orte: @plan(atmo='platz', boden='stein'). Musik: MUSIK = [(von, bis, 'schelmisch' oder Titel, db, Start im Stueck)] in film.py.
+Musikpause: b.stille(t, dauer) im Plan oder STILLE = [(t, dauer)] in film.py: Musik ganz weg, Ort fast weg (Vorbild: 2-6 je Minute, meist 1-3 s, auf Pointe, Figurensatz, Gefuehl).
+Der Ort soll weiterlaufen: b.stille(t, dauer, ort=True)."""
 import sys, os, json, glob, random, subprocess, urllib.parse, urllib.request, math
 import numpy as np, soundfile as sf
 from scipy.ndimage import uniform_filter1d as glatt
@@ -50,13 +52,14 @@ def main():
         a = int(t * SR)
         if a < 0: x = x[-a:]; a = 0
         x = x[:max(0, N - a)]; ziel[a:a + len(x)] += x * 10 ** (db / 20)
-    letzte = None
+    gespielt = set(); stille = [tuple(q) + (False,) * (3 - len(q)) for q in (getattr(film, 'STILLE', []) if film else [])]
     for i, p in enumerate(R.PLAENE):
         b = R.buehne(i); t0, t1 = G[i]
+        stille += b.stillen
         for t, n, db in b.toene:
             if n in ATMO: continue
             if n not in FX: fehl.append(n); continue
-            f, gr = FX[n]; k = zahl.get(n, 0); zahl[n] = k + 1; w = finde(f[k % len(f)]); x = lies(w); x = x[:int(min(len(x) / SR, 2.6 if n != 'uhr' else t1 - t0) * SR)]; setz(mix, blende(x, .003, .12), t, V + gr + db - laut(x))
+            f, gr = FX[n]; k = zahl.get(n, 0); zahl[n] = k + 1; w = finde(f[k % len(f)]); gespielt.add(f[k % len(f)]); x = lies(w); x = x[:int(min(len(x) / SR, 2.6 if n != 'uhr' else t1 - t0) * SR)]; setz(mix, blende(x, .003, .12), t, V + gr + db - laut(x))
         for q in b.spieler:                                                 # Schritte genau dann, wenn ein Fuss aufsetzt
             if q.name == 'x': continue
             for u0, u1, zx, zy, art, _, _ in q.wege:
@@ -65,16 +68,41 @@ def main():
                     _, po, _, _, _, h = q.stand(t)
                     for s in 'lr':
                         am = po[s + 'fy'] < .02 and h < .02
-                        if am and alt.get(s) is False: k = zahl.get('schritt', 0); zahl['schritt'] = k + 1; f = SCHRITT[getattr(p, 'boden', 'stein')]; x = lies(finde(f[k % len(f)])); setz(mix, x, t, V - 20 - laut(x))
+                        if am and alt.get(s) is False: k = zahl.get('schritt', 0); zahl['schritt'] = k + 1; f = SCHRITT[getattr(p, 'boden', 'stein')]; gespielt.add(f[k % len(f)]); x = lies(finde(f[k % len(f)])); setz(mix, x, t, V - 20 - laut(x))
                         alt[s] = am
         a = getattr(p, 'atmo', None)
-        if a: x = lies(finde(ATMO[a])); n = int((t1 - t0 + .3) * SR); x = np.tile(x, (n // len(x) + 1, 1)); o = int(t0 * SR) % max(1, len(x) - n) if len(x) > n else 0; setz(atm, blende(x[o:o + n], .15, .15), max(0, t0 - .15), V - 28 - laut(x))
+        if a: gespielt.add(ATMO[a]); x = lies(finde(ATMO[a])); n = int((t1 - t0 + .3) * SR); x = np.tile(x, (n // len(x) + 1, 1)); o = int(t0 * SR) % max(1, len(x) - n) if len(x) > n else 0; setz(atm, blende(x[o:o + n], .15, .15), max(0, t0 - .15), V - 28 - laut(x))
     n = int(.03 * SR); env = np.sqrt(np.maximum(glatt((sprache ** 2).mean(1), n), 0)); off = (env > 10 ** ((V - 22) / 20)).astype(np.float32); g = int(.35 * SR); off = np.clip(glatt(off, g) * 2.2, 0, 1)[:, None]      # Musik weicht der Stimme
     for m in getattr(film, 'MUSIK', []) if film else []:
-        a, e, titel, db, start = (list(m) + [0, 0])[:5]; e = ende if e is None else e; titel = MUSIKLISTE[titel][0] if titel in MUSIKLISTE else titel; x = lies(lade_musik(titel, O))[int(start * SR):]; x = x[:int((e - a) * SR)]; setz(mus, blende(x, .15 if a > .1 else .02, 1.2 if e >= ende - .1 else .30), a, V + db - laut_stimme(x)); z = f'"{titel}" Kevin MacLeod (incompetech.com), CC BY 4.0, http://creativecommons.org/licenses/by/4.0/'; z in quellen or quellen.append(z)
-    mus *= 1 - off * (1 - 10 ** (-7.5 / 20)); atm *= 1 - off * (1 - 10 ** (-4 / 20)); x = sprache + mix + mus + atm; ziel = os.path.join(O, 'ton.wav'); sf.write(ziel + '.roh.wav', x, SR, subtype='FLOAT')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', ziel + '.roh.wav', '-af', 'loudnorm=I=-15:TP=-1.2:LRA=7:linear=true,alimiter=limit=.88:level=false', '-ar', str(SR), ziel], check=True); os.remove(ziel + '.roh.wav')
-    open(os.path.join(O, 'quellen.md'), 'w').write('# Quellen (in die Videobeschreibung kopieren)\n\nMusik:\n' + '\n'.join('- ' + q for q in quellen) + '\n\nEffekte: CC0, keine Nennung noetig.\n'); v = V; L = lambda y: 10 * math.log10(max((y ** 2).mean(), 1e-9)); print(f'Stimme {v:.1f} dB | Musik unter Stimme {L((mus * off)[off[:, 0] > .9]) - v:.1f} dB | Effekte {sum(zahl.values())} = {sum(zahl.values()) / ende * 60:.0f}/min | {ende:.1f} s'); fehl and print('UNBEKANNTE KLAENGE:', sorted(set(fehl)))
+        a, e, titel, db, start = (list(m) + [0, 0])[:5]; e = ende if e is None else e; titel = MUSIKLISTE[titel][0] if titel in MUSIKLISTE else titel; x = lies(lade_musik(titel, O))[int(start * SR):]; x = x[:int((e - a) * SR)]; setz(mus, blende(x, .15 if a > .1 else .02, 1.2 if e >= ende - .1 else .30), a, V + db - laut_stimme(x)); titel in quellen or quellen.append(titel)
+    mus *= 1 - off * (1 - 10 ** (-5.5 / 20)); atm *= 1 - off * (1 - 10 ** (-4 / 20)); mus *= luecken(N, stille, 0.); atm *= luecken(N, [q for q in stille if not q[2]], .16); x = sprache + mix + mus + atm; ziel = os.path.join(O, 'ton.wav'); sf.write(ziel + '.roh.wav', x, SR, subtype='FLOAT')
+    g = -15 - messen(ziel + '.roh.wav')[0]                                   # fester Pegel statt loudnorm: loudnorm drueckt Leises hoch und macht den Ton flach
+    for _ in range(3):
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', ziel + '.roh.wav', '-af', f'volume={g:.2f}dB,alimiter=limit=.84:level=false:attack=3:release=60', '-ar', str(SR), ziel], check=True); I, lra = messen(ziel)
+        if abs(I + 15) < .3: break
+        g += -15 - I
+    os.remove(ziel + '.roh.wav')
+    schreibe_quellen(O, quellen, gespielt); v = V; L = lambda y: 10 * math.log10(max((y ** 2).mean(), 1e-9)); print(f'Stimme {v:.1f} dB | Musik unter Stimme {L((mus * off)[off[:, 0] > .9]) - v:.1f} dB | Effekte {sum(zahl.values())} = {sum(zahl.values()) / ende * 60:.0f}/min | {ende:.1f} s | {I:.1f} LUFS, LRA {lra:.1f} | Musikpausen {len(stille)} = {len(stille) / ende * 60:.1f}/min'); fehl and print('UNBEKANNTE KLAENGE:', sorted(set(fehl)))
+
+
+def messen(p): import re; o = subprocess.run(['ffmpeg', '-hide_banner', '-i', p, '-af', 'ebur128=framelog=quiet', '-f', 'null', '-'], capture_output=True, text=True).stderr; return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', o)[-1]), float(re.findall(r'LRA:\s+(-?[\d.]+) LU', o)[-1])
+
+
+def luecken(N, stille, rest):
+    """1 = spielt, rest = Pause. Geht in .10 s weg und kommt in .30 s zurueck."""
+    h = np.ones(N, np.float32); a, z = int(.10 * SR), int(.30 * SR)
+    for t, d, *_ in stille:
+        i, j = max(0, int(t * SR)), min(N, int((t + d) * SR)); q = np.ones(N, np.float32); q[i:j] = rest; v = max(0, i - a); q[v:i] = np.linspace(1, rest, i - v); e = min(N, j + z); q[j:e] = np.linspace(rest, 1, e - j) if e > j else 1; h = np.minimum(h, q)
+    return h[:, None]
+
+
+def schreibe_quellen(O, musik, klang):
+    """quellen.md: Name | Link | Lizenz | Nennung. Oben der Block fuer die Videobeschreibung."""
+    Q = json.load(open(os.path.join(HIER, '..', 'assets', 'klang_quellen.json'))); K = json.load(open(os.path.join(O, 'klang_quellen.json'))) if os.path.exists(os.path.join(O, 'klang_quellen.json')) else {}; by = 'https://creativecommons.org/licenses/by/4.0/'
+    Z = ['# Quellen', '', '## In die Videobeschreibung kopieren (Pflicht)', '```', *[f'"{t}" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\n{by}\n' for t in musik], '```', '', '## Liste', '| Name | Link | Lizenz | Urheber nennen? |', '|---|---|---|---|']
+    Z += [f"| Musik: {t} | https://incompetech.com/music/royalty-free/mp3-royaltyfree/{urllib.parse.quote(t)}.mp3 | CC BY 4.0 | **ja** |" for t in musik]
+    for n in sorted(klang): name, link, lz = {**Q, **K}.get(n, ['?', '', 'PRUEFEN']); Z.append(f"| {n} ({name}) | {link or '-'} | {lz} | {'nein' if lz != 'PRUEFEN' else '?'} |")
+    open(os.path.join(O, 'quellen.md'), 'w').write('\n'.join(Z) + '\n')
 
 
 def laut_stimme(x): m = (x ** 2).mean(1); n = int(.4 * SR); q = m[:len(m) // n * n].reshape(-1, n).mean(1); q = q[q > 1e-6]; return 10 * math.log10(np.percentile(q, 70)) if len(q) else -60

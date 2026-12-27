@@ -53,6 +53,7 @@ def wort(w, nr=None, ab=None, ende=False):
 
 
 def dauer():
+    if not os.path.exists(os.path.join(ORDNER['film'], 'stimme.wav')): return WOERTER[-1]['t1'] if WOERTER else 0.      # vor der Aufnahme: geschaetzte Zeiten
     import soundfile as sf
     i = sf.info(os.path.join(ORDNER['film'], 'stimme.wav')); return i.frames / i.samplerate
 
@@ -61,6 +62,7 @@ _h = {}
 def huelle(t0, t1):
     """Lautstaerke der Stimme je Bild, 0-1, fuer die Lippen."""
     p = os.path.join(ORDNER['film'], 'stimme.wav')
+    if not os.path.exists(p): return [.55 + .45 * math.sin(k * 1.9) for k in range(int((t1 - t0) * FPS) + 3)]
     if p not in _h: import soundfile as sf; x, sr = sf.read(p, dtype='float32'); x = x if x.ndim == 1 else x.mean(1); n = sr // FPS; q = np.sqrt((x[:len(x) // n * n].reshape(-1, n) ** 2).mean(1)); _h[p] = np.clip(q / (np.percentile(q, 95) + 1e-6), 0, 1)
     return list(_h[p][int(t0 * FPS):int(t1 * FPS) + 3])
 
@@ -68,10 +70,16 @@ def huelle(t0, t1):
 # ---------------------------------------------------------------- Plan und Buehne
 class Plan:
     def __init__(s, fn, **k):
-        s.fn, s.name = fn, fn.__name__; d = dict(ab=0., kulisse=None, licht='tag', kamera=None, zoom=(1., 1.05), mitte=((.5, .5), (.5, .5)), unschaerfe=.30, fokus=None, samples=18, wackel=(), lichtwerte={}, treff=None, hell=1., himmel=None, bis=None, rolle=0.); d.update(k); s.__dict__.update(d); s.felder = {f: k.get(f, '') for f, _ in FELDER}
+        s.fn, s.name = fn, fn.__name__; d = dict(ab=0., kulisse=None, licht='tag', kamera=None, zoom=(1., 1.05), mitte=((.5, .5), (.5, .5)), unschaerfe=.30, fokus=None, samples=18, wackel=(), lichtwerte={}, treff=None, hell=1., himmel=None, bis=None, rolle=0., fahrt=None); d.update(k); s.__dict__.update(d); s.felder = {f: k.get(f, '') for f, _ in FELDER}
+
+    def kameras(s):
+        """Eine Kamera, oder zwei (Anfang, Ende) bei einer Fahrt: parallel verschoben, gleiche Blickrichtung."""
+        if not s.fahrt: return [s.kamera]
+        a, z, f = np.array(s.kamera[0], float), np.array(s.kamera[1], float), s.kamera[2]; v = (z - a) / np.linalg.norm(z - a); r = np.cross(v, [0, 0, 1]); r /= np.linalg.norm(r); h = np.cross(r, v); return [(tuple((a + d).round(5).tolist()), tuple((z + d).round(5).tolist()), f) for d in (q[0] * r + q[1] * h + q[2] * v for q in s.fahrt)]
 
     @property
-    def schluessel(s): return hashlib.md5(json.dumps([s.kulisse, s.licht, s.lichtwerte, s.kamera, s.samples, _quelle(s.kulisse)], default=str).encode()).hexdigest()[:12]
+    def schluessel(s): return s.schluessel_(0)
+    def schluessel_(s, k): return hashlib.md5(json.dumps([s.kulisse, s.licht, s.lichtwerte, s.kameras()[k], s.samples, _quelle(s.kulisse)], default=str).encode()).hexdigest()[:12]
 
 
 def _quelle(k):
@@ -89,7 +97,7 @@ def kulisse(fn): KULISSEN[fn.__name__] = fn; return fn
 
 
 class Buehne:
-    def __init__(s, p, t0, t1): s.plan, s.t0, s.t1, s.spieler, s.flache, s.schrift, s.toene, s.bild2d, s.d3, s.oben, s.blitze = p, t0, t1, [], [], [], [], None, [], [], []
+    def __init__(s, p, t0, t1): s.plan, s.t0, s.t1, s.spieler, s.flache, s.schrift, s.toene, s.bild2d, s.d3, s.oben, s.blitze, s.stillen = p, t0, t1, [], [], [], [], None, [], [], [], []
     def figur(s, name, x=0., y=-1.5, yaw=0, pose='stehen', mimik='cool', **k):
         f = FIG[name] if isinstance(name, str) else name; neu = {a: k.pop(a) for a in list(k) if a in f}; f = {**f, **neu}; f = hungern(f, neu) if 'hunger' in neu else f; f = f if k.pop('ausnahme', False) else {**anpassen(f, name if isinstance(name, str) else len(s.spieler)), **neu}; q = Spieler(f, x, y, yaw, pose, mimik, name=name if isinstance(name, str) else 'x', **k); q.t0 = s.t0; s.spieler.append(q); return q
     def menge(s, n, x0, x1, y0, y1, seed=1, yaw=None, mimik=('cool', 'neutral', 'grinsen', 'skeptisch'), pose=('stehen', 'verschraenkt', 'huefte', 'stehen')):
@@ -105,6 +113,7 @@ class Buehne:
     def vollbild(s, fn): s.bild2d = fn                                                               # 2D-Einblendung statt Kulisse
     def plakette(s, txt, x=44, y=66, gr=38, von=None): s.schrift.append((txt, x, y, gr, s.t0 + .08 if von is None else von))
     def ton(s, t, name, db=0.): s.toene.append((t, name, db))
+    def stille(s, t, dauer=1.2, ort=False): s.stillen.append((t, dauer, ort))                       # Musik weg (ort=True: Geraeusch des Orts bleibt)
     def ueber(s, fn): s.oben.append(fn)                                                              # fn(g, t) malt zuletzt ueber das ganze Bild, 1920 x 1080
     def regen(s, n=230, wind=-.32, a=.42): s.ueber(lambda g, t: EB.regen(g, t, n, wind, a))
     def blitz(s, t0, k=1.): s.blitze.append((t0, k)); s.ton(t0 + .12, "donner", -2)          # k = Staerke; .3 in Raeumen mit Lampe
@@ -120,7 +129,7 @@ def statisten(n, seed=1):
 def grenzen():
     ab = []
     for p in PLAENE: ab.append(p.ab if not isinstance(p.ab, str) else wort(p.ab, 1, ab[-1] + .02 if ab else 0.))      # Woerter der Reihe nach
-    e = max(dauer() + .35, ab[-1] + .8) if os.path.exists(os.path.join(ORDNER['film'], 'stimme.wav')) else ab[-1] + 2
+    e = max(dauer() + .35, ab[-1] + .8) if WOERTER or os.path.exists(os.path.join(ORDNER['film'], 'stimme.wav')) else ab[-1] + 2
     ab = [max(0, round((a - (VORLAUF if i else 0)) * FPS) / FPS) for i, a in enumerate(ab)]; ab[0] = 0.
     if PLAENE[-1].bis: e = PLAENE[-1].bis
     return [(a, b) for a, b in zip(ab, ab[1:] + [round(e * FPS) / FPS])]
@@ -140,10 +149,11 @@ def lade_platte(p, b, res=1920):
         _pl.clear(); fo = p.fokus; pf = pfad_platte(p, res)
         if fo is None and b.spieler: m = json.loads(str(np.load(pf)['meta'])); Mk = np.array(m['Mk']); fo = min(-(Mk @ np.array([q.x, q.y, .7, 1]))[2] for q in b.spieler[:2])
         _pl[k] = K.Platte(pf, fo or 5., p.unschaerfe, himmel=p.himmel)
+        if p.fahrt: _pl[k].ende = K.Platte(pfad_platte(p, res, 1), fo or 5., p.unschaerfe, himmel=p.himmel)
     return _pl[k]
 
 
-def pfad_platte(p, res): return os.path.join(ORDNER['film'], 'bau', 'platten', f'{p.schluessel}_{res}.npz')
+def pfad_platte(p, res, k=0): return os.path.join(ORDNER['film'], 'bau', 'platten', f'{p.schluessel_(k)}_{res}.npz')
 def pfad_sprite(p, name, res): return os.path.join(ORDNER['film'], 'bau', 'platten', f'{p.schluessel}_{name}_{res}_s.npz')
 
 
@@ -162,6 +172,7 @@ def malen(b, t, W=1920, H=1080, res=1920):
         if tw <= t < tw + .4: e = st * (1 - (t - tw) / .4) ** 2; wk = [e * math.sin(t * 91), e * math.cos(t * 77)]
     wk[0] += .0006 * math.sin(t * 1.7); wk[1] += .0006 * math.sin(t * 2.1 + 1)
     pl = lade_platte(p, b, res); e = u * u * (3 - 2 * u) * .35 + u * .65; z = p.zoom[0] + (p.zoom[1] - p.zoom[0]) * e; m = [p.mitte[0][j] + (p.mitte[1][j] - p.mitte[0][j]) * e for j in (0, 1)]
+    if p.fahrt: pl = pl.fahren(pl.ende, *p.fahrt, e)                         # fahrt=((rechts, hoch, vor) am Anfang, am Ende) in Metern
     ak = [q.akteur(t, pl) for q in b.spieler if q.sicht[0] <= t < q.sicht[1]]
     for fn, x, y, zz, k, sch, fa, v, bi, weg, kw in b.flache:
         if v <= t < bi: x, y, zz = weg(t) if weg else (x, y, zz); nimmt = fn.__code__.co_argcount > 1; ak.append(K.Akteur((lambda g, fn=fn: fn(g, t)) if nimmt else fn, x, y, zz, k, 0, schatten=sch, farbig=fa, **kw))

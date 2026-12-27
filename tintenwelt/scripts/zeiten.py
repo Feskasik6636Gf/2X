@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """stimme.wav (oder fertige Aufnahme) -> woerter.json mit Anfang und Ende jedes Worts.
 Benutzung: python3 scripts/zeiten.py FILMORDNER [--sprache de] [--modell small]
+          python3 scripts/zeiten.py FILMORDNER --schaetzen     vor der Aufnahme: Zeiten aus text.txt schaetzen, damit Storyboard und Entwuerfe schon mit wort('...') laufen
 Gibt es zeilen.json oder text.txt, bleibt der Wortlaut genau so; sonst zaehlt, was gehoert wurde."""
 import sys, os, json, re, argparse, difflib
 def norm(s): return re.sub(r'[^a-zäöüß0-9]', '', s.lower())
 
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument('ordner'); a.add_argument('--sprache', default='de'); a.add_argument('--modell', default='small'); a = a.parse_args(); os.chdir(a.ordner)
+    a = argparse.ArgumentParser(); a.add_argument('ordner'); a.add_argument('--sprache', default='de'); a.add_argument('--modell', default='small'); a.add_argument('--schaetzen', action='store_true'); a = a.parse_args(); os.chdir(a.ordner)
+    if a.schaetzen: return schaetzen()
     if not os.path.exists('stimme.wav'):
         import glob, subprocess
         q = [p for e in ('mp3', 'm4a', 'wav', 'ogg', 'opus') for p in glob.glob('*.' + e)]; assert q, 'Keine Aufnahme im Ordner'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', q[0], '-ac', '1', '-ar', '48000', 'stimme.wav'], check=True)
@@ -22,10 +24,21 @@ def main():
         for i, z in enumerate(Z):                                            # jede Zeile fuer sich: keine Verschiebung
             v = max(0, z['t0'] - .15); h = hoere(np.concatenate([x[int(v * sr):int((z['t1'] + .15) * sr)], np.zeros(int(.4 * sr), np.float32)]), v, z['text']); O += angleichen(z['text'].split(), h, z['t0'], z['t1'], i, z['rolle'])
     else:
-        h = hoere(x, 0); t = open('text.txt', encoding='utf8').read() if os.path.exists('text.txt') else None; O = angleichen(re.sub(r'(?m)^[A-ZÄÖÜ_0-9]+\s*(\([^)]*\))?:', '', t).split(), h, h[0]['t0'], h[-1]['t1'], 0, 'ERZ') if t else [dict(**w, zeile=0, rolle='ERZ') for w in h]
+        h = hoere(x, 0); t = open('text.txt', encoding='utf8').read() if os.path.exists('text.txt') else None; O = angleichen(re.sub(r'\[[^\]]*\]|(?m:^#.*$|^[A-ZÄÖÜ_0-9]+\s*(\([^)]*\))?:)', '', t).split(), h, h[0]['t0'], h[-1]['t1'], 0, 'ERZ') if t else [dict(**w, zeile=0, rolle='ERZ') for w in h]
         n = 0
         for w in O: w['zeile'] = n; n += bool(re.search(r'[.!?…]["“”»«]?$', w['w']))
     json.dump(dict(woerter=[{**w, 't0': round(w['t0'], 3), 't1': round(w['t1'], 3)} for w in O]), open('woerter.json', 'w'), ensure_ascii=False, indent=0); print(len(O), 'Woerter;', ' '.join(f"{w['w']}@{w['t0']:.2f}" for w in O))
+
+
+def schaetzen(je=.062, pause=.26, komma=.22):
+    O, Z, t = [], [], .12
+    for z in open('text.txt', encoding='utf8'):
+        m = re.match(r'([A-ZÄÖÜ_0-9]+)\s*(?:\(([-+.\d]*)(?:,\s*[-+.\d]+)?\))?\s*:\s*(.*)', z.strip())
+        if not m: continue
+        s = re.sub(r'\s*\[[^\]]*\]\s*', ' ', m[3]).strip(); t += (pause + float(m[2] or 0)) if Z else 0; a = t
+        for w in s.split(): d = max(.12, je * len(norm(w))); O.append(dict(w=w, t0=round(t, 3), t1=round(t + d, 3), zeile=len(Z), rolle=m[1])); t += d + (komma if re.search(r'[,.:;!?…]$', w) else 0)
+        t = O[-1]['t1']; Z.append(dict(nr=len(Z) + 1, rolle=m[1], text=s, t0=round(a, 3), t1=round(t, 3)))
+    json.dump(dict(woerter=O, geschaetzt=True), open('woerter.json', 'w'), ensure_ascii=False, indent=0); json.dump(Z, open('zeilen.json', 'w'), ensure_ascii=False, indent=1); print(f'geschaetzt: {t:.1f} s, {len(O)} Woerter, {len(O) / t * 60:.0f} je Minute')
 
 
 def angleichen(soll, h, t0, t1, zeile, rolle):

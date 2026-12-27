@@ -72,6 +72,24 @@ def _fernrand(x, al, tief):
     x = x.astype(np.float32); a = al[..., 0]; fern = cv2.erode(np.where(a > .985, np.minimum(tief, 1e5), 1e5).astype(np.float32), np.ones((5, 5), np.uint8)) > 38; w = (a > .985).astype(np.float32); n = cv2.boxFilter(w, -1, (7, 7), normalize=False); m = cv2.boxFilter(x * w[..., None], -1, (7, 7), normalize=False) / np.maximum(n, 1)[..., None]; rand = cv2.dilate(((a > .002) & (a < .985)).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0; b = rand & fern & (n > 2) & ((a < .985) | (x.max(2) < .85 * m.max(2))); x[b] = m[b]; return x
 
 
+@njit(cache=True, fastmath=True)
+def _umlegen(tief, f, rx, ho, vo):
+    """Fuer jeden Zielpunkt der Quellpunkt (U, V) nach einer Kamerafahrt."""
+    H, W = tief.shape; Z = np.full((H, W), 1e9, np.float32); U = np.zeros((H, W), np.float32); V = np.zeros((H, W), np.float32); cx, cy = W / 2, H / 2
+    for j in range(H):
+        for i in range(W):
+            d = tief[j, i]; z = d - vo
+            if z < .15: continue
+            k = d / z; x = cx + (i - cx) * k - rx * f / z; y = cy + (j - cy) * k + ho * f / z; x0, y0 = int(math.floor(x)), int(math.floor(y))
+            for b in (y0, y0 + 1):
+                if b < 0 or b >= H: continue
+                for a in (x0, x0 + 1):
+                    if a < 0 or a >= W: continue
+                    e = abs(a - x) + abs(b - y); q = z * (1 + .004 * e)         # bei gleicher Flaeche gewinnt der naehere Punkt
+                    if q < Z[b, a]: Z[b, a] = q; U[b, a] = i + (a - x) / k; V[b, a] = j + (b - y) / k
+    return U, V, Z
+
+
 class Platte:
     def __init__(s, pfad, fokus=None, unschaerfe=0., himmel=None):
         z = np.load(pfad); s.m = json.loads(str(z['meta'])); st = s.st = s.m['stimmung']; s.w, s.h = s.m['w'], s.m['h']; s.Mk = np.array(s.m['Mk'], np.float64); s.f = s.w / 2 / math.tan(math.radians(s.m['kam']['fov']) / 2)
@@ -84,6 +102,7 @@ class Platte:
             x = _fernrand(x, al, s.tief); o = (x * al + hm * (1 - al)).astype(np.float32)                 # Combined ist vormultipliziert, Rand passt
             return _fleckfrei(o)
         s.a, s.b = fertig(z['a']), fertig(z['b']); s.fokus, s.staerke = fokus, unschaerfe
+        s.a0, s.b0 = s.a, s.b                                               # scharf, fuer Fahrten
         if unschaerfe > 0 and fokus: s.a, s.b = s._tiefe(s.a), s._tiefe(s.b)
         d = s.m['zur_sonne']; s.sonne = np.array(d, np.float64); s.licht_x = float(np.dot(s.sonne, s.rechts))
 
@@ -93,6 +112,25 @@ class Platte:
         c = np.minimum(s.coc(s.tief), 30 * s.w / 1920); c = cv2.GaussianBlur(np.maximum(c, cv2.erode(c, np.ones((3, 3)))).astype(np.float32), (0, 0), 2); stufen = [0, 1.6, 3.6, 8, 17]; bl = [x] + [cv2.GaussianBlur(x, (0, 0), q * s.w / 1920) for q in stufen[1:]]; e = np.array([0, 2., 5., 12., 28.]) * s.w / 1920; o = x.copy()
         for i in range(4): u = np.clip((c - e[i]) / (e[i + 1] - e[i]), 0, 1)[..., None]; o = np.where(c[..., None] > e[i], bl[i] * (1 - u) + bl[i + 1] * u, o)
         return o.astype(np.float32)
+
+    def _verlegt(s, v):
+        """Farben, Orte und Tiefe dieser Platte, gesehen aus einer um v = (rechts, hoch, vor) Meter verschobenen Kamera. g = Vertrauen: 1 sicher, .001 weicher Rand, 0 leer."""
+        rx, ho, vo = (float(q) for q in v); h, w = s.h, s.w
+        if not hasattr(s, '_nah'): s._nah = np.minimum(s.tief, 1e5).astype(np.float32); q = np.ones((3, 3), np.uint8); s._saum = ((cv2.erode(s._nah, np.ones((5, 5), np.uint8)) < .72 * s._nah) | (cv2.dilate(s._nah, q) > 1.12 * cv2.erode(s._nah, q))).astype(np.float32)      # Kanten: gemittelte Tiefe und Mischfarbe, nur nehmen, wenn die andere Platte dort auch unsicher ist
+        U, V, Z = _umlegen(s._nah, float(s.f), rx, ho, vo); leer = (Z >= 1e9) | (U < 0) | (U > w - 1) | (V < 0) | (V > h - 1); neu = lambda x, i: cv2.remap(x, U, V, i, borderMode=cv2.BORDER_REPLICATE)
+        t = neu(s.tief, cv2.INTER_NEAREST); t = np.where(t < 9e4, np.maximum(.05, t - vo), t); g = np.where(neu(s._saum, cv2.INTER_NEAREST) > .5, .001, 1.).astype(np.float32); g[leer] = 0; t[leer] = 1e6; return neu(s.a0, cv2.INTER_CUBIC), neu(s.b0, cv2.INTER_LINEAR), neu(s.pos, cv2.INTER_NEAREST), t.astype(np.float32), g
+
+    def fahren(s, ende, v0, v1, e):
+        """Kamerafahrt zwischen zwei echten Platten (s = Anfang, ende = Ende): beide werden an den Ort e (0-1) verlegt; was die eine nicht sieht, sieht die andere."""
+        import copy
+        v = [a + (b - a) * e for a, b in zip(v0, v1)]; da, db = [q - r for q, r in zip(v, v0)], [q - r for q, r in zip(v, v1)]; A, B = s._verlegt(da), ende._verlegt(db); n = copy.copy(s); ta, tb = A[3], B[3]; ka, kb = A[4], B[4]; ga, gb = (ka > 0) * (1 - e + 1e-6), (kb > 0) * (e + 1e-6); sa, sb = ka > 50 * kb, kb > 50 * ka; gl = ~sa & ~sb; ga = np.where(sb | (gl & (ta > tb * 1.06 + .05)), 0, ga); gb = np.where(sa | (gl & (tb > ta * 1.06 + .05)), 0, gb); g = ga + gb; leer = g <= 0; m = (gb / np.where(leer, 1, g))[..., None].astype(np.float32)
+        n.a, n.b = A[0] + (B[0] - A[0]) * m, A[1] + (B[1] - A[1]) * m; q = m[..., 0] > .5; n.tief = np.where(q, tb, ta); n.pos = np.where(q[..., None], B[2], A[2])
+        if leer.any():                                                      # winzige Reste, die keine der beiden sieht
+            f = (~leer).astype(np.float32); z = cv2.GaussianBlur(f, (0, 0), 4)[..., None] + 1e-5; n.tief[leer] = 1e5; n.pos[leer] = 1e4
+            for x in (n.a, n.b): x[leer] = (cv2.GaussianBlur(x * f[..., None], (0, 0), 4) / z)[leer]
+        rx, ho, vo = da; n.Mk = s.Mk.copy(); n.Mk[:3, 3] -= np.array([rx, ho, -vo]); n.kpos = np.linalg.inv(n.Mk)[:3, 3]
+        if s.staerke > 0 and s.fokus: n.fokus = max(.3, s.fokus - vo); n.a = n._tiefe(n.a); n.b = n._tiefe(n.b) if n.st['kraft'] > .01 else n.a      # Schaerfe erst nach der Fahrt, sonst zieht der weiche Rand Schlieren
+        return n
 
     def projiziere(s, p):
         q = s.Mk @ np.array([*p, 1.]); d = max(1e-3, -q[2]); return s.w / 2 + q[0] / d * s.f, s.h / 2 - q[1] / d * s.f, d

@@ -15,7 +15,7 @@ def zeit(t): return f'{int(t // 60)}:{t % 60:05.2f}'
 
 def sicht(p, u, punkt):
     """Punkt der Welt -> Bild (0-1) ohne Platte, mit Zoom zur Zeit u (0-1)."""
-    pos, ziel, fov = p.kamera; pos, ziel, q = np.array(pos, float), np.array(ziel, float), np.array(punkt, float); v = ziel - pos; v /= np.linalg.norm(v); r = np.cross(v, [0, 0, 1]); r /= np.linalg.norm(r); o = np.cross(r, v); d = q - pos; t = max(.05, d @ v); f = .5 / math.tan(math.radians(fov) / 2); x, y = .5 + f * (d @ r) / t, .5 - f * (d @ o) / t * 16 / 9
+    pos, ziel, fov = p.kamera; pos, ziel, q = np.array(pos, float), np.array(ziel, float), np.array(punkt, float); v = ziel - pos; v /= np.linalg.norm(v); r = np.cross(v, [0, 0, 1]); r /= np.linalg.norm(r); o = np.cross(r, v); e = u * u * (3 - 2 * u) * .35 + u * .65; fa = getattr(p, 'fahrt', None); pos = pos + (sum((fa[0][j] + (fa[1][j] - fa[0][j]) * e) * a for j, a in enumerate((r, o, v))) if fa else 0); d = q - pos; t = max(.05, d @ v); f = .5 / math.tan(math.radians(fov) / 2); x, y = .5 + f * (d @ r) / t, .5 - f * (d @ o) / t * 16 / 9
     e = u * u * (3 - 2 * u) * .35 + u * .65; z = p.zoom[0] + (p.zoom[1] - p.zoom[0]) * e; m = [p.mitte[0][j] + (p.mitte[1][j] - p.mitte[0][j]) * e for j in (0, 1)]; return .5 + (x - m[0]) * z, .5 + (y - m[1]) * z
 
 
@@ -73,7 +73,7 @@ def film(R, O, datei):
     o = r('-vf', 'freezedetect=n=0.0004:d=0.6,blackdetect=d=0.08:pix_th=0.06', '-af', 'ebur128=peak=true:framelog=quiet')
     for m in re.findall(r'freeze_start: ([\d.]+)', o): t = float(m); p = next((p.name for (x, y), p in zip(G, R.PLAENE) if x <= t < y), '?'); print(f'  STANDBILD ab {t:.2f} s ({p})'); e += 1
     for m in re.findall(r'black_start:([\d.]+)', o): print('  SCHWARZ ab', m); e += 1
-    I = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', o)[-1]); lra = float(re.findall(r'LRA:\s+(-?[\d.]+) LU', o)[-1]); tp = float(re.findall(r'Peak:\s+(-?[\d.]+) dBFS', o)[-1]); print(f'Lautheit {I:.1f} LUFS (Vorbild -14.1 bis -16.6), LRA {lra:.1f} (2.8-5.4), Spitze {tp:.1f} dBFS'); e += not -17 < I < -13.5
+    I = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', o)[-1]); lra = float(re.findall(r'LRA:\s+(-?[\d.]+) LU', o)[-1]); tp = float(re.findall(r'Peak:\s+(-?[\d.]+) dBFS', o)[-1]); print(f'Lautheit {I:.1f} LUFS (Vorbild -14.1 bis -16.6), LRA {lra:.1f} (25-s-Stuecke im Vorbild 1.8-4.8, Mitte 2.9), Spitze {tp:.1f} dBFS'); e += not -17 < I < -13.5; n = len(getattr(sys.modules['film'], 'STILLE', [])) + sum(len(R.buehne(i).stillen) for i in range(len(G))); print(f'Musikpausen {n / G[-1][1] * 60:.1f}/min (Vorbild 2-6)'); (lra < 2 or n / G[-1][1] * 60 < 1.5) and print('  TON ZU FLACH: klang.md 3 (Pausen der Musik, Lautstaerke je Zeile)')
     S = json.load(open(os.path.join(WURZEL, 'references', 'style.json')))['paletten']; import cv2; ref = {'tag': 'улица_день', 'zimmer': 'комната_день', 'abend': 'вечер_закат', 'nacht': 'ночь_улица', 'mond': 'комната_ночь', 'lampe': 'комната_лампа', 'wasser': 'под_водой', 'regen': 'пасмурно_дождь'}; T = {}
     ZIEL = {'tag': (.57, .41), 'zimmer': (.53, .39), 'abend': (.49, .42), 'nacht': (.32, .49), 'mond': (.24, .51), 'lampe': (.42, .59), 'wasser': (.54, .56), 'regen': (.32, .25), '2D': (.61, .42)}
     for i, ((x, y), p) in enumerate(zip(G, R.PLAENE)): im = bilder_aus(datei, [(x + y) / 2], 320)[0]; h = cv2.cvtColor(im, cv2.COLOR_RGB2HSV); k = '2D' if R.buehne(i).bild2d else p.licht; T.setdefault(k, []).append((im.astype(float) @ [.2126, .7152, .0722] / 255, h[..., 1] / 255.))
