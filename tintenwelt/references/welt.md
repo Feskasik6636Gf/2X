@@ -13,17 +13,38 @@ def pizzeria():
 
 | Модуль | Что есть |
 |---|---|
-| `haeuser` | haus (этажи, цвет, ставни, `shop=(имя, цвет)`, `licht=.5` окна ночью, balkon) · **aussentreppe** (лестница у стены, даёт большую тень) · **nachtstadt** (целый ночной город) · hochhaus · laden · turm · strasse · platz · laterne(an=) · bank · zaun · mauer · brunnen · wimpel · pfosten_schild · tafel · schriftzug · verbot |
+| `haeuser` | haus (этажи, цвет, ставни, `shop=(имя, цвет)`, `licht=.5` окна ночью, balkon, `schmuck=0..1` плющ, лампы, бельё, горшки; для дальних домов `schmuck=0`) · **aussentreppe** (лестница у стены, даёт большую тень) · **nachtstadt** (целый ночной город) · hochhaus · laden · turm · strasse · platz · laterne(an=) · bank · zaun · mauer · brunnen · wimpel · pfosten_schild · tafel · schriftzug · verbot |
 | `raeume` | raum (своя комната) · kueche · wohnzimmer · kinderzimmer · klassenzimmer · flur · supermarkt; `nacht=True` включает лампу |
 | `moebel` | tisch stuhl sofa sessel bett schrank kommode regal teppich bild_wand uhr fernseher kuehlschrank kuechenzeile lampe_tisch lampe_steh lampe_decke obstschale topf teller tasse buch wecker kiste koffer ball eimer staffelei_tafel |
 | `fahrzeuge` | auto (klein, kombi, lieferwagen) · bus · fahrrad · roller · boot · eiswagen |
-| `kueste` | meer (волны до горизонта) · insel · leuchtturm(an=) · linse · laterne_innen (комната лампы) · stube (каюта) · schiff · deck · schaum · fels · rettungsring · fass · konserven · ofen · liegestuhl |
-| `natur` | baum busch hecke wiese blumen berg huegel wald stein topfpflanze boden |
+| `kueste` | meer (волны до горизонта; `flach=((x,y,r),…)` бирюзовое мелководье, `gischt` пена) · **ferne_kueste** (берег с деревней и горами на горизонте) · segelboot · boje(an=) · treibgut (обломки) · insel · leuchtturm(an=) · linse · laterne_innen (комната лампы) · stube (каюта) · schiff · deck · steuerhaus (мостик корабля) · galerie (балкон маяка) · schaum · fels · rettungsring · fass · konserven · ofen · liegestuhl |
+| `natur` | baum (kugel, rund, tanne) busch(bluehend=) hecke wiese blumen berg huegel wald stein topfpflanze boden · **weg** (дорожка по точкам с бордюром) · **rundbeet** (клумба) · **teich** (пруд) · **lattenzaun** · **spielplatz** |
+| `detail` | мелочи для улицы: rasen (травинки) blumenbeet efeu (плющ) topf ampel (висячий горшок) flaschen glaeser brote obstkiste pizza kreidetafel gulli kabel waescheleine wandlampe ausleger kies laubstreu fugengras |
+| `deko` | мелочи для комнат: lichterkette girlande wandregal(inhalt=) schiffchen heizkoerper steckdose schalter spiegel schuhe schirmstaender korb globus ranzen karte poster kinderbilder pinnwand poesie sturmfenster |
 | `welt` | kasten zyl kugel dreh prisma rohr flaeche + материалы matt lack metall putz holz ziegel dielen karo bruchstein gras stoff glas wasser leucht |
 
 Высоты под кукол: сиденье .31–.38, стол .62, кухня .85, дверь 2.05, тротуар .12.
 
-## 2. Правила сцены
+## 2. Главное правило: ничего не залито одним цветом
+Владелец канала требует: **фон, мир и предметы такие же подробные, как у автора.** Измерено на 270 кадрах автора (медиана): пустых участков 20 %, мелкой структуры 3,3, оттенков 544. Проверка: `pruefen.py $F detail`; план с пометкой `ZU LEER` не сдаём.
+
+| Что | Как сделано | Чего не делать |
+|---|---|---|
+| Любая поверхность | материал из `welt` сам даёт пятна, рельеф и лёгкий разброс тона | свой материал без `_variation` и `_bump` |
+| Стена дома | `putz`: мазки, потёки, тёмный низ, местами кирпич | `matt` на стену |
+| Кирпич, камень, доски, плитка | каждый элемент своего тона | одна картинка на всю стену |
+| Трава | `detail.rasen(...)` или `wiese(...)`: отдельные травинки, цветы, камешки | зелёная плоскость без травинок ближе 12 м |
+| Деревья, кусты, плющ | тысячи отдельных листьев | гладкие шары |
+| Небо | рисуется само: объёмные облака, перистые, дымка; шторм = тучи слоями и полосы дождя | `leucht`-плоскость вместо неба |
+| Море | волны, пена, мелководье, на горизонте **обязательно** берег, лодка или буй | пустая линия горизонта |
+| Витрина | `haus(shop=('BÄCKEREI', цвет))`: товар подбирается по слову (книги, цветы, пицца, хлеб, кафе, фрукты, одежда) | тёмное пустое окно |
+| Стена комнаты | узорные обои (`muster='blumen' / 'streifen' / 'punkte' / 'rauten' / 'sterne'`, без него дамаст) + деревянные панели снизу + рейка | однотонная стена больше 1 м² |
+| 2D-вставка | фон = настоящая поверхность (`licht_kamera.md`) | цветной градиент |
+
+**Минимум вещей на план:** улица 12 (ставни, цветы, лампа, вывеска, кашпо, доска с мелом, люк, листья, флажки, лавка, фонарь, дерево), комната 12 (2–4 картины, полка с вещами, растение, ковёр, лампа, розетка, обувь или корзина, книги, гирлянда), природа 10 (дорожка, клумба, забор, лавка, фонарь, ель, дом вдали, камни, цветы, куст).
+**Но сцена остаётся читаемой:** вокруг лица героя спокойный участок, вещи стоят по краям и сзади; вещь истории самая яркая.
+
+## 3. Правила сцены
 1. **Три слоя:** передний край или предмет → герой → стена/улица на 2–5 м → дальний слой.
 2. На каждом метре стены что-то есть: картина, полка, часы, окно, рейка, узор. На улице: ставни, ящики, вывеска, фонарь.
 3. Стена двухцветная с рейкой, узор обоев 25–40 % силы.
@@ -34,7 +55,7 @@ def pizzeria():
 8. **Дом снимай наискосок, не в лоб:** камера сдвинута вбок на 4–6 м, цель у дальнего угла, солнце `sonne=(34, ∓52)` с той же стороны, что и камера. На фасад падает одна большая тень: лестница, дерево за кадром, соседний дом (03 14:36).
 9. Меняй место каждые 2–4 плана. Для 25 с нужно 5–7 кулис, на минуту 8–12.
 
-## 3. Нет нужной вещи: строй
+## 4. Нет нужной вещи: строй
 ```python
 def kaktus(x, y, z=0):
     m = matt('#4f9a4a', .8, .1); zyl(x, y, z + .12, .11, .55, m, rund=.10); [rohr([(x, y, z + .35), (x + u*.2, y, z + .36), (x + u*.2, y, z + .55)], .05, m) for u in (-1, 1)]
@@ -52,10 +73,10 @@ q = b.figur('teen', x=.06, y=-.42, z=.26, yaw=82); q.sitz(-1, .43, 'sitzen_seite
 **Берёт вещь со стола:** рука `rh='offen'` тянется .34 с, нижний палец выше столешницы; в кадр касания `q.ding(t, 'r', …)` и вещь на столе исчезает (`bis=t`); потом поза `halten_r` .32 с.
 **Ночной город:** `nachtstadt(24, 80, 3, 0, seed)` + вода `boden(120, 26, welt.wasser('#2c2a86', 5.), 5, -1.7)` + перила впереди, `licht='nacht'`, угол 52.
 
-## 4. Эпохи, страны, погода
+## 5. Эпохи, страны, погода
 Меняются материалы и 3–4 предмета, стиль тот же: Средневековье = bruchstein + holz + факел + флаг; Япония = тёмное дерево, бумажные стены (`leucht` слабо), красный фонарь; космос = lack белый + leucht полосы + иллюминатор. Дождь `licht='regen'`, вода `licht='wasser'`.
-**Шторм ночью:** `licht='nacht', lichtwerte=dict(kraft=.9, himmel=.40, sterne=False, wolkenfarbe='#39427e')` + `b.regen(300)` + `b.blitz(t)`. Белые облака ночью = ошибка, облака всегда темнее лица героя.
+**Шторм ночью:** `licht='nacht', lichtwerte=dict(kraft=.9, himmel=.40, sterne=False, wolkenfarbe='#39427e')` + `b.regen(300)` + `b.blitz(t)` + тёплый источник (маяк, буй `boje(an=True)`, окно): синяя сцена без тёплого пятна выглядит пустой. Белые облака ночью = ошибка, облака всегда темнее лица героя.
 
-## 5. Кадрирование по высоте
+## 6. Кадрирование по высоте
 Герой 1,45 м, центр головы на 1,2 м. Цель камеры (второй кортеж) по z: крупно 1,10–1,20, по пояс 1,0–1,1, сидит на полу .85, общий план с домом 1,7. Цель выше 1,5 = герой уезжает под нижний край.
 **После правки в `assets/`** старые фоны не обновятся сами: `rendern.py ORDNER platten --neu --nur p03,p08`.

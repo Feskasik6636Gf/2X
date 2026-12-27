@@ -36,4 +36,14 @@
 `b.regen(n, wind, a)` дождь · `b.blitz(t, k)` молния с громом (`k=.3` в комнате с лампой, иначе всё выгорает) · `b.ueber(lambda g, t: …)` любой рисунок поверх кадра 1920×1080 · `EB.strahl(g, x, y, winkel, laenge, auf)` луч маяка или прожектора.
 
 ## 2D-вставки (`EB`)
-zettel · handy_gross · kalender · zaehler · vergleich · ding_gross · tafel_zeichnung · kurve_diagramm · zeitungsseite · karte_plan, фон `EB.grund(g, 'orange'|'blau'|'rot'|'violett'|'gruen'|'grau')`. Каждые 6–8 планов. Одна мысль, одно число, рукав цвета персонажа.
+zettel · handy_gross · kalender · zaehler · vergleich · ding_gross · tafel_zeichnung · kurve_diagramm · zeitungsseite · karte_plan, фон `EB.grund(g, 'orange')`. **Фон = настоящая поверхность с мелочами по краям, а не цвет:**
+| Имя | Что видно |
+|---|---|
+| `orange`, `gelb` | деревянный стол: чашка, карандаши, скрепки, монеты |
+| `rot`, `karo_blau` | клетчатая скатерть: базилик, помидоры, грибы, крошки |
+| `blau`, `tuerkis`, `gruen` | крашеные доски с облезшей краской (`blau`: ракушки, канат) |
+| `violett`, `dunkel` | тёмное дерево: компас, циркуль, канат, монеты |
+| `stein`, `ziegel`, `kork`, `leinen`, `marmor`, `grau`, `nacht` | каменная и кирпичная стена, пробка, ткань, мрамор, звёздное небо |
+
+Своя поверхность: добавь функцию в `engine/flaechen.py` → `ARTEN`. Бумага, тесто и ткань получают структуру сами: `EB.rahmen(g, form, farbe, art='papier'|'teig'|'stoff')`. Старая карта: `EB.seekarte(g, b, h, kuesten=((x, y, r), …))`, доли 0–1.
+ Каждые 6–8 планов. Одна мысль, одно число, рукав цвета персонажа.

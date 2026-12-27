@@ -2,6 +2,7 @@
 """Qualitaetspruefung.
   python3 scripts/pruefen.py ORDNER plan        vor dem Rendern: Laengen, Wort-Treffer, Fuesse, Kopf im Bild, leere Felder
   python3 scripts/pruefen.py ORDNER film        nach dem Rendern: Standbilder, Schwarz, Lautheit, Farben gegen style.json
+  python3 scripts/pruefen.py ORDNER detail      nach dem Rendern: ist jeder Plan so voll wie das Vorbild (keine einfarbigen Flaechen)
   python3 scripts/pruefen.py ORDNER vergleich   Blatt "Referenz | mein Bild" aus VERGLEICH in film.py -> vergleich.jpg
   python3 scripts/pruefen.py ORDNER streifen p03 [n]   n Bilder hintereinander aus dem fertigen Film (Bewegung ansehen)"""
 import sys, os, json, math, re, subprocess
@@ -80,6 +81,20 @@ def film(R, O, datei):
     return e
 
 
+def masse(b):
+    """Detailmass (RGB): flach = Anteil 24-px-Kacheln fast ohne Struktur, fein = mittlere Feinstruktur, kanten = Kantenanteil, farben = Zahl der Farbtoene."""
+    import cv2; b = cv2.resize(b, (960, 540), interpolation=cv2.INTER_AREA); L = cv2.cvtColor(b, cv2.COLOR_RGB2GRAY).astype(np.float32); k = lambda x: x[:528, :960].reshape(22, 24, 40, 24).transpose(0, 2, 1, 3).reshape(-1, 576).std(1); lab = cv2.cvtColor(cv2.resize(b, (240, 135), interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2LAB) // 10
+    return (k(L - cv2.GaussianBlur(L, (0, 0), 6)) < 1.6).mean(), np.median(k(L - cv2.GaussianBlur(L, (0, 0), 1.5))), (cv2.Canny(L.astype(np.uint8), 40, 110) > 0).mean(), len(np.unique(lab.reshape(-1, 3), axis=0))
+
+
+def detail(R, O, datei):
+    """Ist die Welt so voll wie im Vorbild? Vorbild = 270 Bilder aus 15 Rollen, Viertel / Mitte / Dreiviertel: flach .10 / .20 / .33, fein 1.5 / 3.3 / 5.5, kanten .037 / .059 / .090, farben 368 / 544 / 725."""
+    Z = []; e = 0
+    for (x, y), p in zip(R.grenzen(), R.PLAENE):
+        m = masse(bilder_aus(datei, [(x + y) / 2], 960)[0]); Z.append(m); leer = m[0] > .38 or m[1] < .9; e += leer; print(f'{p.name} flach {m[0]:.2f} fein {m[1]:5.2f} kanten {m[2]:.3f} farben {m[3]:4d}' + ('   <- ZU LEER: Muster, Material mit Streuung oder Gegenstaende ergaenzen (welt.md 2)' if leer else ''))
+    m = np.median(np.array(Z), 0); print(f'Mitte: flach {m[0]:.2f} (Vorbild .20)  fein {m[1]:.2f} (3.3)  kanten {m[2]:.3f} (.059)  farben {m[3]:.0f} (544)'); return e
+
+
 def vergleich(R, O, datei):
     """VERGLEICH = [(Zeit, 'Blatt:Zeile,Spalte', 'Titel'), ...], Blatt = Nummer in references/frames (4x4 Felder)."""
     import cv2, glob
@@ -96,6 +111,7 @@ def main():
     O = os.path.abspath(sys.argv[1]); import rendern; R = rendern.laden(O); w = sys.argv[2]; f = os.path.join(O, 'film.mp4'); f = f if os.path.exists(f) and '--entwurf' not in sys.argv else os.path.join(O, 'film_entwurf.mp4')
     if w == 'plan': plan(R, O)
     elif w == 'film': film(R, O, f)
+    elif w == 'detail': detail(R, O, f)
     elif w == 'vergleich': vergleich(R, O, f)
     elif w == 'streifen':
         import cv2
