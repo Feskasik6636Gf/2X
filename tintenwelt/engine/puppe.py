@@ -4,7 +4,14 @@ import math, skia
 from zeichnen import *
 
 # ---------------------------------------------------------------- Figur
-HAUT_HELD, HAUT_SCHATTEN = '#fccbaa', '#e6836f'         # Held: vom Avatar des Kanals gemessen, NIE weiss. Alle anderen wie in der Vorlage
+HAUT_HELD, HAUT_SCHATTEN = '#ffffff', '#e6836f'         # Held: weiss wie auf dem Avatar des Kanals
+
+
+def fragezeichen(g, x, y, k):
+    """Zeichen des Helden auf dem Hoodie: weisses Fragezeichen mit Tintenrand, zwischen den Kordeln."""
+    g.save(); g.translate(x, y); g.scale(1.22 * k, 1.22); q = [(-.062, -.085), (-.045, -.135), (.005, -.152), (.055, -.128), (.066, -.078), (.038, -.036), (.004, -.010), (.0, .028)]
+    for w, c in ((.078, TINTE), (.048, '#ffffff')): strich(g, q, w, c); g.drawPath(kreis(0, .092, w * .5 + .002), P(c))
+    g.restore()
 
 
 def hautton(haut, weiss, a, b):
@@ -15,11 +22,11 @@ def hautton(haut, weiss, a, b):
 GRUND = dict(kopf=1., kopfform='ball', hunger=0., beine=1.0, rumpf=.91, breite=1., bauch=0., muskel=0., duenn=0., alt=0., hals=0., mass=1.,
              haut='#ffffff', haar=None, haarfarbe='#6b3410', bart=None, brille=None, hut=None, wimpern=False, muede=0., rot=0., wange=0., pflaster=False, traene=0., schweiss=0.,
              oben='hoodie', obenfarbe='#0b4be0', zweit='#19b6d8', innen='#f4efe6', unten='jeans', untenfarbe='#24376b', schuhe='sneaker', schuhfarbe='#ffffff', schuhzweit='#2b57c9',
-             schmuck=(), arm=1., auge=1., braue=1., brauenfarbe=None, ohr=False, aufdruck=None, iris='#6b3fc0', oesen=None,
+             schmuck=(), arm=1., auge=1., braue=1., brauenfarbe=None, ohr=False, aufdruck=None, iris='#6b3fc0', augenart=None, oesen=None,
              umhang=None, guertel=None, schultern=None, kragen=None, handschuh=None, schaft=None, maske=None, emblem=None, klappe=False, schaerpe=None)      # Kostuemteile, siehe kostueme.py
 TYPEN = {
     'teen': {},
-    'held': dict(haut=HAUT_HELD, haar='wuschel', haarfarbe='#a3430f', hut=('strick', '#ff6a12'), obenfarbe='#ff6414', zweit='#ffffff', oesen='#d9d3e6', iris='#8a3d12', schuhzweit='#ff6414'),      # Held des Kanals
+    'held': dict(haut=HAUT_HELD, haar='sturm', haarfarbe='#2b2a2e', hut=None, obenfarbe='#a4f000', zweit='#ffffff', aufdruck=fragezeichen, augenart='gross', brauenfarbe='#17131f', schuhzweit='#a4f000'),      # Held des Kanals (Avatar)
     'kind': dict(beine=.52, rumpf=.66, breite=.86, mass=.86, auge=1.12, arm=.74),
     'kleinkind': dict(beine=.36, rumpf=.56, breite=.84, mass=.8, auge=1.15, arm=.62),
     'frau': dict(breite=.9, mass=1.14, wimpern=True), 'mann': dict(breite=1.08, mass=1.2, beine=1.06, rumpf=.98),
@@ -40,6 +47,7 @@ def hungern(f, k=()):
 
 def figur(typ='teen', **k):
     f = dict(GRUND); f.update(TYPEN[typ]); f.update(k); f['typ'] = typ
+    if f['oben'] != 'hoodie' and 'aufdruck' not in k: f['aufdruck'] = None      # das Zeichen gehoert zum Hoodie
     f = hungern(f, k)
     if f['muskel'] and 'arm' not in k: f['arm'] = 1.12
     return f
@@ -237,7 +245,7 @@ def rumpf(g, f, yaw, t, licht, lw=LINIE):
 
     def vorderteil():
         if art == 'hoodie' and vorn:
-            y1, y0 = -.105, -.44; q = rund([(X(-.185), y0), (X(.185), y0), (X(.29), y1), (X(-.29), y1)], .02); g.drawPath(q, P(dunkel(c, .07))); g.drawPath(q, P(TINTE, .9, .012))
+            y1, y0 = -.105, -.44 if f['aufdruck'] is not fragezeichen else -.30; q = rund([(X(-.185), y0), (X(.185), y0), (X(.29), y1), (X(-.29), y1)], .02); g.drawPath(q, P(dunkel(c, .07))); g.drawPath(q, P(TINTE, .9, .012))
             for u in (-1, 1): g.drawPath(poly([(X(u * .175), y0 + .03), (X(u * .262), y1 - .02)], False), _strichel(z, .012))
         if art in ('hemd', 'mantel', 'kittel', 'jacke') and vorn:
             iw = .13 if art != 'hemd' else 0
@@ -261,7 +269,7 @@ def rumpf(g, f, yaw, t, licht, lw=LINIE):
             strich(g, [(X(0), -R * .80), (X(0), -R * .10)], .012, d_, .7); [strich(g, [(X(-.11), y_), (X(0), y_ + .016), (X(.11), y_)], .011, d_, .55 * (1 - f['bauch'])) for y_ in (-R * .38, -R * .25)]
             [strich(g, [(X(u * .30), -R * .42), (X(u * .22), -R * .22), (X(u * .20), -.02)], .011, d_, .5) for u in (-1, 1)]
         if art == 'kleid': strich(g, [(x0, -.12), (0, -.10), (x1, -.12)], .05, z)
-        if f['aufdruck'] and vorn: f['aufdruck'](g, X(0), -R * .5, k)
+        if f['aufdruck'] and vorn and f['aufdruck'] is not fragezeichen: f['aufdruck'](g, X(0), -R * .5, k)
         for i, (u, y, ln) in enumerate(((-.8, -.2, .12), (.75, -.3, .1), (-.7, -.48, .08))):       # kleine Falten
             x = x0 + W * (u + 1) / 2; strich(g, [(x, y), (x + (.05 if u < 0 else -.05), y + .02), (x + (ln if u < 0 else -ln), y + .015)], .007, TINTE, .45)
     in_form(g, form, vorderteil)
@@ -342,7 +350,7 @@ def kapuze_vorn(g, f, yaw, t, schwung=0, lw=LINIE):
     a = kurve([(X(-.27), -R + .02), (X(-.2), -R + .12), (X(.07), -R + .235), (X(.10), -R + .17), (X(-.02), -R + .02)], True); b = kurve([(X(.27), -R + .02), (X(.2), -R + .12), (X(-.06), -R + .25), (X(-.11), -R + .18), (X(.02), -R + .02)], True)
     tinte(g, a, P(d), lw * .8); tinte(g, b, P(dunkel(c, .1)), lw * .8)
     for u in (-1, 1):
-        x = X(u * .135); y = -R + .15; f.get('oesen') and (tinte(g, kreis(x, y - .012, .036), P(f['oesen']), .012), g.drawPath(kreis(x, y - .012, .014), P(TINTE))); w = clamp(schwung * .5, -.14, .14) + .012 * math.sin(t * 2.3 + u)
+        x = X(u * (.135 if f['aufdruck'] is not fragezeichen else .205)); y = -R + (.15 if f['aufdruck'] is not fragezeichen else .10); f.get('oesen') and (tinte(g, kreis(x, y - .012, .036), P(f['oesen']), .012), g.drawPath(kreis(x, y - .012, .014), P(TINTE))); w = clamp(schwung * .5, -.14, .14) + .012 * math.sin(t * 2.3 + u)
         pts = [(x, y), (x + u * .03 + w * .2, y + .09), (x - u * .012 + w * .5, y + .18), (x + u * .018 + w * .8, y + .27), (x + w, y + .33)]
         strich(g, pts, .058); strich(g, pts, .034, z); strich(g, [(px - .006, py) for px, py in pts], .009, hell(z, .5), .7)
         g.save(); g.translate(*pts[-1]); g.rotate(-w * 60); tinte(g, rechteck(-.028, -.01, .056, .115, .022), P(hell(z, .35)), .012); g.restore()
@@ -401,12 +409,22 @@ WUSCHEL = [(-64, -.62, -50, -.04, .21, 1.12, .06), (-40, -.72, -33, -.26, .20, 1
            (-128, -.40, -134, .50, .30, 1.20, -.05), (128, -.40, 134, .52, .30, 1.20, .05), (-150, -.30, -154, .66, .30, 1.18, -.05), (150, -.30, 152, .62, .30, 1.18, .05), (-168, -.20, -166, .78, .30, 1.14, .04), (168, -.20, 172, .74, .30, 1.14, -.04), (180, -.45, 184, .60, .32, 1.16, .05)]
 
 
-def _straehnen(K, t, vorne):
+ZAUSIG = ('wuschel', 'sturm')
+# Sturmfrisur des Helden: volles, vom Wind gelegtes Haar, dicke gebogene Locken stehen seitlich und oben ab
+FRISUR['sturm'] = dict(an=[(-.475, .16), (-.45, .0), (-.36, -.16), (-.18, -.20), (.02, -.24), (.17, -.32), (.33, -.24), (.44, -.04), (.475, .14)], hinten=-.02, d=.10)
+STURM = [(-66, -.70, -60, .14, .36, 1.18, .12), (-34, -.92, -44, -.06, .36, 1.18, .12), (-8, -1.0, -20, -.12, .34, 1.18, .12), (14, -1.05, 4, -.30, .30, 1.18, .10), (34, -.98, 60, -.04, .36, 1.22, -.14),
+         (-84, -.70, -90, .26, .38, 1.34, .12), (78, -.66, 88, .28, .38, 1.32, -.12),
+         (-10, -1.25, -84, -.80, .46, 1.74, -.24), (20, -1.35, -40, -1.16, .42, 1.62, -.20), (40, -1.2, 84, -1.04, .42, 1.74, .22), (60, -1.0, 92, -.58, .40, 1.86, .20),
+         (-98, -.60, -100, -.26, .42, 1.86, -.20), (96, -.40, 98, -.10, .40, 1.80, .18), (-102, -.10, -102, .22, .38, 1.68, -.16), (102, .0, 102, .40, .36, 1.54, .14), (-110, .16, -108, .60, .34, 1.40, -.10), (110, .16, 110, .64, .34, 1.32, .10),
+         (-128, -.62, -138, -.24, .42, 1.58, -.14), (128, -.62, 138, -.20, .42, 1.58, .14), (-134, -.10, -140, .42, .42, 1.42, -.10), (134, -.10, 140, .46, .42, 1.42, .10), (-152, .0, -156, .78, .40, 1.26, -.05), (152, .0, 156, .74, .40, 1.26, .05), (176, -.70, 172, -.16, .46, 1.40, .10), (180, -.10, 182, .80, .42, 1.24, .05)]
+
+
+def _straehnen(K, t, vorne, st='wuschel'):
     o = []
-    for i, (l0, b0, l1, b1, w, rr, bg) in enumerate(WUSCHEL):
+    for i, (l0, b0, l1, b1, w, rr, bg) in enumerate(STURM if st == 'sturm' else WUSCHEL):
         x, y, z = K.lonlat(K.y + math.radians(l0), b0); vz = clamp(z * 1.15); X, Y, Z = K.lonlat(K.y + math.radians(l1), b1 + (.34 * vz if rr > 1.3 else 0)); rr = lerp(rr, min(rr, 1.12), vz ** 1.4); bg *= 1 - .8 * vz * (rr > 1.3)
         if (z > .02) != vorne: continue
-        k = 1.06; x, y = x * k, y * k; X, Y = X * rr + .008 * math.sin(t * 1.9 + i * 1.7), Y * rr + .005 * math.sin(t * 1.5 + i); dx, dy = X - x, Y - y; l = math.hypot(dx, dy) or 1e-6; nx, ny = -dy / l, dx / l; b = bg * (1 if vorne else 1.2); mx, my = x + dx * .55 + nx * b, y + dy * .55 + ny * b
+        k = 1.06 if st != 'sturm' else 1.10; x, y = x * k, y * k; X, Y = X * rr + .008 * math.sin(t * 1.9 + i * 1.7), Y * rr + .005 * math.sin(t * 1.5 + i); dx, dy = X - x, Y - y; l = math.hypot(dx, dy) or 1e-6; nx, ny = -dy / l, dx / l; b = bg * (1 if vorne else 1.2); mx, my = x + dx * .55 + nx * b, y + dy * .55 + ny * b
         q = skia.Path(); q.moveTo(x - nx * w * .5, y - ny * w * .5); q.quadTo(mx - nx * w * .46, my - ny * w * .46, X, Y); q.quadTo(mx + nx * w * .34, my + ny * w * .34, x + nx * w * .5, y + ny * w * .5); q.quadTo(x - dx / l * w * .5, y - dy / l * w * .5, x - nx * w * .5, y - ny * w * .5); q.close()
         o.append((z, q, (x, y), (mx, my), (X, Y), (nx, ny), w))
     return sorted(o, key=lambda e: e[0])
@@ -420,8 +438,8 @@ def haar_hinten(g, f, K, yaw, t, lw=LINIE):
         L = F['seite']; w = .53; zz = [(-w + .02 * math.sin(i), 0) for i in range(2)]; sch = .03 * math.sin(t * 1.7)
         q = kurve([(-w, -.1), (-w - .03, L * .5), (-w + .05 + sch, L), (-.2 + sch, L + .04), (.2 + sch, L + .04), (w - .05 + sch, L), (w + .03, L * .5), (w, -.1)], True, .4) if L > .6 else rund([(-w, -.1), (w, -.1), (w + .035, .28), (w - .03, L + .03), (-w + .03, L + .03), (-w - .035, .28)], [.1, .1, .12, .08, .08, .12])
         tinte(g, q, P(dunkel(c, .28)), lw)
-    if st == 'wuschel':
-        S = _straehnen(K, t, False); q = plus(kreis(-.05 * s, -.04, .535, .50), *[e[1] for e in S]) if S else kreis(0, -.04, .535, .5); tinte(g, q, P(dunkel(c, .26)), lw)
+    if st in ZAUSIG:
+        S = _straehnen(K, t, False, st); q = plus(kreis(-.05 * s, -.04, .535, .50) if st == 'wuschel' else kreis(-.05 * s, -.08, .60, .56), *[e[1] for e in S]) if S else kreis(0, -.04, .535, .5); tinte(g, q, P(dunkel(c, .26)), lw)
         in_form(g, q, lambda: [strich(g, [e[2], e[3], e[4]], .010, TINTE, .5) for e in S])
     if st == 'dutt':
         x, y, z = K.lonlat(K.y, -1.15); q = kreis(x * .5 - .08 * s, -.60, .15, .13); tinte(g, q, P(c), lw); in_form(g, q, lambda: [strich(g, [(x * .5 - .08 * s - .14 + i * .07, -.66 + abs(i - 2) * .02), (x * .5 - .08 * s, -.52), (x * .5 - .08 * s + .1, -.5)], .009, TINTE, .5) for i in range(4)])
@@ -463,10 +481,10 @@ def haar_vorn(g, f, K, yaw, t, form, lw=LINIE):
         if z < 0: l = math.hypot(x, y) or 1e-6; x, y = x / l * .62, y / l * .62
         pts.append((x, y))
     an = F['an']; vis = K.lonlat(K.y, 0)[2]
-    kappe = plus(kreis(0, 0, r), form) if d < .04 and f['kopfform'] == 'ball' else kreis(0, -.012, r, r * 1.0)
+    kappe = plus(kreis(0, 0, r), form) if d < .04 and f['kopfform'] == 'ball' else kreis(0, -.012 if st != 'sturm' else -.05, r, r * 1.0)
     # Gesicht = Flaeche unter dem Haaransatz, auf der sichtbaren Seite
     pl, pr = pts[0], pts[-1]; co = math.cos(K.y)
-    if co < -.25: hi = .30 if st == 'wuschel' else F['hinten']; haar = schnitt(kappe, poly([(-1, -1), (1, -1), (1, hi), (.3, hi + .06), (0, hi + .03), (-.3, hi + .06), (-1, hi)]))
+    if co < -.25: hi = .30 if st in ZAUSIG else F['hinten']; haar = schnitt(kappe, poly([(-1, -1), (1, -1), (1, hi), (.3, hi + .06), (0, hi + .03), (-.3, hi + .06), (-1, hi)]))
     else:
         ges = kurve(pts, False, .35); ges.lineTo(pr[0] * 1.02, 1); ges.lineTo(pl[0] * 1.02, 1); ges.close(); haar = minus(kappe, ges)
         if 'seite' not in F: haar = schnitt(haar, poly([(-1, -1), (1, -1), (1, F['hinten'] + .02), (-1, F['hinten'] + .02)]))
@@ -480,7 +498,7 @@ def haar_vorn(g, f, K, yaw, t, form, lw=LINIE):
         for i in range(9):
             w = -math.pi * (.10 + .8 * i / 8); a, b = w - .17, w + .17; l = .66 + .05 * math.sin(i * 2.7) + .02 * math.sin(t * 3 + i); lean = .06 * math.cos(w); haar = plus(haar, poly([(math.cos(a) * .47, math.sin(a) * .47), (math.cos(w) * l + lean, math.sin(w) * l), (math.cos(b) * .47, math.sin(b) * .47)]))
     if st == 'buerste': haar = plus(haar, rund([(-.43, -.2), (-.45, -.66), (-.3, -.70), (0, -.72), (.3, -.70), (.45, -.66), (.43, -.2)], [.02, .05, .04, .04, .04, .05, .02]) if co > -.25 else rund([(-.45, -.1), (-.45, -.66), (.45, -.66), (.45, -.1)], .05)); haar = minus(haar, ges) if co > -.25 else haar
-    if st == 'wuschel': SV = _straehnen(K, t, True); haar = plus(haar, *[e[1] for e in SV])
+    if st in ZAUSIG: SV = _straehnen(K, t, True, st); haar = plus(haar, *[e[1] for e in SV])
     if st == 'iro': haar = plus(skia.Path(), kurve([(-.09, -.2), (-.12, -.5), (-.05, -.8), (.06, -.8), (.13, -.5), (.09, -.2)], True)) if abs(math.sin(K.y)) < .5 else kurve([(-.5, -.1), (-.62, -.42), (-.3, -.76), (.12, -.78), (.4, -.5), (.3, -.36), (-.1, -.47), (-.42, -.2)], True)
     if st == 'locken':
         si = math.sin(K.y); lo = [i for i in range(8) if not (si > .55 and i == 0 or si < -.55 and i == 7)]      # im Profil keine Locke vor dem Gesicht
@@ -493,9 +511,10 @@ def haar_vorn(g, f, K, yaw, t, form, lw=LINIE):
         g.drawPath(kreis(li * .22, .05, .62, .66), P(dunkel(c, .32), .0)); g.drawPath(kurve([(li * .3, -.6), (li * .54, -.2), (li * .5, .5)]), P(dunkel(c, .4), .7, .2, blur=.04))
         strich(g, [(-li * .36, -.24), (-li * .22, -.40), (-li * .02, -.465)], .06, hell(c, .26), .55)
         if st in ('afro', 'locken'): _locken(g, c, 0, -.12, .56, .5, .5); return
-        if st == 'wuschel':
+        if st in ZAUSIG:
             for i, (z, q, a, b, e, n, w) in enumerate(SV):                  # jede Straehne einzeln: Kante, dunkle Seite, Glanz
                 g.drawPath(q, P(mix(c, dunkel(c, .35), .16 * (i % 3)))); g.save(); g.clipPath(q, skia.ClipOp.kIntersect, True); g.drawPath(kurve([(a[0] + n[0] * w * .5, a[1] + n[1] * w * .5), (b[0] + n[0] * w * .34, b[1] + n[1] * w * .34), e]), P(dunkel(c, .42), .6, .055)); g.restore(); g.drawPath(q, P(TINTE, .62, .013))
+                if st == 'sturm': g.save(); g.clipPath(q, skia.ClipOp.kIntersect, True); g.drawPath(kurve([(lerp(a[0], b[0], .2) - n[0] * w * .34, lerp(a[1], b[1], .2) - n[1] * w * .34), (b[0] - n[0] * w * .30, b[1] - n[1] * w * .30), e]), P('#57525c', .85, .060)); g.restore(); continue
                 strich(g, [(lerp(a[0], b[0], .45) - n[0] * w * .24, lerp(a[1], b[1], .45) - n[1] * w * .24), (b[0] - n[0] * w * .20, b[1] - n[1] * w * .20), (lerp(b[0], e[0], .5) - n[0] * w * .08, lerp(b[1], e[1], .5) - n[1] * w * .08)], .020, hell(c, .30), .75)
             return
         sch = K.lonlat(K.y, -1.42)
@@ -520,10 +539,15 @@ def auge(g, x, y, sx, m, f, seite, lw=LINIE):
     else:
         w, h = lerp(.0875, .105, clamp(lid * 2)) * A, .135 * A; top = -h + 2 * h * lid; o = kreis(0, 0, w, h) if lid < .02 else kreis(0, lerp(0, -.012, clamp(lid * 2)), w, h * lerp(1, .92, clamp(lid * 2))); dy = -top * .55 * clamp(lid * 2)
         g.translate(0, dy); bar = (.115 + .035 * clamp(lid * 2.2)) * A; sl = math.tan(math.radians(m['slant'])) * (1 if seite < 0 else -1)
+        gr = f.get('augenart') == 'gross'
+        if gr: w, h = .128 * A, .145 * A; top = -h + 2 * h * lid; o = kreis(0, 0, w, h); bar = .150 * A
         g.save()
         if lid > .02: g.clipPath(poly([(-.3, top - .3 * sl), (.3, top + .3 * sl), (.3, .5), (-.3, .5)]), skia.ClipOp.kIntersect, True)
         g.drawPath(o, P(I)); g.drawPath(o, P('#8a5bd0', .0))
-        if m['stern'] > .5: tinte(g, kreis(0, 0, .115, .125), P('#ffb52e'), .014); g.drawPath(_stern(0, .005, .075), P(I)); g.drawPath(kreis(-.045, -.055, .02), P('#fff'))
+        if gr and m['stern'] <= .5:                                         # grosses weisses Auge, schwarze ovale Pupille (Avatar)
+            g.drawPath(o, P('#ffffff')); pw, ph = .056 * A, .082 * A; px, py = m['blick'] * .058, clamp(m['blicky'] * .055 + (top + ph * .9 if lid > .25 else 0), -h, h * .45)
+            g.save(); g.clipPath(o, skia.ClipOp.kIntersect, True); g.drawPath(kreis(0, -h * .95, w * 1.1, h * .42), P('#cbbfdc', .8, blur=.012)); g.drawPath(kreis(px, py, pw, ph), P('#0c0912')); g.drawPath(kreis(px - .012 * A, py - ph * .42, .020 * A, .024 * A), P('#ffffff')); g.restore(); g.drawPath(o, P(I, 1, .020))
+        elif m['stern'] > .5: tinte(g, kreis(0, 0, .115, .125), P('#ffb52e'), .014); g.drawPath(_stern(0, .005, .075), P(I)); g.drawPath(kreis(-.045, -.055, .02), P('#fff'))
         else:
             bx, by = m['blick'] * .022, m['blicky'] * .03
             g.save(); g.clipPath(o, skia.ClipOp.kIntersect, True); g.drawPath(kreis(bx, h * .72, w * .8, h * .42), P(f.get('iris') or '#6b3fc0', .5 if f.get('iris') in (None, '#6b3fc0') else .85, blur=.02))
@@ -587,7 +611,8 @@ def _hohl(g, f, K, yaw):
 
 def kopf(g, f, p, m, t, licht, lw=LINIE):
     """Kopf um (0,0), Radius .5."""
-    f['_licht'] = licht; yaw = p['yaw'] * .72 + p['kyaw'] if abs(p['yaw']) <= 90 else p['yaw'] + p['kyaw']; yaw = clamp(yaw, -180, 180); K = Kugel(yaw, p['nick']); co = math.cos(K.y); haut = f['haut']
+    f['_licht'] = licht; f = {**f, 'haar': 'wuschel'} if f['haar'] == 'sturm' and f['hut'] else f      # unter einem Hut liegt das Haar an
+    yaw = p['yaw'] * .72 + p['kyaw'] if abs(p['yaw']) <= 90 else p['yaw'] + p['kyaw']; yaw = clamp(yaw, -180, 180); K = Kugel(yaw, p['nick']); co = math.cos(K.y); haut = f['haut']
     (f.get('_hh') and co > -.1) or haar_hinten(g, f, K, yaw, t, lw); form = kopf_form(f, yaw=yaw)
     if f['ohr']:
         for u in (-1, 1):
@@ -639,7 +664,7 @@ def kopf(g, f, p, m, t, licht, lw=LINIE):
         if f['traene'] > .05:
             for u in (-1, 1): x, y, z = K.p(u * .21, .17); (z > .2) and _tropfen(g, x, y + .10 * ((t * .8 + .3 * u) % 1), .04, '#9fdcff')
     in_form(g, form, gesicht); haar_vorn(g, f, K, yaw, t, form, lw)
-    if f['haar'] == 'wuschel' and co > -.35:                                # Brauen bleiben ueber dem Pony lesbar
+    if f['haar'] in ZAUSIG and co > -.35:                                # Brauen bleiben ueber dem Pony lesbar
         for u in (-1, 1): z = K.p(u * .1875, .04)[2]; z > .34 and in_form(g, form, lambda: braue(g, K, f, m, u, clamp(z / .93, 0, 1.03)))
     if f['brille'] and co > -.2: _brille(g, f, K, lw)
     if f['hut']: hut(g, f, K, yaw, lw)
@@ -800,6 +825,8 @@ def _zeichne(g, f, p, m, t, licht, lw):
         if f['kragen']: _koerperband(g, f, yaw, -f['rumpf'] - .005, -f['rumpf'] + .075, f['kragen'], lw)
         if f['unten'] == 'rock': pass
         if f['oben'] == 'hoodie': kapuze_vorn(g, f, yaw, t, p.get('schwung', 0) or 0, lw)
+        if f['oben'] == 'hoodie' and f['aufdruck'] is fragezeichen and math.cos(math.radians(yaw)) > .1: s_ = math.sin(math.radians(yaw)); fragezeichen(g, .30 * s_ * f['breite'] + .22 * f['bauch'] * s_, -f['rumpf'] * .51, max(.25, math.cos(math.radians(yaw))))
+        if f['oben'] == 'hoodie': pass
         elif co > -.1 and f['oben'] in ('shirt', 'pulli', 'streifen', 'karo', 'hemd', 'latz', 'kleid') and f['oben'] not in ('hemd', 'karo'): R = f['rumpf']; mx = .22 * s; strich(g, [(mx - .2 * max(.4, co), -R + .03), (mx, -R + .10), (mx + .2 * max(.4, co), -R + .03)], .05, dunkel(c, .3)); strich(g, [(mx - .2 * max(.4, co), -R + .06), (mx, -R + .13), (mx + .2 * max(.4, co), -R + .06)], .011)
         elif co > -.1 and f['oben'] in ('hemd', 'karo', 'mantel', 'kittel', 'jacke'): R = f['rumpf']; mx = .24 * s; k = max(.4, co); [tinte(g, rund([(mx + u * .03 * k, -R + .02), (mx + u * .27 * k, -R - .03), (mx + u * .25 * k, -R + .13), (mx + u * .1 * k, -R + .17)], .015), P(hell(c, .1)), lw * .7) for u in (-1, 1)]
         g.restore()
@@ -820,7 +847,7 @@ def _zeichne(g, f, p, m, t, licht, lw):
     if f['_hh']:                                                            # lange Haare fallen hinter Schultern und Armen
         ky = clamp(yaw * .72 + p['kyaw'] if abs(yaw) <= 90 else yaw + p['kyaw'], -180, 180); KK = Kugel(ky, p['nick'])
         if math.cos(KK.y) > -.1: g.save(); g.translate(*J['kopf']); g.scale(f['kopf'], f['kopf']); g.rotate(math.degrees(J['lean']) * .55 + p['kipp']); haar_hinten(g, f, KK, ky, t, lw); g.restore()
-    voll = f['haar'] in ('wuschel', 'afro')                                 # abstehendes Haar: Haende neben dem Kopf liegen davor, sonst verschwinden sie
+    voll = f['haar'] in ('wuschel', 'sturm', 'afro')                                 # abstehendes Haar: Haende neben dem Kopf liegen davor, sonst verschwinden sie
     oben_ = {n: p[n + 'o'] or (voll and co > .1 and J[n + 'arm'][2][1] < J['kopf'][1] + .52 and abs(J[n + 'arm'][2][0] - J['kopf'][0]) < .92 and math.dist(J[n + 'arm'][1], J['kopf']) > .52) for n in 'lr'}      # liegt der Ellbogen im Gesicht, bleibt der Arm hinten
     ruecken = [n for n in (fern, nah) if co < -.35 and not p[n + 'o'] and abs(J[n + 'arm'][2][0] - J['hip'][0]) < .40 * f['breite']]      # von hinten: Haende vor dem Bauch verdeckt der Ruecken
     for n in ruecken: arm(n)
