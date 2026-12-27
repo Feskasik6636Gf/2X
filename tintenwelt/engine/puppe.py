@@ -4,12 +4,22 @@ import math, skia
 from zeichnen import *
 
 # ---------------------------------------------------------------- Figur
+HAUT_HELD, HAUT_SCHATTEN = '#fccbaa', '#e6836f'         # Held: vom Avatar des Kanals gemessen, NIE weiss. Alle anderen wie in der Vorlage
+
+
+def hautton(haut, weiss, a, b):
+    """Schattenfarbe der Haut: weisse Haut bekommt den Lilaton der Vorlage (Anteil a), jede andere den warmen Ton des Avatars (Anteil b)."""
+    return mix(haut, weiss, a) if haut == '#ffffff' else mix(haut, HAUT_SCHATTEN, b)
+
+
 GRUND = dict(kopf=1., kopfform='ball', beine=1.0, rumpf=.91, breite=1., bauch=0., muskel=0., duenn=0., alt=0., hals=0., mass=1.,
              haut='#ffffff', haar=None, haarfarbe='#6b3410', bart=None, brille=None, hut=None, wimpern=False, muede=0., rot=0., wange=0., pflaster=False, traene=0., schweiss=0.,
              oben='hoodie', obenfarbe='#0b4be0', zweit='#19b6d8', innen='#f4efe6', unten='jeans', untenfarbe='#24376b', schuhe='sneaker', schuhfarbe='#ffffff', schuhzweit='#2b57c9',
-             schmuck=(), arm=1., auge=1., braue=1., brauenfarbe=None, ohr=False, aufdruck=None)
+             schmuck=(), arm=1., auge=1., braue=1., brauenfarbe=None, ohr=False, aufdruck=None, iris='#6b3fc0', oesen=None)
 TYPEN = {
-    'teen': {}, 'kind': dict(beine=.52, rumpf=.66, breite=.86, mass=.86, auge=1.12, arm=.74),
+    'teen': {},
+    'held': dict(haut=HAUT_HELD, haar='wuschel', haarfarbe='#a3430f', hut=('strick', '#ff6a12'), obenfarbe='#ff6414', zweit='#ffffff', oesen='#d9d3e6', iris='#8a3d12', schuhzweit='#ff6414'),      # Held des Kanals
+    'kind': dict(beine=.52, rumpf=.66, breite=.86, mass=.86, auge=1.12, arm=.74),
     'kleinkind': dict(beine=.36, rumpf=.56, breite=.84, mass=.8, auge=1.15, arm=.62),
     'frau': dict(breite=.9, mass=1.14, wimpern=True), 'mann': dict(breite=1.08, mass=1.2, beine=1.06, rumpf=.98),
     'dick': dict(breite=1.12, bauch=1., mass=1.2, kopfform='breit'), 'muskel': dict(muskel=1., hals=.1, mass=1.3, beine=1.05, rumpf=1.),
@@ -26,7 +36,7 @@ def figur(typ='teen', **k):
 RUHE = dict(yaw=0, kyaw=0, nick=0, kipp=0, lean=0, hx=0, hy=0, kx=0, ky=0, atem=0,
             lx=-.07, ly=.695, lb=1, lh='ruhe', lr=0, lo=0, rx=.07, ry=.695, rb=-1, rh='ruhe', rr=0, ro=0,
             lfx=0, lfy=0, lfa=0, lk=1, lv=0, rfx=0, rfy=0, rfa=0, rk=-1, rv=0, sitz=0, liegt=0)
-NEUTRAL = dict(lid=.42, slant=0, zu=0, froh=0, auge=1., bl=0, br=0, wl=0, wr=0, kl=0, kr=1, mw=.13, mk=.5, mo=0, mf=0, mx=0, zahn=0, zunge=1, blick=0, blicky=0, stern=0, herz=0, spirale=0)
+NEUTRAL = dict(lid=.42, slant=0, zu=0, froh=0, auge=1., bl=0, br=0, wl=0, wr=0, kl=0, kr=1, mw=.13, mk=.5, mo=0, mf=0, mx=0, zahn=0, zunge=1, blick=0, blicky=0, stern=0, herz=0, spirale=0, gebiss=0)
 # bl/br Hoehe der Braue (+ = hoch), wl/wr Winkel (+ = innen hoch, traurig), kl/kr Knick
 MIMIK = {
     'cool': {}, 'neutral': dict(kr=0, mk=.05, lid=.3), 'grinsen': dict(mw=.17, mk=.8, mx=.03, lid=.45),
@@ -37,7 +47,8 @@ MIMIK = {
     'angst': dict(lid=0, auge=1.08, wl=17, wr=17, bl=.07, br=.07, kr=0, mw=.13, mk=-.5, mo=.18), 'muede': dict(lid=.68, kr=0, bl=-.01, br=-.01, mw=.1, mk=-.2),
     'skeptisch': dict(lid=.5, bl=-.03, br=.05, kr=1.2, mw=.12, mk=-.12, mx=.04), 'ruhig': dict(zu=1, kr=0, mw=.1, mk=.4), 'verliebt': dict(lid=0, herz=1, bl=.05, br=.05, mw=.17, mk=.9),
     'begeistert': dict(lid=0, stern=1, bl=.08, br=.08, mw=.2, mk=1, mo=.9), 'verlegen': dict(lid=.35, wl=9, wr=9, kr=0, mw=.1, mk=.3, mx=-.05), 'ekel': dict(lid=.55, slant=8, wl=-6, wr=8, kr=.6, mw=.14, mk=-.6, mx=.03),
-    'stolz': dict(lid=.6, bl=.03, br=.03, mw=.16, mk=.8), 'benommen': dict(spirale=1, lid=0, kr=0, wl=8, wr=8, mw=.12, mk=-.2, mo=.2)}
+    'stolz': dict(lid=.6, bl=.03, br=.03, mw=.16, mk=.8), 'frech': dict(lid=.36, bl=.02, br=.05, kr=1.1, mw=.31, mk=1, mo=.66, mx=.03, gebiss=1),
+    'benommen': dict(spirale=1, lid=0, kr=0, wl=8, wr=8, mw=.12, mk=-.2, mo=.2)}
 
 
 def mimik(name='cool', **k): m = dict(NEUTRAL); m.update(MIMIK[name]); m.update(k); return m
@@ -55,6 +66,7 @@ HAND = {  # (Finger hinter dem Ding), Ballen, (Finger davor), Daumen
     'prise': dict(f=[((.12, .075), (.18, .085)), ((.14, .015), (.21, .02)), ((.12, -.05), (.255, -.075))], d=((.06, -.09), (.225, -.13)), halten=1),
     'daumen': dict(f=[((.10, .075), (.18, .075)), ((.115, .0), (.20, .0)), ((.10, -.06), (.185, -.06))], d=((.08, -.08), (.095, -.25))),
     'sieg': dict(f=[((.12, .07), (.17, .075)), ((.14, .0), (.33, .05)), ((.13, -.05), (.33, -.10))], d=((.05, -.0), (.155, .06))),
+    'pistole': dict(f=[((.12, .075), (.17, .075)), ((.145, .015), (.195, .015)), ((.12, -.045), (.37, -.045))], d=((.07, -.06), (.105, -.225))),
     'drei': dict(f=[((.12, .06), (.30, .14)), ((.14, .01), (.34, .02)), ((.13, -.045), (.32, -.10))], d=((.05, -.0), (.145, .065))),
     'flach': dict(f=[((.12, .05), (.27, .05)), ((.14, .0), (.31, .0)), ((.12, -.05), (.28, -.05))], d=((.06, -.07), (.15, -.12))),
 }
@@ -62,7 +74,7 @@ HAND = {  # (Finger hinter dem Ding), Ballen, (Finger davor), Daumen
 
 def hand(g, art, haut, spiegel=1, ding=None, s=1., lw=LINIE, dreh=0., bildspiegel=1):
     h = HAND[art]; g.save(); g.scale(s, s * spiegel); lw = lw / s
-    kern = lambda: P(haut, shader=verlauf((0, -.12), (0, .14), [(0, '#ffffff' if haut == '#ffffff' else hell(haut, .3), 1), (.55, haut, 1), (1, mix(haut, '#e9c9e2', .75), 1)] if spiegel > 0 else [(0, mix(haut, '#e9c9e2', .75), 1), (.45, haut, 1), (1, hell(haut, .3), 1)]))
+    kern = lambda: P(haut, shader=verlauf((0, -.12), (0, .14), [(0, '#ffffff' if haut == '#ffffff' else hell(haut, .3), 1), (.55, haut, 1), (1, hautton(haut, '#e9c9e2', .75, .38), 1)] if spiegel > 0 else [(0, hautton(haut, '#e9c9e2', .75, .38), 1), (.45, haut, 1), (1, hell(haut, .3), 1)]))
     fin = lambda q, w=F3: tinte(g, kapsel(q[0], q[1], w), kern(), lw)
     halten = h.get('halten')
     if not halten: [fin(q) for q in h['f']]
@@ -117,7 +129,7 @@ def manschette(g, e, w, b, c, lw=LINIE, l=.085):
 
 def muskelarm(g, S, E, W, m, haut, stoff_, licht, lw=LINIE):
     """Kraeftiger Arm: Bizeps und Unterarm sind Beulen, der Aermel ist ueber dem Ellbogen aufgerollt. stoff_ None = nackt."""
-    h2 = mix(haut, '#cfc4e6', .28); q = (lerp(E[0], W[0], .34), lerp(E[1], W[1], .34)); d = math.dist(E, W) or 1e-6; n = (-(W[1] - E[1]) / d, (W[0] - E[0]) / d); u = plus(kapsel(E, W, .23 + .05 * m, .16 + .02 * m), kreis(q[0], q[1], .125 + .035 * m)); tinte(g, u, P(h2), lw)
+    h2 = hautton(haut, '#cfc4e6', .28, .16); q = (lerp(E[0], W[0], .34), lerp(E[1], W[1], .34)); d = math.dist(E, W) or 1e-6; n = (-(W[1] - E[1]) / d, (W[0] - E[0]) / d); u = plus(kapsel(E, W, .23 + .05 * m, .16 + .02 * m), kreis(q[0], q[1], .125 + .035 * m)); tinte(g, u, P(h2), lw)
     in_form(g, u, lambda: (g.drawPath(kreis(q[0] - .05 * licht * -1, q[1] - .03, .10, .10), P('#ffffff', .75, blur=.03)), strich(g, [(lerp(E[0], W[0], .15) + n[0] * .03, lerp(E[1], W[1], .15) + n[1] * .03), (lerp(E[0], W[0], .45) + n[0] * .055, lerp(E[1], W[1], .45) + n[1] * .055), (lerp(E[0], W[0], .75) + n[0] * .02, lerp(E[1], W[1], .75) + n[1] * .02)], .011, TINTE, .55), strich(g, [(lerp(E[0], W[0], .25) - n[0] * .05, lerp(E[1], W[1], .25) - n[1] * .05), (lerp(E[0], W[0], .55) - n[0] * .035, lerp(E[1], W[1], .55) - n[1] * .035)], .010, TINTE, .45)))
     b = (lerp(S[0], E[0], .46), lerp(S[1], E[1], .46)); c = stoff_ or h2; o = plus(kapsel(S, E, .30 + .07 * m, .25 + .05 * m), kreis(b[0], b[1], .155 + .045 * m), kreis(S[0], S[1], .165 + .05 * m)); tinte(g, o, P(c), lw); d2 = math.dist(S, E) or 1e-6; k = ((E[0] - S[0]) / d2, (E[1] - S[1]) / d2); v = (-k[1], k[0]); pu = lambda a, z: (S[0] + k[0] * a * d2 + v[0] * z, S[1] + k[1] * a * d2 + v[1] * z)
     in_form(g, o, lambda: (g.drawPath(kreis(b[0] + .09 * (1 if licht < 0 else -1), b[1] + .06, .13, .20), P(dunkel(c, .30), .55, blur=.04)), g.drawPath(kreis(b[0] - .07 * (1 if licht < 0 else -1), b[1] - .05, .07, .10), P(hell(c, .3), .8, blur=.03)), strich(g, [pu(.12, .11), pu(.30, .03), pu(.42, -.07)], .011, TINTE, .5), strich(g, [pu(.55, .13), pu(.75, .09), pu(.9, .02)], .010, TINTE, .45)))
@@ -261,7 +273,7 @@ def kapuze_vorn(g, f, yaw, t, schwung=0, lw=LINIE):
     a = kurve([(X(-.27), -R + .02), (X(-.2), -R + .12), (X(.07), -R + .235), (X(.10), -R + .17), (X(-.02), -R + .02)], True); b = kurve([(X(.27), -R + .02), (X(.2), -R + .12), (X(-.06), -R + .25), (X(-.11), -R + .18), (X(.02), -R + .02)], True)
     tinte(g, a, P(d), lw * .8); tinte(g, b, P(dunkel(c, .1)), lw * .8)
     for u in (-1, 1):
-        x = X(u * .135); y = -R + .15; w = schwung * .5 + .012 * math.sin(t * 2.3 + u)
+        x = X(u * .135); y = -R + .15; f.get('oesen') and (tinte(g, kreis(x, y - .012, .036), P(f['oesen']), .012), g.drawPath(kreis(x, y - .012, .014), P(TINTE))); w = clamp(schwung * .5, -.14, .14) + .012 * math.sin(t * 2.3 + u)
         pts = [(x, y), (x + u * .03 + w * .2, y + .09), (x - u * .012 + w * .5, y + .18), (x + u * .018 + w * .8, y + .27), (x + w, y + .33)]
         strich(g, pts, .058); strich(g, pts, .034, z); strich(g, [(px - .006, py) for px, py in pts], .009, hell(z, .5), .7)
         g.save(); g.translate(*pts[-1]); g.rotate(-w * 60); tinte(g, rechteck(-.028, -.01, .056, .115, .022), P(hell(z, .35)), .012); g.restore()
@@ -303,7 +315,26 @@ FRISUR = {
     'lang': dict(an=[(-.36, .46), (-.395, .15), (-.35, -.08), (-.2, -.2), (-.03, -.33), (.18, -.2), (.35, -.08), (.395, .15), (.36, .46)], hinten=.6, d=.055, seite=.95),
     'glatze': dict(an=[(-.5, -.1), (-.43, -.12), (-.42, .12), (.42, .12), (.43, -.12), (.5, -.1)], hinten=.18, d=.03, ring=True),
 }
+FRISUR['wuschel'] = dict(an=[(-.47, .10), (-.43, -.06), (-.30, -.25), (-.1, -.30), (.1, -.30), (.30, -.25), (.43, -.06), (.47, .10)], hinten=-.10, d=.05)
 FRISUR.update({'stachel': dict(FRISUR['kurz'], d=.03), 'buerste': dict(FRISUR['kurz'], d=.03), 'afro': dict(FRISUR['kurz'], d=.06), 'locken': dict(FRISUR['pony'], d=.05), 'dutt': dict(FRISUR['scheitel']), 'zopf': dict(FRISUR['seite']), 'zoepfe': dict(FRISUR['pony']), 'iro': dict(FRISUR['kurz'], d=.012)})
+
+
+# Wuschelkopf: spitze Straehnen auf der Kopfkugel. (Laenge Grad ab Gesicht, Breite rad Wurzel) -> (Spitze), Dicke, Radius der Spitze, Bogen
+WUSCHEL = [(-64, -.62, -50, -.04, .21, 1.12, .06), (-40, -.72, -33, -.26, .20, 1.10, .05), (-20, -.78, -6, .02, .21, 1.10, .08), (4, -.78, 17, -.20, .19, 1.10, .06), (24, -.74, 38, -.24, .19, 1.10, .05), (46, -.70, 60, .02, .21, 1.14, .07),
+           (-78, -.50, -70, .30, .22, 1.16, -.06), (72, -.50, 74, .32, .22, 1.16, .06), (-92, -.46, -93, .50, .26, 1.16, -.07), (92, -.46, 91, .50, .26, 1.16, .07),
+           (-100, -.52, -101, -.20, .23, 1.52, -.09), (98, -.52, 99, -.24, .23, 1.50, .09), (-106, -.16, -104, .16, .24, 1.50, -.10), (104, -.16, 103, .12, .24, 1.52, .10), (-112, .06, -112, .56, .26, 1.40, -.08), (112, .06, 112, .54, .26, 1.38, .08),
+           (-128, -.40, -134, .50, .30, 1.20, -.05), (128, -.40, 134, .52, .30, 1.20, .05), (-150, -.30, -154, .66, .30, 1.18, -.05), (150, -.30, 152, .62, .30, 1.18, .05), (-168, -.20, -166, .78, .30, 1.14, .04), (168, -.20, 172, .74, .30, 1.14, -.04), (180, -.45, 184, .60, .32, 1.16, .05)]
+
+
+def _straehnen(K, t, vorne):
+    o = []
+    for i, (l0, b0, l1, b1, w, rr, bg) in enumerate(WUSCHEL):
+        x, y, z = K.lonlat(K.y + math.radians(l0), b0); vz = clamp(z * 1.15); X, Y, Z = K.lonlat(K.y + math.radians(l1), b1 + (.34 * vz if rr > 1.3 else 0)); rr = lerp(rr, min(rr, 1.12), vz ** 1.4); bg *= 1 - .8 * vz * (rr > 1.3)
+        if (z > .02) != vorne: continue
+        k = 1.06; x, y = x * k, y * k; X, Y = X * rr + .008 * math.sin(t * 1.9 + i * 1.7), Y * rr + .005 * math.sin(t * 1.5 + i); dx, dy = X - x, Y - y; l = math.hypot(dx, dy) or 1e-6; nx, ny = -dy / l, dx / l; b = bg * (1 if vorne else 1.2); mx, my = x + dx * .55 + nx * b, y + dy * .55 + ny * b
+        q = skia.Path(); q.moveTo(x - nx * w * .5, y - ny * w * .5); q.quadTo(mx - nx * w * .46, my - ny * w * .46, X, Y); q.quadTo(mx + nx * w * .34, my + ny * w * .34, x + nx * w * .5, y + ny * w * .5); q.quadTo(x - dx / l * w * .5, y - dy / l * w * .5, x - nx * w * .5, y - ny * w * .5); q.close()
+        o.append((z, q, (x, y), (mx, my), (X, Y), (nx, ny), w))
+    return sorted(o, key=lambda e: e[0])
 
 
 def haar_hinten(g, f, K, yaw, t, lw=LINIE):
@@ -314,6 +345,9 @@ def haar_hinten(g, f, K, yaw, t, lw=LINIE):
         L = F['seite']; w = .53; zz = [(-w + .02 * math.sin(i), 0) for i in range(2)]; sch = .03 * math.sin(t * 1.7)
         q = kurve([(-w, -.1), (-w - .03, L * .5), (-w + .05 + sch, L), (-.2 + sch, L + .04), (.2 + sch, L + .04), (w - .05 + sch, L), (w + .03, L * .5), (w, -.1)], True, .4) if L > .6 else rund([(-w, -.1), (w, -.1), (w + .035, .28), (w - .03, L + .03), (-w + .03, L + .03), (-w - .035, .28)], [.1, .1, .12, .08, .08, .12])
         tinte(g, q, P(dunkel(c, .28)), lw)
+    if st == 'wuschel':
+        S = _straehnen(K, t, False); q = plus(kreis(-.05 * s, -.04, .535, .50), *[e[1] for e in S]) if S else kreis(0, -.04, .535, .5); tinte(g, q, P(dunkel(c, .26)), lw)
+        in_form(g, q, lambda: [strich(g, [e[2], e[3], e[4]], .010, TINTE, .5) for e in S])
     if st == 'dutt':
         x, y, z = K.lonlat(K.y, -1.15); q = kreis(x * .5 - .08 * s, -.60, .15, .13); tinte(g, q, P(c), lw); in_form(g, q, lambda: [strich(g, [(x * .5 - .08 * s - .14 + i * .07, -.66 + abs(i - 2) * .02), (x * .5 - .08 * s, -.52), (x * .5 - .08 * s + .1, -.5)], .009, TINTE, .5) for i in range(4)])
     if st in ('zopf',):
@@ -357,7 +391,7 @@ def haar_vorn(g, f, K, yaw, t, form, lw=LINIE):
     kappe = plus(kreis(0, 0, r), form) if d < .04 and f['kopfform'] == 'ball' else kreis(0, -.012, r, r * 1.0)
     # Gesicht = Flaeche unter dem Haaransatz, auf der sichtbaren Seite
     pl, pr = pts[0], pts[-1]; co = math.cos(K.y)
-    if co < -.25: haar = schnitt(kappe, poly([(-1, -1), (1, -1), (1, F['hinten']), (.3, F['hinten'] + .06), (0, F['hinten'] + .03), (-.3, F['hinten'] + .06), (-1, F['hinten'])]))
+    if co < -.25: hi = .30 if st == 'wuschel' else F['hinten']; haar = schnitt(kappe, poly([(-1, -1), (1, -1), (1, hi), (.3, hi + .06), (0, hi + .03), (-.3, hi + .06), (-1, hi)]))
     else:
         ges = kurve(pts, False, .35); ges.lineTo(pr[0] * 1.02, 1); ges.lineTo(pl[0] * 1.02, 1); ges.close(); haar = minus(kappe, ges)
         if 'seite' not in F: haar = schnitt(haar, poly([(-1, -1), (1, -1), (1, F['hinten'] + .02), (-1, F['hinten'] + .02)]))
@@ -371,6 +405,7 @@ def haar_vorn(g, f, K, yaw, t, form, lw=LINIE):
         for i in range(9):
             w = -math.pi * (.10 + .8 * i / 8); a, b = w - .17, w + .17; l = .66 + .05 * math.sin(i * 2.7) + .02 * math.sin(t * 3 + i); lean = .06 * math.cos(w); haar = plus(haar, poly([(math.cos(a) * .47, math.sin(a) * .47), (math.cos(w) * l + lean, math.sin(w) * l), (math.cos(b) * .47, math.sin(b) * .47)]))
     if st == 'buerste': haar = plus(haar, rund([(-.43, -.2), (-.45, -.66), (-.3, -.70), (0, -.72), (.3, -.70), (.45, -.66), (.43, -.2)], [.02, .05, .04, .04, .04, .05, .02]) if co > -.25 else rund([(-.45, -.1), (-.45, -.66), (.45, -.66), (.45, -.1)], .05)); haar = minus(haar, ges) if co > -.25 else haar
+    if st == 'wuschel': SV = _straehnen(K, t, True); haar = plus(haar, *[e[1] for e in SV])
     if st == 'iro': haar = plus(skia.Path(), kurve([(-.09, -.2), (-.12, -.5), (-.05, -.8), (.06, -.8), (.13, -.5), (.09, -.2)], True)) if abs(math.sin(K.y)) < .5 else kurve([(-.5, -.1), (-.62, -.42), (-.3, -.76), (.12, -.78), (.4, -.5), (.3, -.36), (-.1, -.47), (-.42, -.2)], True)
     if st == 'locken':
         for i in range(8): w = -math.pi * (.02 + .96 * i / 7); haar = plus(haar, kreis(math.cos(w) * .5, math.sin(w) * .5, .13))
@@ -382,6 +417,11 @@ def haar_vorn(g, f, K, yaw, t, form, lw=LINIE):
         g.drawPath(kreis(li * .22, .05, .62, .66), P(dunkel(c, .32), .0)); g.drawPath(kurve([(li * .3, -.6), (li * .54, -.2), (li * .5, .5)]), P(dunkel(c, .4), .7, .2, blur=.04))
         strich(g, [(-li * .36, -.24), (-li * .22, -.40), (-li * .02, -.465)], .06, hell(c, .26), .55)
         if st in ('afro', 'locken'): _locken(g, c, 0, -.12, .56, .5, .5); return
+        if st == 'wuschel':
+            for i, (z, q, a, b, e, n, w) in enumerate(SV):                  # jede Straehne einzeln: Kante, dunkle Seite, Glanz
+                g.drawPath(q, P(mix(c, dunkel(c, .35), .16 * (i % 3)))); g.save(); g.clipPath(q, skia.ClipOp.kIntersect, True); g.drawPath(kurve([(a[0] + n[0] * w * .5, a[1] + n[1] * w * .5), (b[0] + n[0] * w * .34, b[1] + n[1] * w * .34), e]), P(dunkel(c, .42), .6, .055)); g.restore(); g.drawPath(q, P(TINTE, .62, .013))
+                strich(g, [(lerp(a[0], b[0], .45) - n[0] * w * .24, lerp(a[1], b[1], .45) - n[1] * w * .24), (b[0] - n[0] * w * .20, b[1] - n[1] * w * .20), (lerp(b[0], e[0], .5) - n[0] * w * .08, lerp(b[1], e[1], .5) - n[1] * w * .08)], .020, hell(c, .30), .75)
+            return
         sch = K.lonlat(K.y, -1.42)
         for i in range(11):                                                 # Straehnen laufen vom Wirbel zum Ansatz
             lon = K.y + math.radians(-150 + i * 30 + 7 * math.sin(i * 3.1)); q = []
@@ -410,7 +450,7 @@ def auge(g, x, y, sx, m, f, seite, lw=LINIE):
         if m['stern'] > .5: tinte(g, kreis(0, 0, .115, .125), P('#ffb52e'), .014); g.drawPath(_stern(0, .005, .075), P(I)); g.drawPath(kreis(-.045, -.055, .02), P('#fff'))
         else:
             bx, by = m['blick'] * .022, m['blicky'] * .03
-            g.save(); g.clipPath(o, skia.ClipOp.kIntersect, True); g.drawPath(kreis(bx, h * .72, w * .8, h * .42), P('#6b3fc0', .5, blur=.02))
+            g.save(); g.clipPath(o, skia.ClipOp.kIntersect, True); g.drawPath(kreis(bx, h * .72, w * .8, h * .42), P(f.get('iris') or '#6b3fc0', .5 if f.get('iris') in (None, '#6b3fc0') else .85, blur=.02))
             if lid < .3: g.drawPath(kreis(-.030 * A + bx, -.055 * A + by, .030 * A, .036 * A), P('#ffffff')); g.drawPath(kreis(.024 * A + bx, .045 * A + by, .014 * A), P('#ffffff', .95))
             else: g.drawPath(kreis(.012 + bx, top + (h - top) * .45 + by, .021 * A, .024 * A), P('#b9a3e6', .95))
             g.restore()
@@ -438,9 +478,18 @@ def mund(g, x, y, sx, m):
         q.close(); g.drawPath(q, P(I, 1, .03)); g.drawPath(q, P(I))
         def drin():
             if m['zunge']: g.drawPath(kreis(0, h * (1.02 if s > 0 else .62), w * .33, h * .42), P('#e2567c'))
+            if m.get('gebiss', 0) > .5: g.drawPath(rechteck(-w, -.2, 2 * w, .2 + h * .97), P('#ffffff')); strich(g, [(-w * .5, h * .34), (0, h * .47), (w * .5, h * .34)], .010, I, .55); return
             if m['zahn']: g.drawPath(rechteck(-w * .42, -.03 if s > 0 else -h * .5, w * .84, .035, .012), P('#ffffff'))
         in_form(g, q, drin)
     g.restore()
+
+
+def braue(g, K, f, m, u, sx):
+    h, w, kn = (m['bl'], m['wl'], m['kl']) if u < 0 else (m['br'], m['wr'], m['kr']); bx, by, bz = K.p(u * .185, -.112 - .04 * (m['lid'] < .2 and m['froh'] < .5)); by -= h; g.save(); g.translate(bx, by); g.scale(max(.35, sx), 1); g.rotate(w * (-1 if u > 0 else 1) * -1); b = .1425
+    bf = f['brauenfarbe'] or '#23085c'; bw = .05 * f['braue']; pts = [(-b, .028), (-b * .35 * u if kn < .3 else (.03 if u > 0 else -.03), -.012 - .05 * kn), (b, .012 + .02 * kn)] if u > 0 else [(-b, .012 + .02 * kn), (-.03 if kn > .3 else 0, -.012 - .05 * kn), (b, .028)]
+    pts = pts if abs(kn) > .02 else [(-b, .012), (0, -.012), (b, .012)]
+    if f['braue'] > 1.5: [strich(g, [(-b + i * b / 6, .02), (-b + i * b / 6 + .02, -.035)], .03, bf) for i in range(13)]
+    g.drawPath(rund(pts, .06, False) if abs(kn) > .3 else kurve(pts), P(bf, 1, bw)); g.restore()
 
 
 def kopf(g, f, p, m, t, licht, lw=LINIE):
@@ -454,9 +503,9 @@ def kopf(g, f, p, m, t, licht, lw=LINIE):
     tinte(g, form, P(haut), lw)
 
     def schale():
-        sch = mix(haut, '#efbfe0', .62); d = licht
+        sch = hautton(haut, '#efbfe0', .62, .40); d = licht
         ring = minus(rechteck(-1, -1, 2, 2), kreis(d * .085, -.035, .505, .52)); g.drawPath(ring, P(sch, 1, blur=.012))
-        g.drawPath(kreis(-d * .28, .42, .5, .22), P(mix(haut, '#f7c9d8', .7), .45, blur=.08)); g.drawPath(kreis(d * .20, -.27, .16, .10), P('#ffffff', .8, blur=.05))
+        g.drawPath(kreis(-d * .28, .42, .5, .22), P(hautton(haut, '#f7c9d8', .7, .30), .45, blur=.08)); g.drawPath(kreis(d * .20, -.27, .16, .10), P('#ffffff' if haut == '#ffffff' else hell(haut, .55), .8, blur=.05))
         if f['kopfform'] == 'birne': [(g.drawPath(kurve([(u * .46, .02), (u * .30, .2), (u * .20, .46)]), P('#9d86c4', .75, .11, blur=.03))) for u in (-1, 1)]
     in_form(g, form, schale)
 
@@ -466,11 +515,7 @@ def kopf(g, f, p, m, t, licht, lw=LINIE):
             x, y, z = K.p(u * .1875, .04); sx = clamp(z / .93, 0, 1.03)
             if z > .34:
                 auge(g, x, y, sx, m, f, u, lw)
-                h, w, kn = (m['bl'], m['wl'], m['kl']) if u < 0 else (m['br'], m['wr'], m['kr']); bx, by, bz = K.p(u * .185, -.112 - .04 * (m['lid'] < .2 and m['froh'] < .5)); by -= h; g.save(); g.translate(bx, by); g.scale(max(.35, sx), 1); g.rotate(w * (-1 if u > 0 else 1) * -1); b = .1425
-                bf = f['brauenfarbe'] or '#23085c'; bw = .05 * f['braue']; pts = [(-b, .028), (-b * .35 * u if kn < .3 else (.03 if u > 0 else -.03), -.012 - .05 * kn), (b, .012 + .02 * kn)] if u > 0 else [(-b, .012 + .02 * kn), (-.03 if kn > .3 else 0, -.012 - .05 * kn), (b, .028)]
-                pts = pts if abs(kn) > .02 else [(-b, .012), (0, -.012), (b, .012)]
-                if f['braue'] > 1.5: [strich(g, [(-b + i * b / 6, .02), (-b + i * b / 6 + .02, -.035)], .03, bf) for i in range(13)]
-                g.drawPath(rund(pts, .06, False) if abs(kn) > .3 else kurve(pts), P(bf, 1, bw)); g.restore()
+                braue(g, K, f, m, u, sx)
             if f['alt'] > .3 and z > .1: ex = .335 * u; q = K.p(ex, .1); strich(g, [(q[0], q[1]), (q[0] + u * .05, q[1] - .02)], .009, '#7a5aa8', .8); strich(g, [(q[0], q[1] + .03), (q[0] + u * .05, q[1] + .035)], .009, '#7a5aa8', .8); q = K.p(u * .15, .28); strich(g, [(q[0] - u * .02, q[1] - .05), (q[0] + u * .015, q[1]), (q[0], q[1] + .05)], .009, '#7a5aa8', .7)
             if f['wange'] > .05:
                 q = K.p(u * .33, .17)
@@ -495,6 +540,8 @@ def kopf(g, f, p, m, t, licht, lw=LINIE):
         if f['traene'] > .05:
             for u in (-1, 1): x, y, z = K.p(u * .21, .17); (z > .2) and _tropfen(g, x, y + .10 * ((t * .8 + .3 * u) % 1), .04, '#9fdcff')
     in_form(g, form, gesicht); haar_vorn(g, f, K, yaw, t, form, lw)
+    if f['haar'] == 'wuschel' and co > -.35:                                # Brauen bleiben ueber dem Pony lesbar
+        for u in (-1, 1): z = K.p(u * .1875, .04)[2]; z > .34 and in_form(g, form, lambda: braue(g, K, f, m, u, clamp(z / .93, 0, 1.03)))
     if f['brille'] and co > -.2: _brille(g, f, K, lw)
     if f['hut']: hut(g, f, K, yaw, lw)
 
@@ -543,6 +590,22 @@ def hut(g, f, K, yaw, lw=LINIE):
         if co < -.2: tinte(g, q, P(c), lw); return
         tinte(g, q, P(c), lw); in_form(g, q, lambda: (g.drawPath(kreis(.35, .1, .5), P(dunkel(c, .35), .45, blur=.05)), strich(g, [(0, -.6), (.14 * s, -.35), (.2 * s, -.1)], .009, TINTE, .6))); tinte(g, sch, P(dunkel(c, .12)), lw); g.drawPath(kreis(0, -.575, .03), P(TINTE)); f.get('hutzeichen') and text(g, f['hutzeichen'], .2 * s, -.27, .14, z2)
     elif art == 'muetze': q = halb(-.13, .56); tinte(g, q, P(c), lw); b = rund([(-.57, -.26), (.57, -.26), (.57, -.10), (-.57, -.10)], .06); tinte(g, b, P(dunkel(c, .12)), lw); [strich(g, [(-.5 + i * .1, -.23), (-.5 + i * .1, -.13)], .009, TINTE, .5) for i in range(11)]; tinte(g, _wolke(0, -.62, .1, .1, 8, .03), P(z2), .014)
+    elif art == 'strick':                                                   # Strickmuetze mit breitem Umschlag, dreht sich mit dem Kopf
+        W = [math.radians(-90 + 10 * i) for i in range(19)]; kante = lambda a: -.66 + .19 * (1 - math.cos(a)); g.save(); g.rotate(4 * co); R = 1.20; B = .215; gipfel = -.90; sl = -.13 * s
+        def pt(a, oben=0): x, y, z = K.lonlat(K.y + a, kante(a)); return x * R * (1 + .02 * oben), y * R - B * oben
+        un = [pt(w - K.y) for w in W]; ob = [pt(w - K.y, 1) for w in W]; L, Q = ob[0], ob[-1]
+        krone = kurve([(L[0] * .97, L[1] + .05), (L[0] * .99 + sl * .3, L[1] - .13), (L[0] * .66 + sl, gipfel + .075), (sl, gipfel), (Q[0] * .66 + sl, gipfel + .075), (Q[0] * .99 + sl * .3, Q[1] - .13), (Q[0] * .97, Q[1] + .05)], False, .5); krone.close(); band = rund([un[0], *un[1:-1], un[-1], ob[-1], *ob[-2:0:-1], ob[0]], [.05] + [.0] * 17 + [.05, .06] + [.0] * 17 + [.06])
+        rippen = [math.radians(-180 + 15 * i) for i in range(24)]; sichtbar = [a for a in rippen if math.cos(K.y + a) > .06]; d2 = dunkel(c, .38); tinte(g, plus(krone, poly(ob), poly(ob + un[::-1])), P(dunkel(c, .06)), lw)
+        def k_():
+            g.drawPath(kreis(.30 * -f.get('_licht', -1), -.45, .30, .55), P(dunkel(c, .36), .45, blur=.06))
+            for a in sichtbar: x, y = pt(a, 1); strich(g, [(x, y), (lerp(x, sl, .10) * 1.0, y - .16), (lerp(x, sl, .55), gipfel + .10), (lerp(x, sl, .88), gipfel + .02)], .015, d2, .85)
+            strich(g, [(q[0], q[1] - .012) for q in ob], .045, dunkel(c, .45), .5); li = f.get('_licht', -1); strich(g, [(.36 * li + sl, gipfel + .20), (.24 * li + sl, gipfel + .11), (.10 * li + sl, gipfel + .075)], .034, hell(c, .45), .7)
+        in_form(g, plus(krone, poly(ob), poly(ob + un[::-1])), k_); tinte(g, band, P(c), lw)
+        def b_():
+            g.drawPath(kreis(.42 * -f.get('_licht', -1), -.36, .22, .4), P(dunkel(c, .34), .45, blur=.05)); strich(g, [(q[0], q[1] + .006) for q in un], .05, dunkel(c, .3), .5)
+            for a in sichtbar: u_, o_ = pt(a), pt(a, 1); strich(g, [u_, ((u_[0] + o_[0]) / 2 * 1.015, (u_[1] + o_[1]) / 2), o_], .016, d2, .85)
+            strich(g, [(q[0] * .985, q[1] + .034) for q in ob[2:-2]], .020, hell(c, .42), .75)
+        in_form(g, band, b_); g.restore()
     elif art == 'helm': q = halb(-.13, .585); tinte(g, q, P(c), lw); in_form(g, q, lambda: (g.drawPath(kreis(.35, .05, .5), P(dunkel(c, .35), .45, blur=.05)), strich(g, [(-.3, -.35), (-.15, -.47)], .05, '#ffffff', .75))); tinte(g, rechteck(-.61, -.17, 1.22, .065, .03), P(dunkel(c, .08)), lw)
     elif art == 'koch': q = plus(_wolke(0, -.70, .46, .24, 9, .13), rechteck(-.36, -.72, .72, .42, .03)); tinte(g, q, P('#ffffff'), lw); tinte(g, rechteck(-.40, -.40, .80, .17, .04), P('#f1ecf7'), lw); [strich(g, [(-.2 + i * .2, -.62), (-.18 + i * .18, -.45)], .009, TINTE, .4) for i in range(3)]
     elif art == 'polizei': tinte(g, rund([(-.50, -.24), (-.62, -.52), (-.3, -.66), (.3, -.66), (.62, -.52), (.50, -.24)], [.02, .08, .08, .08, .08, .02]), P(c), lw); tinte(g, rechteck(-.5, -.34, 1., .12, .02), P(dunkel(c, .35)), lw); tinte(g, kurve([(-.40 + .3 * s, -.23), (.4 * s, -.17), (.40 + .3 * s, -.23), (.3 + .4 * s, -.09), (-.3 + .4 * s, -.09)], True), P('#1b1440'), lw); tinte(g, _stern(.3 * s, -.44, .085), P('#ffd24a'), .012)
@@ -614,7 +677,7 @@ def _zeichne(g, f, p, m, t, licht, lw):
     def oberkoerper():
         g.save(); g.translate(*J['hip']); g.rotate(math.degrees(J['lean'])); f['oben'] == 'hoodie' and kapuze_hinten(g, f, yaw, lw)
         if 'rucksack' in f['schmuck'] and s > .2: tinte(g, rund([(-.30, -f['rumpf'] + .05), (-.62, -f['rumpf'] + .12), (-.64, -.12), (-.30, -.08)], .1), P('#3a3f55'), lw)
-        if f['hals'] > .03: tinte(g, rund([(-.11 - .1 * mus, -f['rumpf'] - f['hals'] - .12), (.11 + .1 * mus, -f['rumpf'] - f['hals'] - .12), (.14 + .14 * mus, -f['rumpf'] + .06), (-.14 - .14 * mus, -f['rumpf'] + .06)], .02), P(mix(f['haut'], '#d9b6dd', .5)), lw)
+        if f['hals'] > .03: tinte(g, rund([(-.11 - .1 * mus, -f['rumpf'] - f['hals'] - .12), (.11 + .1 * mus, -f['rumpf'] - f['hals'] - .12), (.14 + .14 * mus, -f['rumpf'] + .06), (-.14 - .14 * mus, -f['rumpf'] + .06)], .02), P(hautton(f['haut'], '#d9b6dd', .5, .34)), lw)
         rumpf(g, f, yaw, t, licht, lw)
         if f['unten'] == 'rock': pass
         if f['oben'] == 'hoodie': kapuze_vorn(g, f, yaw, t, p.get('schwung', 0) or 0, lw)
@@ -638,13 +701,15 @@ def _zeichne(g, f, p, m, t, licht, lw):
     if f['_hh']:                                                            # lange Haare fallen hinter Schultern und Armen
         ky = clamp(yaw * .72 + p['kyaw'] if abs(yaw) <= 90 else yaw + p['kyaw'], -180, 180); KK = Kugel(ky, p['nick'])
         if math.cos(KK.y) > -.1: g.save(); g.translate(*J['kopf']); g.scale(f['kopf'], f['kopf']); g.rotate(math.degrees(J['lean']) * .55 + p['kipp']); haar_hinten(g, f, KK, ky, t, lw); g.restore()
+    voll = f['haar'] in ('wuschel', 'afro')                                 # abstehendes Haar: Haende neben dem Kopf liegen davor, sonst verschwinden sie
+    oben_ = {n: p[n + 'o'] or (voll and co > .1 and J[n + 'arm'][2][1] < J['kopf'][1] + .52 and abs(J[n + 'arm'][2][0] - J['kopf'][0]) < .92 and math.dist(J[n + 'arm'][1], J['kopf']) > .52) for n in 'lr'}      # liegt der Ellbogen im Gesicht, bleibt der Arm hinten
     ruecken = [n for n in (fern, nah) if co < -.35 and not p[n + 'o'] and abs(J[n + 'arm'][2][0] - J['hip'][0]) < .40 * f['breite']]      # von hinten: Haende vor dem Bauch verdeckt der Ruecken
     for n in ruecken: arm(n)
-    if ist_seite and fern not in ruecken: (arm(fern) if not p[fern + 'o'] else vor_kopf.append(fern))
+    if ist_seite and fern not in ruecken: (arm(fern) if not oben_[fern] else vor_kopf.append(fern))
     bein(fern); bein(nah); rock(); oberkoerper(); schenkel()
     vor()
-    if not ist_seite and fern not in ruecken: (arm(fern) if not p[fern + 'o'] else vor_kopf.append(fern))
-    if nah not in ruecken: (arm(nah) if not p[nah + 'o'] else vor_kopf.append(nah))
+    if not ist_seite and fern not in ruecken: (arm(fern) if not oben_[fern] else vor_kopf.append(fern))
+    if nah not in ruecken: (arm(nah) if not oben_[nah] else vor_kopf.append(nah))
     g.save(); g.translate(*J['kopf']); g.scale(f['kopf'], f['kopf']); g.rotate(math.degrees(J['lean']) * .55 + p['kipp']); kopf(g, f, p, m, t, licht, lw); g.restore()
     if f['oben'] == 'hoodie' and co < -.35: g.save(); g.translate(*J['hip']); g.rotate(math.degrees(J['lean'])); kapuze_ruecken(g, f, yaw, lw); g.restore()
     for n in vor_kopf: arm(n)

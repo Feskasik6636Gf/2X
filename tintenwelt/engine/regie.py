@@ -1,7 +1,7 @@
 """Regie: Plaene, Woerter, Buehne. Die Filmdatei besteht aus @plan-Funktionen; jede Zeit ist Filmzeit in Sekunden.
 
     from regie import *
-    FIG['ben'] = figur('teen', obenfarbe='#0f9d6e')
+    FIG['ben'] = figur('held')
     @plan(ab=0, kulisse='strasse', licht='tag', kamera=((0,-4,1.3),(0,0,1),42), zoom=(1,1.06), satz='...', bild='...', person='...',
           emotion='...', aktion='...', dinge='...', hintergrund='...', kam='...', lichtwort='...', ton='...', treff='verboten')
     def p01(b):

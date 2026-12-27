@@ -4,42 +4,46 @@
 
 ## 1. Создать персонажа
 ```python
-FIG['ben'] = figur('teen', obenfarbe='#e5342b', zweit='#ffd34a')
+FIG['ben'] = figur('held')                       # герой канала (аватар), готов целиком
 FIG['mutter'] = figur('frau', haar='dutt', haarfarbe='#7a3a1e', oben='mantel', obenfarbe='#2f8f8a', muede=.75)
 ```
-**Основа `typ`:** `teen` (герой) · `kind` (≈8 лет) · `kleinkind` (≈5) · `frau` · `mann` · `dick` · `muskel` · `alt` · `hungrig`.
+**Основа `typ`:** `held` (герой канала) · `teen` (подросток, лысый) · `kind` (≈8 лет) · `kleinkind` (≈5) · `frau` · `mann` · `dick` · `muskel` · `alt` · `hungrig`.
 
 | Параметр | Значения |
 |---|---|
 | **Тело** | `bauch 0–1` живот · `muskel 0–1` (от .45 руки-бицепсы) · `duenn 0–1` · `breite .8–1.2` · `beine .36–1.1` · `rumpf .56–1` · `hals 0–.2` · `mass .8–1.3` рост |
 | **Возраст** | `alt 0–1` морщины; тип `alt`; седые волосы `#c9c4d6` |
 | **Лицо** | `kopfform` ball / breit (щёки) / birne (истощён) · `auge` · `braue` · `wimpern` ресницы · `ohr` |
-| **Волосы `haar`** | None (лысый герой) · kurz · pony · scheitel · seite · bob · lang · dutt · zopf · zoepfe · afro · locken · stachel · buerste · iro · glatze |
+| **Волосы `haar`** | None (лысый) · **wuschel** (лохматые пряди героя) · kurz · pony · scheitel · seite · bob · lang · dutt · zopf · zoepfe · afro · locken · stachel · buerste · iro · glatze |
 | **Борода `bart`** | schnauz · zwirbel (закрученные усы) · voll · spitz · stoppeln; можно вместе: `('schnauz','stoppeln')` |
 | **Очки `brille`** | `True` толстые · `('rund','#4a2c1c')` тонкие · `('sonne','#1f1738')` тёмные |
-| **Головной убор `hut`** | kappe · schirm · polizei · koch · и др., с цветом: `('polizei','#2f4f9a')` |
+| **Головной убор `hut`** | **strick** (вязаная с отворотом, шапка героя) · muetze (с помпоном) · kappe · schirm · polizei · koch · helm · stroh · krone · zylinder, с цветом: `('polizei','#2f4f9a')` |
 | **Верх `oben`** | hoodie · pulli · shirt · top · hemd · karo · streifen · jacke · mantel · kittel · weste · latz · kleid. Цвета: `obenfarbe`, `innen`, `zweit` |
 | **Низ `unten`** | jeans · shorts · rock · barbein, `untenfarbe` |
 | **Обувь** | sneaker · stiefel · barfuss, `schuhfarbe`, `schuhzweit` |
 | **Украшения `schmuck`** | кортеж: `('krawatte',)`, `('schuerze',)`, `('rucksack',)` … |
-| **Состояние 0–1** | `muede` мешки · `traene` слёзы · `schweiss` пот · `wange` румянец · `pflaster` пластырь · `haut` цвет кожи (болен `#dfe6d2`) |
+| **Состояние 0–1** | `muede` мешки · `traene` слёзы · `schweiss` пот · `wange` румянец · `pflaster` пластырь · `haut` цвет кожи: герой персиковый `#fccbaa` (**никогда не белый**), остальные по умолчанию белые (болен `#dfe6d2`, загорелая `#dca07a`, тёмная `#8a5638`) |
+| **Мелочи** | `iris` цвет глаз снизу (герой `#8a3d12`) · `oesen` металлические кольца у шнурков худи |
 
 **Правила**
-- Герой лысый, самый простой, один яркий цвет. Этот цвет больше никто не носит.
+- **Герой канала = `figur('held')`**, одинаковый в каждом ролике. Лицо, волосы и шапку не меняй. Одежду меняй, только если этого требует история: `figur('held', oben='kittel', obenfarbe='#ffffff')`. Другая шапка по сюжету (каска, корона) заменяет вязаную: `hut=('helm', '#ffd34a')`.
+- Его оранжевый `#ff6414` больше никто не носит. Не ставь его вплотную на красно-оранжевую стену: сделай её темнее или размой фон.
+- С шапкой герой выше на .40 H. Камеру поднимай так, чтобы шапка и число над ней были в кадре **в конце наезда** тоже. Число над головой: `y=-1.02` (у лысых `-.80`).
+- Фирменный жест с аватара: `ben.pose(t, 'pistole', .2).mimik(t, 'frech')`. Ставь 1 раз за ролик, на шутку или концовку.
 - Второстепенный = причёска-силуэт + 1 яркая вещь + 1 аксессуар.
 - Толпа: `b.menge(n, x0, x1, y0, y1, seed)` даёт приглушённых людей с разными причёсками. Проверено до 30 человек. Сотни людей, как в референсе (04 2:22, 10 10:30), не проверялись: сначала сделай пробный кадр.
 - **Вид следует истории.** «Потолстел», «накачался», «устал» меняется прямо в кадре: `ben.werde(t, .6, bauch=1, breite=1.12)`.
 
 ## 2. Эмоции (`mimik`)
-cool · neutral · grinsen · froh · lachen · staunen · wach · traurig · weinen · wuetend · bruellen · angst · muede · skeptisch · ruhig · verliebt · begeistert · verlegen · ekel · stolz · benommen.
+cool · neutral · grinsen · froh · lachen · staunen · wach · traurig · weinen · wuetend · bruellen · angst · muede · skeptisch · ruhig · verliebt · begeistert · verlegen · ekel · stolz · benommen · frech (наглая улыбка с зубами).
 Тонкая настройка поверх: `q.mimik(t, 'traurig', .16, mo=.35)`. `mo` рот открыт 0–1.2, `mk` улыбка −1…1, `lid` веко 0–1, `bl/br` высота брови, `wl/wr` угол брови, `blick/blicky` взгляд.
 Без причины держи `cool`: это лицо стиля. Сильная эмоция живёт .6–1.5 с.
 
 ## 3. Позы (`pose`)
-stehen huefte huefte_r achsel offen praesentieren zeigen zeigen_l zeigen_hoch finger ich winken jubeln jubeln_offen verschraenkt denken gruebeln schlau kopf_halten augen_zu mund_zu facepalm erschrocken halten halten_r halten_hoch zeigt_ding handy telefon lesen trinken essen flehen stopp daumen sieg schultern_tief wut klatschen salut schieben ziehen tragen_schwer anlehnen hocken ducken sitzen sitzen_seite tisch aufstuetzen schlafen_sitz boden_sitz schleichen schreiben klopfen.
+stehen huefte huefte_r achsel offen praesentieren zeigen zeigen_l zeigen_hoch finger ich winken jubeln jubeln_offen verschraenkt denken gruebeln schlau kopf_halten augen_zu mund_zu facepalm erschrocken halten halten_r halten_hoch zeigt_ding handy telefon lesen trinken essen flehen stopp daumen sieg schultern_tief wut klatschen salut schieben ziehen tragen_schwer anlehnen hocken ducken sitzen sitzen_seite tisch aufstuetzen schlafen_sitz boden_sitz schleichen schreiben klopfen pistole.
 
 Своя поза = готовая + числа: `q.pose(t, 'offen', .3, yaw=20, rx=.40, ry=.18, rh='flach')`.
-`lx,ly / rx,ry` кисть от плеча в H (x вправо, y вниз, досягаемость .71 × `arm`) · `lb/rb` ±1 куда смотрит локоть · `lh/rh` форма кисти: ruhe offen winken zeigen faust griff prise daumen sieg drei flach · `lr/rr` поворот кисти · `lo/ro=1` рука поверх лица · `yaw` поворот тела (0 к камере, + вправо, 172 спиной) · `kyaw nick kipp` голова · `lean` наклон · `hy` присесть · `lding/rding` вещь в руке.
+`lx,ly / rx,ry` кисть от плеча в H (x вправо, y вниз, досягаемость .71 × `arm`) · `lb/rb` ±1 куда смотрит локоть · `lh/rh` форма кисти: ruhe offen winken zeigen faust griff prise daumen sieg drei flach pistole · `lr/rr` поворот кисти · `lo/ro=1` рука поверх лица · `yaw` поворот тела (0 к камере, + вправо, 172 спиной) · `kyaw nick kipp` голова · `lean` наклон · `hy` присесть · `lding/rding` вещь в руке.
 
 ## 4. Движение (все времена = секунды фильма)
 ```python

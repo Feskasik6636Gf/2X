@@ -48,7 +48,7 @@ def plan(R, O):
             for u in (.05, .95):
                 t = t0 + l * u
                 if not q.sicht[0] <= t < q.sicht[1]: continue
-                f, po, m, x, y, h = q.stand(t); J = PU.knochen(f, po); k = .5 * q.k; kx, ky = J['kopf']; X, Y = sicht(p, u, (x + kx * k, y, q.z + (h - ky) * k)); _, Yo = sicht(p, u, (x, y, q.z + (h - ky + .5) * k))
+                f, po, m, x, y, h = q.stand(t); J = PU.knochen(f, po); k = .5 * q.k; kx, ky = J['kopf']; hu = f.get('hut'); hoch = {'strick': .90, 'koch': 1.0, 'zylinder': .95, 'krone': .82, 'stroh': .68, 'polizei': .68, 'muetze': .74}.get(hu[0] if isinstance(hu, (tuple, list)) else hu, .5); X, Y = sicht(p, u, (x + kx * k, y, q.z + (h - ky) * k)); _, Yo = sicht(p, u, (x, y, q.z + (h - ky + hoch) * k))
                 if not -.02 < X < 1.02 or Y > 1.02: sag(p.name, f'{q.name} ist bei {t:.2f} s nicht im Bild (x={X:.2f}, y={Y:.2f})')
                 elif Yo < -.06: sag(p.name, f'Kopf von {q.name} oben angeschnitten bei {t:.2f} s ({-Yo * 100:.0f} %)')
     ein = sum(R.buehne(i).bild2d is not None for i in range(len(G))); S = sorted(L); print(f'{len(G)} Plaene, {len(G) / G[-1][1] * 60:.0f}/min, Median {S[len(S) // 2]:.2f} s, Schnitt am Satzanfang {nah / len(G) * 100:.0f} %, Einblendungen {ein}, Kulissen {len({p.kulisse for p in R.PLAENE if p.kulisse})}, Aktion-Wort hoechstens {max(versatz or [0]):.2f} s, Hinweise {fehler}'); return fehler

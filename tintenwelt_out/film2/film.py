@@ -2,10 +2,10 @@
 from regie import *
 import random
 
-ROT, SCHNUR = '#e5342b', '#ffd34a'
+ROT, SCHNUR = '#ff6414', '#ffffff'
 FIG.update(
-    ben=figur('teen', obenfarbe=ROT, zweit=SCHNUR),
-    ben_bart=figur('teen', obenfarbe='#c8443a', zweit=SCHNUR, bart='voll', haarfarbe='#6b3a1e', muede=.55),
+    ben=figur('held'),
+    ben_bart=figur('held', obenfarbe='#e0591c', bart='voll', muede=.55),
     kapitaen=figur('mann', breite=1.16, bauch=.35, hut=('polizei', '#f4f6fb'), haar='kurz', haarfarbe='#e9e6f0', bart='voll', alt=.4, oben='jacke', obenfarbe='#24407a', innen='#f4efe6', untenfarbe='#232c50'))
 STURM = dict(wolkenfarbe='#39427e', sonne=(44, -46), kraft=.9, himmel=.40, oben='#14183c', unten='#414a86', himmelfarbe='#5b66c4', dunst=('#343c78', .020), sterne=False)
 MOEWE = .62
@@ -130,7 +130,7 @@ def striche(n, ab, d):
         for q in range(int(math.ceil(k))):
             b, r = q // 5, q % 5; x, y = (b % 5) * 280 - 610, (b // 5) * 235 - (math.ceil(n / 25) - 1) * 118 + 20; e = min(1, k - q); a = ((x + r * 42, y - 78), (x + r * 42 + 6, y + 78)) if r < 4 else ((x - 38, y + 58), (x + 172, y - 58)); p = [a[0], (a[0][0] + (a[1][0] - a[0][0]) * e, a[0][1] + (a[1][1] - a[0][1]) * e)]
             strich(g, [(u + 4, v + 5) for u, v in p], 17, '#ffffff', .55); strich(g, p, 15, '#4a3a5a'); sp = p[1]
-        EB.hand_gross(g, sp[0] + 150, sp[1] + 60, -140, 'prise', 560, ROT, 1); tinte(g, poly([(sp[0], sp[1]), (sp[0] + 70, sp[1] - 14), (sp[0] + 96, sp[1] + 40), (sp[0] + 44, sp[1] + 52)]), P('#6f6a7a'), 7); g.restore()
+        EB.hand_gross(g, sp[0] + 150, sp[1] + 60, -140, 'prise', 560, ROT, 1, haut='#fccbaa'); tinte(g, poly([(sp[0], sp[1]), (sp[0] + 70, sp[1] - 14), (sp[0] + 96, sp[1] + 40), (sp[0] + 44, sp[1] + 52)]), P('#6f6a7a'), 7); g.restore()
     return f
 
 
@@ -141,7 +141,7 @@ def flug(t0, t1, von, nach):
 
 # ---------------------------------------------------------------- Plaene
 @plan(ab=0., kulisse='insel', licht='tag', lichtwerte=dict(sonne=(40, -48)), kamera=((-.55, -4.6, .95), (-.10, 1.4, 1.36), 45), zoom=(1.0, 1.06), mitte=((.5, .5), (.47, .52)), unschaerfe=.14, atmo='meer', boden='stein', treff='Million',
-      satz='Du bekommst eine Million Euro,', bild='Ben vor dem Leuchtturm, riesiger Scheck', person='Ben, rotes Hoodie', emotion='staunen -> begeistert', aktion='reisst den Scheck hoch', dinge='Scheck, Koffer', hintergrund='Leuchtturm, Meer', kam='halbnah von unten, Zoom', lichtwort='Mittag', ton='glitzern, Wellen')
+      satz='Du bekommst eine Million Euro,', bild='Ben vor dem Leuchtturm, riesiger Scheck', person='Ben, Muetze und Hoodie orange', emotion='staunen -> begeistert', aktion='reisst den Scheck hoch', dinge='Scheck, Koffer', hintergrund='Leuchtturm, Meer', kam='halbnah von unten, Zoom', lichtwort='Mittag', ton='glitzern, Wellen')
 def p01(b):
     q = b.figur('ben', -.80, -1.35, 8, 'halten', 'staunen'); hd = dict(lx=-.44, rx=.44, lh='griff', rh='griff', lr=0, rr=0, lb=1, rb=-1); q.pose(b.t0 - 1, 'halten', .01, ly=.56, ry=.56, **hd); q.vor(b.t0 - .9, scheck); t = wort('Million'); q.pose(t - .10, 'halten', .24, ly=.44, ry=.44, yaw=4, **hd); q.mimik(t - .06, 'begeistert'); q.wippen(t + .1, t + 1.1, .4, .05); b.ton(t, 'glitzern', 2); b.ton(.05, 'papier')
 
@@ -173,8 +173,8 @@ def p04(b):
 @plan(ab='Tag', kulisse='insel', licht='tag', lichtwerte=dict(sonne=(40, -48)), kamera=((-2.15, -3.4, 1.15), (-1.95, .6, .92), 46), zoom=(1.0, 1.05), unschaerfe=.25, atmo='meer', boden='stein', treff='eins',
       satz='Tag eins. Das ist ja', bild='Ben im Liegestuhl mit Saft', person='Ben, Sonnenbrille', emotion='cool', aktion='nippt am Strohhalm', dinge='Liegestuhl, Saft', hintergrund='Meer, Busch', kam='halbnah', lichtwort='Mittag', ton='schluerfen')
 def p05(b):
-    q = b.figur('ben', -2.55, .20, 26, 'sitzen', 'cool', brille=('sonne', '#1f1738')); q.sitz(-1, .34, 'sitzen', .01, yaw=30, lean=-9); q.pose(b.t0 - 1, '', .01, rx=.26, ry=-.02, rh='griff', rding=RQ.glas('#ffb14a', .8, True), lx=-.22, ly=.42); q.pose(wort('eins') - .1, '', .28, rx=.16, ry=-.20, nick=6); b.plakette('Tag 1', von=wort('eins')); b.ton(wort('eins'), 'plopp'); b.ton(wort('eins') + .16, 'schluerfen')
-    u = wort('ist'); q.mimik(u - .1, 'froh'); q.pose(u, '', .24, rx=.42, ry=-.42, nick=-8); b.sprich(q, wort('Das'), wort('Urlaub', ende=True))
+    q = b.figur('ben', -2.55, .20, 26, 'sitzen', 'cool', brille=('sonne', '#1f1738')); q.sitz(-1, .34, 'sitzen', .01, yaw=30, lean=-9); q.pose(b.t0 - 1, '', .01, rx=.30, ry=-.02, rb=1, rh='griff', rding=RQ.glas('#ffb14a', .8, True), lx=-.22, ly=.42); q.pose(wort('eins') - .1, '', .28, rx=.20, ry=-.18, rb=1, nick=6); b.plakette('Tag 1', von=wort('eins')); b.ton(wort('eins'), 'plopp'); b.ton(wort('eins') + .16, 'schluerfen')
+    u = wort('ist'); q.mimik(u - .1, 'froh'); q.pose(u, '', .24, rx=.46, ry=-.40, rb=1, nick=-8); b.sprich(q, wort('Das'), wort('Urlaub', ende=True))
 
 
 @plan(ab='Urlaub', kulisse='insel', licht='tag', lichtwerte=dict(sonne=(40, -48)), kamera=((-1.4, -7.2, 1.5), (-.55, 0, 1.72), 44), zoom=(1.0, 1.03), unschaerfe=.08, atmo='meer', boden='stein', treff='Urlaub', satz='Urlaub!', bild='Ben springt vor Freude, Moewen', person='Ben', emotion='lachen', aktion='Freudensprung', dinge='Liegestuhl', hintergrund='Insel, Turm', kam='Totale', lichtwort='Mittag', ton='sprung, moewe')
@@ -203,7 +203,7 @@ def p09(b):
 
 
 @plan(ab='Tag', kulisse='laterne_tag', licht='tag', lichtwerte=dict(sonne=(38, -40), kraft=3.0, schattenkraft=.45), kamera=((-.3, -4.1, 1.35), (-.25, 0, 1.30), 42), zoom=(1.0, 1.10), mitte=((.5, .5), (.44, .46)), unschaerfe=.25, atmo='wind', boden='holz', treff='Bart',
-      satz='Tag siebzig. Du hast einen Bart.', bild='Ben putzt die Linse, dreht sich um: Vollbart', person='Ben mit Bart, ausgeblichenes Hoodie', emotion='muede -> stolz', aktion='Umdrehen auf „Bart“', dinge='Lappen, Linse', hintergrund='Laternenraum', kam='halbnah, Zoom', lichtwort='Tag', ton='quietschen, wusch')
+      satz='Tag siebzig. Du hast einen Bart.', bild='Ben putzt die Linse, dreht sich um: Vollbart', person='Ben mit Bart, Hoodie ausgeblichen', emotion='muede -> stolz', aktion='Umdrehen auf „Bart“', dinge='Lappen, Linse', hintergrund='Laternenraum', kam='halbnah, Zoom', lichtwort='Tag', ton='quietschen, wusch')
 def p10(b):
     lappen = lambda g: tinte(g, kurve([(-.13, -.09), (.05, -.13), (.15, -.02), (.08, .12), (-.10, .10)], True), P('#f2c84a'), .014); q = b.figur('ben_bart', -.90, -1.0, 166, 'stehen', 'muede'); q.pose(b.t0 - 1, 'stehen', .01, yaw=166, rx=.66, ry=-.30, rh='flach', rding=lappen); q.tippen(b.t0, wort('einen'), 'r', .12, .26); t = wort('Bart'); q.pose(t - .24, 'huefte', .30, yaw=10, lding=None, rding=None); q.mimik(t - .1, 'stolz'); b.plakette('Tag 70', von=wort('siebzig')); b.ton(wort('siebzig'), 'plopp'); b.ton(t - .22, 'wusch'); q.nicken(t + .22, 1, 7)
 
@@ -212,7 +212,7 @@ def p10(b):
       satz='Und Günther hat dein Bett.', bild='Moewe unter der Decke mit Schlafmuetze, Ben daneben', person='Ben mit Bart, Moewe', emotion='skeptisch', aktion='verschraenkt die Arme, Blick in die Kamera', dinge='Bett, Muetze', hintergrund='Stube', kam='halbtotal', lichtwort='Zimmersonne', ton='schnarchen')
 def p11(b):
     def m(g): tinte(g, kurve([(.02, -.84), (.17, -.96), (.36, -.86), (.30, -.99), (.10, -1.20), (-.20, -1.12), (-.28, -.98), (-.12, -1.03)], True), P('#4f7fc4'), .018); tinte(g, kreis(-.28, -.95, .055), P('#ffffff'), .016); strich(g, [(.03, -.85), (.18, -.93), (.35, -.87)], .06, '#ffffff')
-    b.flach(lambda g, t: TI.moewe(g, t, -1, zu=True, hut=m), 1.72, -.42, .34, .66); q = b.figur('ben_bart', .28, -1.55, 34, 'stehen', 'skeptisch'); t = wort('Bett'); q.pose(wort('hat') - .1, 'verschraenkt', .28, yaw=30); q.blick(t - .05, -26, 0); q.mimik(t, 'cool'); b.ton(wort('hat'), 'schnarchen'); b.flach(lambda g, z: RQ.zzz(z, b.t0)(g), 1.35, -.40, 1.05, .5, schatten=0)
+    b.flach(lambda g, t: TI.moewe(g, t, -1, zu=True, hut=m), 1.72, -.42, .34, .66); q = b.figur('ben_bart', .26, -1.28, 34, 'stehen', 'skeptisch'); t = wort('Bett'); q.pose(wort('hat') - .1, 'verschraenkt', .28, yaw=30); q.blick(t - .05, -26, 0); q.mimik(t, 'cool'); b.ton(wort('hat'), 'schnarchen'); b.flach(lambda g, z: RQ.zzz(z, b.t0)(g), 1.35, -.40, 1.05, .5, schatten=0)
 
 
 @plan(ab='Nacht', kulisse='insel_sturm', licht='nacht', lichtwerte=STURM, kamera=((4.5, -27, 3.2), (.2, 0, 5.0), 46), zoom=(1.0, 1.06), unschaerfe=.04, atmo='wind', boden='stein', treff='neunundneunzig',
