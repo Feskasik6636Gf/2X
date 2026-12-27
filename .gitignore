@@ -11,3 +11,6 @@ public/audio/vo.wav
 *.log
 .props.log
 __pycache__/
+
+# Volle Skripte: nur im Skill-Zip, nicht im oeffentlichen Repo
+tintenwelt/references/skripte/
