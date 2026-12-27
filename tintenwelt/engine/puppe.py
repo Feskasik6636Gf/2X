@@ -12,7 +12,7 @@ def hautton(haut, weiss, a, b):
     return mix(haut, weiss, a) if haut == '#ffffff' else mix(haut, HAUT_SCHATTEN, b)
 
 
-GRUND = dict(kopf=1., kopfform='ball', beine=1.0, rumpf=.91, breite=1., bauch=0., muskel=0., duenn=0., alt=0., hals=0., mass=1.,
+GRUND = dict(kopf=1., kopfform='ball', hunger=0., beine=1.0, rumpf=.91, breite=1., bauch=0., muskel=0., duenn=0., alt=0., hals=0., mass=1.,
              haut='#ffffff', haar=None, haarfarbe='#6b3410', bart=None, brille=None, hut=None, wimpern=False, muede=0., rot=0., wange=0., pflaster=False, traene=0., schweiss=0.,
              oben='hoodie', obenfarbe='#0b4be0', zweit='#19b6d8', innen='#f4efe6', unten='jeans', untenfarbe='#24376b', schuhe='sneaker', schuhfarbe='#ffffff', schuhzweit='#2b57c9',
              schmuck=(), arm=1., auge=1., braue=1., brauenfarbe=None, ohr=False, aufdruck=None, iris='#6b3fc0', oesen=None)
@@ -23,11 +23,16 @@ TYPEN = {
     'kleinkind': dict(beine=.36, rumpf=.56, breite=.84, mass=.8, auge=1.15, arm=.62),
     'frau': dict(breite=.9, mass=1.14, wimpern=True), 'mann': dict(breite=1.08, mass=1.2, beine=1.06, rumpf=.98),
     'dick': dict(breite=1.12, bauch=1., mass=1.2, kopfform='breit'), 'muskel': dict(muskel=1., hals=.1, mass=1.3, beine=1.05, rumpf=1.),
-    'alt': dict(alt=1., mass=1.08, haarfarbe='#c9c4d6'), 'hungrig': dict(duenn=1., kopfform='birne', haut='#e9e2f1', hals=.14, breite=.8, muede=.7)}
+    'alt': dict(alt=1., mass=1.08, haarfarbe='#c9c4d6'), 'hungrig': dict(hunger=1.)}
 
 
 def figur(typ='teen', **k):
     f = dict(GRUND); f.update(TYPEN[typ]); f.update(k); f['typ'] = typ
+    if f['hunger'] > 0:                                                     # Hunger: 0 satt .. .35 mager .. .7 hungrig .. 1 ausgehungert (02 2:29, 2:36, 10:13, 10:41). Einzelwerte von Hand gehen vor
+        h = f['hunger']
+        for n, w in dict(kopfform='ball' if h < .08 else 'birne', duenn=.62 * h, hals=max(f['hals'], .115 * h), breite=f['breite'] * (1 - .10 * h), muede=max(f['muede'], min(1, 1.15 * h)), bauch=0.).items():
+            if n not in k: f[n] = w
+    elif f['kopfform'] == 'birne': f['hunger'] = 1.
     if f['muskel'] and 'arm' not in k: f['arm'] = 1.12
     return f
 
@@ -72,13 +77,21 @@ HAND = {  # (Finger hinter dem Ding), Ballen, (Finger davor), Daumen
 }
 
 
-def hand(g, art, haut, spiegel=1, ding=None, s=1., lw=LINIE, dreh=0., bildspiegel=1):
+def hand(g, art, haut, spiegel=1, ding=None, s=1., lw=LINIE, dreh=0., bildspiegel=1, duerr=0.):
     h = HAND[art]; g.save(); g.scale(s, s * spiegel); lw = lw / s
     kern = lambda: P(haut, shader=verlauf((0, -.12), (0, .14), [(0, '#ffffff' if haut == '#ffffff' else hell(haut, .3), 1), (.55, haut, 1), (1, hautton(haut, '#e9c9e2', .75, .38), 1)] if spiegel > 0 else [(0, hautton(haut, '#e9c9e2', .75, .38), 1), (.45, haut, 1), (1, hell(haut, .3), 1)]))
-    fin = lambda q, w=F3: tinte(g, kapsel(q[0], q[1], w), kern(), lw)
+    kn = mix(haut, '#3a1a7c', .50); D = duerr; ro = 1 - .25 * D
+    def fin(q, w=F3):
+        a, b = q; b = (b[0] + (b[0] - a[0]) * .13 * D, b[1] + (b[1] - a[1]) * .13 * D); tinte(g, kapsel(a, b, w * ro), kern(), lw)
+        if D > .25 and math.dist(a, b) > .06:                               # Knoechel: zwei kurze Boegen quer, Sehne laengs (02 2:36, 10:13)
+            v = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b)); n = (-v[1], v[0])
+            for e_ in (.50, .60): c_ = (lerp(a[0], b[0], e_), lerp(a[1], b[1], e_)); k_ = w * ro * .24; strich(g, [(c_[0] - n[0] * k_, c_[1] - n[1] * k_), (c_[0] + v[0] * .007, c_[1] + v[1] * .007), (c_[0] + n[0] * k_, c_[1] + n[1] * k_)], .0075, kn, .75 * D)
+    if D > .1:                                                              # duennes Handgelenk schaut aus dem Aermel
+        tinte(g, kapsel((-.07, 0), (.05, 0), .098, .088), kern(), lw); strich(g, [(-.035, -.012), (.0, -.004), (.03, .0)], .008, kn, .7 * D)
     halten = h.get('halten')
     if not halten: [fin(q) for q in h['f']]
-    tinte(g, kreis(.085, 0, .095, .1), kern(), lw)
+    tinte(g, kreis(.085, 0, lerp(.095, .088, D), lerp(.1, .083, D)), kern(), lw)
+    if D > .25: [strich(g, [(.045, y_ * .45), (.135, y_)], .0075, kn, .6 * D) for y_ in (-.042, -.006, .032)]
     if ding:
         g.save(); g.translate(.155 if art != 'prise' else .262, 0 if art != 'prise' else -.112); g.scale(1, spiegel); getattr(ding, 'aufrecht', False) and (g.rotate(-dreh), g.scale(bildspiegel, 1)); g.scale(1 / s, 1 / s); sicher(g, ding); g.restore()
     if halten: [fin(q) for q in h['f']]
@@ -297,11 +310,16 @@ class Kugel:
         x, y, z = math.sin(lon) * math.cos(lat), math.sin(lat), math.cos(lon) * math.cos(lat); cn, sn = math.cos(s.n), math.sin(s.n); y, z = y * cn + z * sn, z * cn - y * sn; return x * s.r, y * s.r, z
 
 
-def kopf_form(f, r=.5):
+def kopf_form(f, r=.5, yaw=0):
     a = f['kopfform']
     if a == 'ball': return kreis(0, 0, r)
     if a == 'breit': return kurve([(0, -.5), (.34, -.38), (.50, -.05), (.565, .19), (.42, .42), (0, .51), (-.42, .42), (-.565, .19), (-.50, -.05), (-.34, -.38)], True, .62)
-    if a == 'birne': return kurve([(0, -.5), (.35, -.36), (.5, -.04), (.40, .20), (.235, .40), (.17, .53), (0, .585), (-.17, .53), (-.235, .40), (-.40, .20), (-.5, -.04), (-.35, -.36)], True, .6)
+    if a == 'birne':                                                        # Schaedel bleibt rund, ab dem Jochbein fallen die Wangen nach innen: halbe Breite .44 / .34 / .23 / .14 B auf .14 / .25 / .36 / .45 B unter der Mitte, Hoehe 1.03 B (gemessen an 02 10:13)
+        h = f.get('hunger') or 1.; sh = math.sin(math.radians(yaw)); Z = [(0, -0.5), (0.19, -0.4625), (0.354, -0.354), (0.4625, -0.19), (0.5, -0.02), (0.487, 0.055), (0.437, 0.142), (0.34, 0.247), (0.226, 0.355), (0.142, 0.447), (0.068, 0.512), (0, 0.532), (-0.068, 0.512), (-0.142, 0.447), (-0.226, 0.355), (-0.34, 0.247), (-0.437, 0.142), (-0.487, 0.055), (-0.5, -0.02), (-0.4625, -0.19), (-0.354, -0.354), (-0.19, -0.4625)]; pts = []
+        for x, y in Z:
+            l = math.hypot(x, y); t_ = clamp(y / .5) ** 1.1; fern = x * sh > 0; z = (x + .085 * sh * t_ + (.045 * abs(sh) * t_ * (1 if x > 0 else -1) if fern else 0), y)
+            pts.append((lerp(x / l * .5, z[0], h), lerp(y / l * .5, z[1], h)))
+        return kurve(pts, True, .5)
     if a == 'kantig': return kurve([(0, -.5), (.35, -.36), (.49, 0), (.46, .28), (.25, .5), (0, .53), (-.25, .5), (-.46, .28), (-.49, 0), (-.35, -.36)], True, .5)
 
 
@@ -459,7 +477,9 @@ def auge(g, x, y, sx, m, f, seite, lw=LINIE):
         if f['wimpern'] and lid < .9:
             yy = top if lid > .06 else -h * .72
             for i in range(3): q = seite * (bar * (.72 + .17 * i) if lid > .06 else w * (.75 + .14 * i)); strich(g, [(q, yy + i * .02), (q + seite * .045, yy - .032 + i * .024)], .019, I)
-        if f['muede'] > .05: strich(g, [(-.10, h * .72), (0, h * .72 + .055), (.10, h * .72)], .03, '#a58ad0', .55 * f['muede']); strich(g, [(-.08, h * .72 + .055), (0, h * .72 + .1), (.08, h * .72 + .055)], .014, '#8d6fc0', .6 * f['muede'])
+        if f['muede'] > .05:                                                # zwei Boegen unter dem Auge (02 10:13): oben breit und kraeftig, darunter ein kurzer
+            mu = f['muede']; rc = mix(f['haut'], '#4a2390', .58 if f['haut'] == '#ffffff' else .46); yb = (h * .98 if lid < .3 else h * .92)
+            g.drawPath(kurve([(-.122, yb - .042), (-.066, yb + .008), (0, yb + .024), (.066, yb + .008), (.122, yb - .042)]), P(rc, .95 * mu, .026)); g.drawPath(kurve([(-.062, yb + .042), (0, yb + .068), (.062, yb + .042)]), P(rc, .72 * mu, .015))
         if f['rot'] > .05: strich(g, [(-.085, h * .55), (0, h * .92), (.085, h * .55)], .016, '#d9486e', .8 * f['rot'])
     g.restore()
 
@@ -492,10 +512,25 @@ def braue(g, K, f, m, u, sx):
     g.drawPath(rund(pts, .06, False) if abs(kn) > .3 else kurve(pts), P(bf, 1, bw)); g.restore()
 
 
+def _hohl(g, f, K, yaw):
+    """Eingefallene Wangen wie 02 10:13 / 10:41: scharfe Kante unter dem Jochbein, darunter ein lila Verlauf, der zum Kinn ausblendet; helle Linie auf dem Knochen."""
+    h = f['hunger']; sh = math.sin(math.radians(yaw)); weiss = f['haut'] == '#ffffff'; tief = mix(f['haut'], '#4f2494', .66 if weiss else .60); kante = mix(f['haut'], '#3a1a7c', .74)
+    for u in (-1, 1):
+        w = u * sh                                                          # < 0: diese Wange zeigt zur Kamera und liegt weit offen, > 0: sie verschwindet hinter der Rundung
+        if w > .62: continue
+        inn = lerp(.255, .06, clamp(-w * 1.25)) if w < 0 else lerp(.255, .46, clamp(w * 1.6)); a = h * clamp(1.25 - 2 * w)
+        L = [(u * .53, .030), (u * lerp(.53, inn, .30), .060), (u * lerp(.53, inn, .62), .125), (u * lerp(.53, inn, .87), .220), (u * inn, .345)]
+        q = kurve(L, False, .5); fl = skia.Path(q); fl.lineTo(u * inn, .62); fl.lineTo(u * .64, .62); fl.lineTo(u * .64, .02); fl.close(); m_ = L[2]; n = (.33, .94)
+        g.save(); g.clipPath(fl, skia.ClipOp.kIntersect, True); g.saveLayer(None, None)
+        g.drawPaint(P(tief, shader=verlauf((m_[0], m_[1]), (m_[0] + u * .30 * n[0], m_[1] + .30 * n[1]), [(0, tief, .95 * a), (.34, tief, .62 * a), (.7, tief, .20 * a), (1, tief, 0)])))
+        aus = skia.Paint(BlendMode=skia.BlendMode.kDstIn, Shader=verlauf((u * inn, 0), (u * (inn + .15), 0), [(0, '#000000', .10), (1, '#000000', 1)])); g.drawPaint(aus); g.restore(); g.restore()
+        g.drawPath(kurve(L[1:], False, .5), P(kante, .85 * a, .013)); g.drawPath(kurve([(u * .50, -.002), (u * lerp(.53, inn, .33), .030), (u * lerp(.53, inn, .60), .088)], False, .5), P('#ffffff' if weiss else hell(f['haut'], .6), .85 * a, .011))
+
+
 def kopf(g, f, p, m, t, licht, lw=LINIE):
     """Kopf um (0,0), Radius .5."""
     f['_licht'] = licht; yaw = p['yaw'] * .72 + p['kyaw'] if abs(p['yaw']) <= 90 else p['yaw'] + p['kyaw']; yaw = clamp(yaw, -180, 180); K = Kugel(yaw, p['nick']); co = math.cos(K.y); haut = f['haut']
-    (f.get('_hh') and co > -.1) or haar_hinten(g, f, K, yaw, t, lw); form = kopf_form(f)
+    (f.get('_hh') and co > -.1) or haar_hinten(g, f, K, yaw, t, lw); form = kopf_form(f, yaw=yaw)
     if f['ohr']:
         for u in (-1, 1):
             x, y, z = K.p(u * .498, .03)
@@ -506,7 +541,7 @@ def kopf(g, f, p, m, t, licht, lw=LINIE):
         sch = hautton(haut, '#efbfe0', .62, .40); d = licht
         ring = minus(rechteck(-1, -1, 2, 2), kreis(d * .085, -.035, .505, .52)); g.drawPath(ring, P(sch, 1, blur=.012))
         g.drawPath(kreis(-d * .28, .42, .5, .22), P(hautton(haut, '#f7c9d8', .7, .30), .45, blur=.08)); g.drawPath(kreis(d * .20, -.27, .16, .10), P('#ffffff' if haut == '#ffffff' else hell(haut, .55), .8, blur=.05))
-        if f['kopfform'] == 'birne': [(g.drawPath(kurve([(u * .46, .02), (u * .30, .2), (u * .20, .46)]), P('#9d86c4', .75, .11, blur=.03))) for u in (-1, 1)]
+        if f['kopfform'] == 'birne' and co > -.5: _hohl(g, f, K, yaw)
     in_form(g, form, schale)
 
     def gesicht():
@@ -514,6 +549,7 @@ def kopf(g, f, p, m, t, licht, lw=LINIE):
         for u in (-1, 1):                                                   # Augen, Brauen
             x, y, z = K.p(u * .1875, .04); sx = clamp(z / .93, 0, 1.03)
             if z > .34:
+                if f['hunger'] > .05: g.drawPath(kreis(x, y + .01, .145 * sx, .175), P(mix(f['haut'], '#5a2f9a', .5), .42 * f['hunger'], blur=.035))      # Augenhoehle
                 auge(g, x, y, sx, m, f, u, lw)
                 braue(g, K, f, m, u, sx)
             if f['alt'] > .3 and z > .1: ex = .335 * u; q = K.p(ex, .1); strich(g, [(q[0], q[1]), (q[0] + u * .05, q[1] - .02)], .009, '#7a5aa8', .8); strich(g, [(q[0], q[1] + .03), (q[0] + u * .05, q[1] + .035)], .009, '#7a5aa8', .8); q = K.p(u * .15, .28); strich(g, [(q[0] - u * .02, q[1] - .05), (q[0] + u * .015, q[1]), (q[0], q[1] + .05)], .009, '#7a5aa8', .7)
@@ -668,7 +704,7 @@ def _zeichne(g, f, p, m, t, licht, lw):
         else:
             hw = .15 * (1 + 1.0 * mus + .3 * f['bauch'] - .25 * du); glied(g, S, E, W, hw * 1.15, hw * (1.05 if mus < .3 else .92), hw * .86, f['haut'], licht, 0, False, lw)
             if A == 'kurz': q = (lerp(S[0], E[0], .72), lerp(S[1], E[1], .72)); glied(g, S, (lerp(S[0], q[0], .5), lerp(S[1], q[1], .5)), q, aw * 1.06, aw * 1.08, aw * 1.12, c, licht, 0, True, lw, knie=True)
-        g.save(); g.translate(*W); g.rotate(math.degrees(w) + (p[n + 'r'] or 0)); g.translate(-.012, 0); hand(g, p[n + 'h'] or 'ruhe', f.get('handfarbe') or f['haut'], sp * (-1 if p[n + 'h'] == 'daumen' else 1), p.get(n + 'ding'), (1 + .25 * mus) * (.9 if f['typ'] in ('kind', 'kleinkind') else 1), lw, math.degrees(w) + (p[n + 'r'] or 0) + dreh0, f.get('_sp', 1)); g.restore()
+        g.save(); g.translate(*W); g.rotate(math.degrees(w) + (p[n + 'r'] or 0)); g.translate(-.012 + .055 * f['hunger'], 0); hand(g, p[n + 'h'] or 'ruhe', f.get('handfarbe') or f['haut'], sp * (-1 if p[n + 'h'] == 'daumen' else 1), p.get(n + 'ding'), (1 + .25 * mus) * (.9 if f['typ'] in ('kind', 'kleinkind') else 1), lw, math.degrees(w) + (p[n + 'r'] or 0) + dreh0, f.get('_sp', 1), f['hunger']); g.restore()
 
     def vor():                                                              # Ding vor dem Bauch, zwischen beiden Haenden
         if not p.get('vding'): return
@@ -677,7 +713,9 @@ def _zeichne(g, f, p, m, t, licht, lw):
     def oberkoerper():
         g.save(); g.translate(*J['hip']); g.rotate(math.degrees(J['lean'])); f['oben'] == 'hoodie' and kapuze_hinten(g, f, yaw, lw)
         if 'rucksack' in f['schmuck'] and s > .2: tinte(g, rund([(-.30, -f['rumpf'] + .05), (-.62, -f['rumpf'] + .12), (-.64, -.12), (-.30, -.08)], .1), P('#3a3f55'), lw)
-        if f['hals'] > .03: tinte(g, rund([(-.11 - .1 * mus, -f['rumpf'] - f['hals'] - .12), (.11 + .1 * mus, -f['rumpf'] - f['hals'] - .12), (.14 + .14 * mus, -f['rumpf'] + .06), (-.14 - .14 * mus, -f['rumpf'] + .06)], .02), P(hautton(f['haut'], '#d9b6dd', .5, .34)), lw)
+        if f['hals'] > .03:
+            hu = f['hunger']; hb = (.11 + .1 * mus) * (1 - .26 * hu); hu_ = (.14 + .14 * mus) * (1 - .30 * hu); hy = -f['rumpf'] - f['hals'] - .12; tinte(g, rund([(-hb, hy), (hb, hy), (hu_, -f['rumpf'] + .06), (-hu_, -f['rumpf'] + .06)], .02), P(hautton(f['haut'], '#d9b6dd', .5, .34)), lw)
+            if hu > .3: [strich(g, [(u_ * .052, -f['rumpf'] - f['hals'] - .02), (u_ * .022, -f['rumpf'] + .05)], .010, mix(f['haut'], '#3a1a7c', .55), .7 * hu) for u_ in (-1, 1)]      # Halssehnen (02 10:13)
         rumpf(g, f, yaw, t, licht, lw)
         if f['unten'] == 'rock': pass
         if f['oben'] == 'hoodie': kapuze_vorn(g, f, yaw, t, p.get('schwung', 0) or 0, lw)
