@@ -90,7 +90,8 @@ ben.dazu(t0, t1, 'kopf', fn)           # рисунок, прикреплённ�
 ## 5. Вещи в руках (`requisiten`, `RQ`)
 handy papier brief buch stift tasse glas flasche brot apfel pizza eis schluessel lupe geld muenze blume hammer schirm koffer tasche paket ballon pokal birne mikro taschenlampe besen loeffel schild fahne ball kuchen feuer · в воздухе: staub schreck herzchen zzz blase.
 Бумага с текстом: `RQ.papier('2 Kugeln,\nbitte!', .78, .56, griff='unten')`, иначе рука закроет слова.
-Звери (`TI`): hund katze taube huhn maus fisch moewe (`fliegt=`, `ruft=`, `hut=`), ставить через `b.flach(lambda g, t: TI.hund(g, t), x, y)`.
+Еда крупно: dose(etikett, farbe, offen=) burger pizzastapel(n).
+Звери (`TI`): hund katze taube huhn maus fisch moewe (`fliegt=`, `ruft=`, `hut=`) krabbe (`zwickt=`, `geht=`, `wuetend=`), ставить через `b.flach(lambda g, t: TI.hund(g, t), x, y)`.
 
 **Нет нужной вещи → нарисуй её по правилам, не ставь кубик:**
 ```python

@@ -61,6 +61,16 @@ def palme(x, y, z=0, h=4.2, neig=(.9, -.2), seed=1, nuesse=3, L=None, wedel=13):
     for i in range(nuesse): a = i * 2.2 + seed; kokosnuss(P0[0] + math.cos(a) * h * .045, P0[1] + math.sin(a) * h * .045 - .03, P0[2] - h * .045, h * .026 + .02, '#6f8a3a' if i % 3 else '#8a5a34')
 
 
+def strandbusch(x, y, z=0, r=.6, seed=1, n=16):
+    """Tropenbusch: Faecherwedel in alle Richtungen, aussen flach, innen steil. Statt geschnittener Hecke."""
+    R = random.Random(seed); V, F, C = [], [], []
+    for i in range(n): _faecher(np.array([x + R.uniform(-.05, .05), y + R.uniform(-.05, .05), z + .02]), i * 2.399 + R.uniform(-.25, .25), lerp_(.55, 1.35, i / (n - 1)), r * R.uniform(1.05, 1.45), seed * 41 + i, ('#4f9a3a', '#67b044', '#3f8636', '#86c050'), V, F, C, .30)
+    D.netz(V, F, C, vfarbe(.6, .28), 'strandbusch')
+
+
+def lerp_(a, b, t): return a + (b - a) * t
+
+
 def kokosnuss(x, y, z=0, r=.10, c='#7a4a28'): kugel(x, y, z, r, holz(c, 'z', .45), (1, 1, 1.12), 3, .06, 3)
 
 

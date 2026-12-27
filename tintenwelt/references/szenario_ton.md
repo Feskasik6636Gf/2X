@@ -60,5 +60,5 @@ alltag · schelmisch · albern · warten · raetsel · cool · jagd · gefahr ·
 ## 7. Эффекты (`b.ton(t, 'имя', db)`)
 - На слух 10–17 заметных в минуту (оценка), на **действие**, а не на склейку. Уже стоят по громкости (−10…−20 дБ к голосу).
 - Шаги добавляются сами по `boden='stein|holz|gras|…'`, фон места по `atmo=`.
-- plopp tick ping papier stempel knall raunen uhr stopp sofa plumps tuer tuer_zu tuer_knall klopfen klingel wusch wusch_gross wusch_leise sprung landung schlag krach glas metall holz holzknarren stein donner blitzidee zauber glitzern herz spannung fall bumm geld muenze handy nachricht tippen foto schreiben essen schluerfen schlucken giessen schnarchen … полный список: `scripts/ton.py`, словарь `FX`.
+- plopp magen (живот урчит, свой звук) tick ping papier stempel knall raunen uhr stopp sofa plumps tuer tuer_zu tuer_knall klopfen klingel wusch wusch_gross wusch_leise sprung landung schlag krach glas metall holz holzknarren stein donner blitzidee zauber glitzern herz spannung fall bumm geld muenze handy nachricht tippen foto schreiben essen schluerfen schlucken giessen schnarchen … полный список: `scripts/ton.py`, словарь `FX`.
 - Фон `atmo`: platz strasse park wald klasse schulhof cafe zimmer kueche abend nachtstadt regen regen_innen meer wasser unterwasser wind menge stadion metro buero feuer.
