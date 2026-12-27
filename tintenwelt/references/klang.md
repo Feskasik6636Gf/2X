@@ -38,11 +38,36 @@ python3 $T/scripts/musik.py probe $F "Sneaky Snitch@8" "Carefree"     # mp3 по
 - В тишине один ясный звук громче обычного на 3 дБ: `uhr`, `tropfen`, `herz`, `papier`.
 - Шаги добавляются сами (`boden='stein|holz|gras|teppich|schnee'`), место по `atmo=`: platz strasse park wald klasse schulhof cafe zimmer kueche abend nachtstadt regen regen_innen meer wasser unterwasser wind menge stadion metro buero feuer.
 - Имена: словарь `FX` в `scripts/ton.py` (≈110): plopp tick ping papier stempel knall raunen uhr stopp plumps tuer tuer_knall klopfen klingel wusch wusch_gross sprung landung schlag krach glas metall holz donner zauber herz spannung fall bumm geld handy nachricht tippen foto magen essen lachen jubel applaus hund katze …
-- **Нет нужного звука?** Возьми с freesound.org только CC0 (или создай numpy-формулой), положи в `assets/klang/имя.ogg`, впиши в `FX` и в `$F/klang_quellen.json`: `{"имя": ["freesound 123", "https://freesound.org/s/123/", "CC0"]}`. Не нашёл: **скажи, какого звука не хватает и чем заменил.**
+### Где взять звук (по порядку)
+1. **`FX`** выше: проверенные звуки с готовой громкостью.
+2. **Встроенный каталог, без интернета.** Ищи по-английски, имя ставь прямо в `b.ton(t, 'step/gravel', дБ)` или в `atmo='…'`:
+```bash
+python3 $T/scripts/klang.py suche "zipper bag"          # earshot: 922 звука (предметы, шаги, природа, удары)
+python3 $T/scripts/klang.py suche "success level up" --ui # ui: 78 сигналов в 12 материалах (игра, приложение, счётчик, ошибка)
+python3 $T/scripts/klang.py probe $F step/gravel ui/rubber/success   # один mp3, чтобы послушать
+```
+3. **Openverse** (сотни тысяч записей, фильтр: только CC0, Public Domain, CC BY):
+```bash
+python3 $T/scripts/klang.py netz "fire truck horn"
+python3 $T/scripts/klang.py holen $F hupe_feuerwehr 3     # потом b.ton(t, 'hupe_feuerwehr')
+```
+   Без ключа там **дневной лимит**. Если он кончился: найди страницу звука на freesound.org обычным веб-поиском и дай ссылку: `holen $F имя https://freesound.org/people/…/sounds/123/`. Лицензия проверяется сама, CC BY-NC отклоняется. Поиск самого Freesound роботом не открывай: сайт это запрещает.
+4. Не нашёл: **скажи, какого звука не хватает и чем заменил.**
+
+Какой звук к чему:
+| В кадре | Слово для поиска |
+|---|---|
+| появился предмет, надпись, число | pop, `ui/rubber/open`, `ui/organic/select` |
+| счётчик растёт | `ui/arcade/progress-step`, в конце `ui/arcade/complete` |
+| удача, приз | `ui/arcade/reward`, `ui/dreamy/achievement` |
+| отказ, запрет | `ui/rubber/blocked`, `ui/rubber/error` |
+| рука трогает вещь | назови вещь: zipper, coin, glass, paper, door |
+| шаг, падение | назови пол: gravel, wood, snow + footstep |
 
 ## 5. Права (шаг 5)
 `ton.py` пишет `$F/quellen.md`: название | ссылка | лицензия | нужно ли указать автора, и готовый блок для описания.
 - Музыка: Kevin MacLeod, CC BY 4.0, монетизация разрешена, **автора указать обязательно**.
-- Звуки в скиле: 200 CC0, 21 MIT (earshot), 1 свой. Указывать автора в ролике не нужно.
+- Звуки в скиле: старая база (200 CC0, 21 earshot, 1 свой), earshot (автор разрешает всё, указывать не нужно), uisfx из Clipwing (CC0). Автора указывать **не нужно**.
+- Звук из Openverse или Freesound с **CC BY**: автора указать обязательно, `ton.py` сам допишет строку в блок для описания.
 - Запрещено: CC BY-**NC**, «только личное», треки без лицензии, музыка из референсов.
 - Строка с `PRUEFEN` = источник неизвестен → убери звук до сдачи.

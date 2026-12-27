@@ -9,6 +9,7 @@ import numpy as np, soundfile as sf
 from scipy.ndimage import uniform_filter1d as glatt
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HIER, os.path.join(HIER, '..', 'engine'), os.path.join(HIER, '..', 'assets')]
 KL = os.path.join(HIER, '..', 'assets', 'klang'); SR = 48000
+import klang
 # Name -> Dateien (Wechsel bei Wiederholung), Grundlautstaerke gegen die Stimme in dB
 FX = {'plopp': (['pop-small-bubble', 'pop-medium-bubble', 'plop_1', 'plop_2'], -13), 'tick': (['click-tap-medium', 'click-toggle-on-firm', 'tone-step-1'], -14), 'ping': (['tone-ding-high', 'tone-ding-mid'], -15), 'pfeife': (['props-shop-bell'], -14), 'papier': (['foley-paper-slide', 'swish-medium', 'props-page-turn'], -13), 'stempel': (['impact-medium-firm', 'impactwood_heavy_000'], -10), 'knall': (['boom-hit-medium', 'cinematic-slam-big'], -11), 'raunen': (['crowd_gasp'], -13), 'uhr': (['time-clock'], -20), 'stopp': (['record_scratch_1', 'record_scratch_2'], -13), 'sofa': (['cloth2', 'plumps_1'], -15), 'plumps': (['impactsoft_heavy_000', 'plumps_1'], -12), 'tuer': (['dooropen_1', 'dooropen_2'], -14), 'tuer_zu': (['doorclose_1', 'doorclose_2'], -13), 'tuer_knall': (['door_slam'], -9), 'klopfen': (['knock_1', 'knock_2'], -12), 'klingel': (['doorbell'], -14),
       'wusch': (['whoosh-medium-medium', 'whoosh-fast-medium', 'whoosh-medium-soft'], -15), 'wusch_gross': (['whoosh-medium-hard', 'whoosh-slow-hard'], -11), 'wusch_leise': (['whoosh-fast-soft', 'swish-soft'], -20), 'sprung': (['spring_1', 'spring_2', 'spring_3'], -14), 'landung': (['impactsoft_medium_000', 'ground_slam_1'], -12), 'schlag': (['impactpunch_medium_000', 'impactpunch_medium_001', 'impactpunch_heavy_000'], -10), 'krach': (['impact-heavy-hard', 'car_crash_1'], -10), 'glas': (['impactglass_heavy_000', 'shatter'], -11), 'metall': (['clang_1', 'impactmetal_heavy_000', 'metalpot1'], -14), 'holz': (['impactwood_heavy_000', 'wood_chop_1'], -13), 'holzknarren': (['creak1', 'creak2'], -17), 'stein': (['steinriss_1', 'dig_1'], -13), 'donner': (['thunder'], -12), 'blitzidee': (['notification-success-bubble', 'shimmer-short-sparkle'], -15), 'zauber': (['magic_1', 'magic_2', 'shimmer-medium-sparkle'], -16), 'glitzern': (['shimmer-short-bright', 'shimmer-medium-soft'], -18), 'herz': (['loop_heartbeat'], -14), 'spannung': (['riser-2s-soft', 'riser-1s-soft'], -16), 'fall': (['faller-1s-soft', 'faller-2s-soft'], -15), 'bumm': (['boom-drop-medium', 'bass-sub-drop-medium'], -10),
@@ -58,8 +59,12 @@ def main():
         stille += b.stillen
         for t, n, db in b.toene:
             if n in ATMO: continue
-            if n not in FX: fehl.append(n); continue
-            f, gr = FX[n]; k = zahl.get(n, 0); zahl[n] = k + 1; w = finde(f[k % len(f)]); gespielt.add(f[k % len(f)]); x = lies(w); x = x[:int(min(len(x) / SR, 2.6 if n != 'uhr' else t1 - t0) * SR)]; setz(mix, blende(x, .003, .12), t, V + gr + db - laut(x))
+            eigen = klang.dateien(n, O) if n not in FX or os.path.isdir(os.path.join(O, 'klang')) else []      # eigener Klang des Films oder Katalogname wie 'step/gravel'
+            if n not in FX and not eigen: fehl.append(n); continue
+            k = zahl.get(n, 0); zahl[n] = k + 1
+            if eigen and (n not in FX or eigen[0].startswith(O)): w, gr = eigen[k % len(eigen)], -14; gespielt.add(n)
+            else: f, gr = FX[n]; w = finde(f[k % len(f)]); gespielt.add(f[k % len(f)])
+            x = lies(w); x = x[:int(min(len(x) / SR, 2.6 if n != 'uhr' else t1 - t0) * SR)]; setz(mix, blende(x, .003, .12), t, V + gr + db - laut(x))
         for q in b.spieler:                                                 # Schritte genau dann, wenn ein Fuss aufsetzt
             if q.name == 'x': continue
             for u0, u1, zx, zy, art, _, _ in q.wege:
@@ -71,7 +76,8 @@ def main():
                         if am and alt.get(s) is False: k = zahl.get('schritt', 0); zahl['schritt'] = k + 1; f = SCHRITT[getattr(p, 'boden', 'stein')]; gespielt.add(f[k % len(f)]); x = lies(finde(f[k % len(f)])); setz(mix, x, t, V - 20 - laut(x))
                         alt[s] = am
         a = getattr(p, 'atmo', None)
-        if a: gespielt.add(ATMO[a]); x = lies(finde(ATMO[a])); n = int((t1 - t0 + .3) * SR); x = np.tile(x, (n // len(x) + 1, 1)); o = int(t0 * SR) % max(1, len(x) - n) if len(x) > n else 0; setz(atm, blende(x[o:o + n], .15, .15), max(0, t0 - .15), V - 28 - laut(x))
+        if a and a not in ATMO and not klang.dateien(a, O): fehl.append('atmo=' + a); a = None
+        if a: gespielt.add(ATMO.get(a, a)); x = lies(finde(ATMO[a]) if a in ATMO else klang.dateien(a, O)[0]); n = int((t1 - t0 + .3) * SR); x = np.tile(x, (n // len(x) + 1, 1)); o = int(t0 * SR) % max(1, len(x) - n) if len(x) > n else 0; setz(atm, blende(x[o:o + n], .15, .15), max(0, t0 - .15), V - 28 - laut(x))
     n = int(.03 * SR); env = np.sqrt(np.maximum(glatt((sprache ** 2).mean(1), n), 0)); off = (env > 10 ** ((V - 22) / 20)).astype(np.float32); g = int(.35 * SR); off = np.clip(glatt(off, g) * 2.2, 0, 1)[:, None]      # Musik weicht der Stimme
     for m in getattr(film, 'MUSIK', []) if film else []:
         a, e, titel, db, start = (list(m) + [0, 0])[:5]; e = ende if e is None else e; titel = MUSIKLISTE[titel][0] if titel in MUSIKLISTE else titel; x = lies(lade_musik(titel, O))[int(start * SR):]; x = x[:int((e - a) * SR)]; setz(mus, blende(x, .15 if a > .1 else .02, 1.2 if e >= ende - .1 else .30), a, V + db - laut_stimme(x)); titel in quellen or quellen.append(titel)
@@ -96,12 +102,12 @@ def luecken(N, stille, rest):
     return h[:, None]
 
 
-def schreibe_quellen(O, musik, klang):
+def schreibe_quellen(O, musik, namen):
     """quellen.md: Name | Link | Lizenz | Nennung. Oben der Block fuer die Videobeschreibung."""
     Q = json.load(open(os.path.join(HIER, '..', 'assets', 'klang_quellen.json'))); K = json.load(open(os.path.join(O, 'klang_quellen.json'))) if os.path.exists(os.path.join(O, 'klang_quellen.json')) else {}; by = 'https://creativecommons.org/licenses/by/4.0/'
-    Z = ['# Quellen', '', '## In die Videobeschreibung kopieren (Pflicht)', '```', *[f'"{t}" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\n{by}\n' for t in musik], '```', '', '## Liste', '| Name | Link | Lizenz | Urheber nennen? |', '|---|---|---|---|']
+    Z = ['# Quellen', '', '## In die Videobeschreibung kopieren (Pflicht)', '```', *[f'"{t}" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\n{by}\n' for t in musik], *[f'Sound: "{K[n][0]}" ({K[n][1]}), {K[n][2]}, https://creativecommons.org/licenses/by/4.0/\n'.replace('by/4.0', 'by/' + (K[n][2].split() + ['4.0'])[2]) for n in sorted(namen) if n in K and K[n][2].startswith('CC BY')], '```', '', '## Liste', '| Name | Link | Lizenz | Urheber nennen? |', '|---|---|---|---|']
     Z += [f"| Musik: {t} | https://incompetech.com/music/royalty-free/mp3-royaltyfree/{urllib.parse.quote(t)}.mp3 | CC BY 4.0 | **ja** |" for t in musik]
-    for n in sorted(klang): name, link, lz = {**Q, **K}.get(n, ['?', '', 'PRUEFEN']); Z.append(f"| {n} ({name}) | {link or '-'} | {lz} | {'nein' if lz != 'PRUEFEN' else '?'} |")
+    for n in sorted(namen): name, link, lz = {**Q, **K}.get(n) or klang.quelle(n) or ['?', '', 'PRUEFEN']; Z.append(f"| {n} ({name}) | {link or '-'} | {lz} | {'?' if lz == 'PRUEFEN' else '**ja**' if lz.startswith('CC BY') else 'nein'} |")
     open(os.path.join(O, 'quellen.md'), 'w').write('\n'.join(Z) + '\n')
 
 

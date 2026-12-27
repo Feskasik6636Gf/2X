@@ -30,6 +30,7 @@ VERGLEICH = [(1.0, '03_draussen:1,1', 'Platz am Tag')]                      # в
 | Черновики | `rendern.py $F platten --entwurf`, потом `bogen --entwurf` | ты посмотрел `bau/bogen_*.jpg` рядом с `references/frames/` |
 | Правка | то же с `--nur p03,p07` | каждый план ≥ 8 |
 | Чистовые фоны и кадры | `rendern.py $F platten` → `bogen` → `bilder` | лист чистовых кадров просмотрен |
+| Найти звук | `python3 $T/scripts/klang.py suche "coin drop"` | имена для `b.ton` (`klang.md` §4) |
 | Звук | `python3 -W ignore $T/scripts/ton.py $F` **до** `film` | −15 ± 1 LUFS, LRA ≥ 2 |
 | Фильм | `rendern.py $F film` | `film.mp4` |
 | Проверка | `pruefen.py $F film`, `detail`, `vergleich`, `streifen pNN 10` | чек-лист `SKILL.md` §4 |
