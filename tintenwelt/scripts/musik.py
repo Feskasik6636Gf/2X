@@ -28,7 +28,7 @@ def main():
         import numpy as np
         r = subprocess.run(['ffmpeg', '-v', 'error', '-i', datei(a[0]), '-f', 'f32le', '-ac', '1', '-ar', '8000', '-'], capture_output=True).stdout; x = np.frombuffer(r, np.float32); n = 16000; e = [10 * np.log10((x[i:i + n] ** 2).mean() + 1e-9) for i in range(0, len(x) - n, n)]; m = np.median(e); [print(f'{i * 2 // 60}:{i * 2 % 60:02d} {v - m:+5.1f} ' + '#' * int(max(0, v - m + 14))) for i, v in enumerate(e[:60])]; return
     z = os.path.join(a[0], 'proben'); os.makedirs(z, exist_ok=True)
-    for i, q in enumerate(a[1:], 1): t, _, s = q.partition('@'); p = os.path.join(z, f'musik_{i}.mp3'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', s or '0', '-t', '12', '-i', datei(t), '-af', 'afade=t=in:d=.05,afade=t=out:st=11:d=1,loudnorm=I=-18', '-b:a', '160k', p], check=True); print(p, t, 'ab', s or 0)
+    for i, q in enumerate(a[1:], 1): t, _, s = q.partition('@'); p = os.path.join(z, f'musik_{i}.mp3'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', s or '0', '-t', '12', '-i', datei(t), '-af', 'afade=t=in:d=0.05,afade=t=out:st=11:d=1,loudnorm=I=-18', '-b:a', '160k', p], check=True); print(p, t, 'ab', s or 0)
 
 
 if __name__ == '__main__':

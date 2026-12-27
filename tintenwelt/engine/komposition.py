@@ -123,11 +123,12 @@ class Platte:
     def fahren(s, ende, v0, v1, e):
         """Kamerafahrt zwischen zwei echten Platten (s = Anfang, ende = Ende): beide werden an den Ort e (0-1) verlegt; was die eine nicht sieht, sieht die andere."""
         import copy
-        v = [a + (b - a) * e for a, b in zip(v0, v1)]; da, db = [q - r for q, r in zip(v, v0)], [q - r for q, r in zip(v, v1)]; A, B = s._verlegt(da), ende._verlegt(db); n = copy.copy(s); ta, tb = A[3], B[3]; ka, kb = A[4], B[4]; ga, gb = (ka > 0) * (1 - e + 1e-6), (kb > 0) * (e + 1e-6); sa, sb = ka > 50 * kb, kb > 50 * ka; gl = ~sa & ~sb; ga = np.where(sb | (gl & (ta > tb * 1.06 + .05)), 0, ga); gb = np.where(sa | (gl & (tb > ta * 1.06 + .05)), 0, gb); g = ga + gb; leer = g <= 0; m = (gb / np.where(leer, 1, g))[..., None].astype(np.float32)
+        v = [a + (b - a) * e for a, b in zip(v0, v1)]; da, db = [q - r for q, r in zip(v, v0)], [q - r for q, r in zip(v, v1)]; A, B = s._verlegt(da), ende._verlegt(db); n = copy.copy(s); ta, tb = A[3], B[3]; ka, kb = A[4], B[4]; ga, gb = (ka > 0) * (1 - e + 1e-6), (kb > 0) * (e + 1e-6); sa, sb = ka > 50 * kb, kb > 50 * ka; gl = ~sa & ~sb; ga = np.where(sb | (gl & (ta > tb * 1.06 + .05)), 0, ga); gb = np.where(sa | (gl & (tb > ta * 1.06 + .05)), 0, gb); g = ga + gb; einig = np.abs(ta - tb) < .06 * np.minimum(ta, tb) + .05; geist = (ka < .5) & (kb < .5) & ~((ka > 0) & (kb > 0) & einig) & (min(e, 1 - e) > .06); leer = (g <= 0) | geist; m = (gb / np.where(leer, 1, g))[..., None].astype(np.float32)
         n.a, n.b = A[0] + (B[0] - A[0]) * m, A[1] + (B[1] - A[1]) * m; q = m[..., 0] > .5; n.tief = np.where(q, tb, ta); n.pos = np.where(q[..., None], B[2], A[2])
         if leer.any():                                                      # winzige Reste, die keine der beiden sieht
-            f = (~leer).astype(np.float32); z = cv2.GaussianBlur(f, (0, 0), 4)[..., None] + 1e-5; n.tief[leer] = 1e5; n.pos[leer] = 1e4
-            for x in (n.a, n.b): x[leer] = (cv2.GaussianBlur(x * f[..., None], (0, 0), 4) / z)[leer]
+            sicher = ~leer & (np.maximum(ka, kb) > .5); tt = np.where(sicher, np.minimum(n.tief, 1e5), 0).astype(np.float32); f = (sicher & (tt > .7 * cv2.dilate(tt, np.ones((61, 61), np.uint8)))).astype(np.float32)      # nur sicherer, ferner Hintergrund darf fuellen
+            G = [cv2.GaussianBlur(f, (0, 0), q) for q in (3., 14.)]; w = np.clip(G[0] * 12, 0, 1)[..., None]; n.tief[leer] = 1e5; n.pos[leer] = 1e4
+            for x in (n.a, n.b): y = [cv2.GaussianBlur(x * f[..., None], (0, 0), q) / (g_[..., None] + 1e-6) for q, g_ in zip((3., 14.), G)]; x[leer] = (y[0] * w + y[1] * (1 - w))[leer]
         rx, ho, vo = da; n.Mk = s.Mk.copy(); n.Mk[:3, 3] -= np.array([rx, ho, -vo]); n.kpos = np.linalg.inv(n.Mk)[:3, 3]
         if s.staerke > 0 and s.fokus: n.fokus = max(.3, s.fokus - vo); n.a = n._tiefe(n.a); n.b = n._tiefe(n.b) if n.st['kraft'] > .01 else n.a      # Schaerfe erst nach der Fahrt, sonst zieht der weiche Rand Schlieren
         return n
