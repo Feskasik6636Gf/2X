@@ -100,7 +100,7 @@ def p06(b):
 @plan(ab='Tag', kulisse='strand_abend', licht='abend', lichtwerte=dict(sonne=(13, -60)), kamera=((.15, -4.9, 1.0), (.25, 0, .80), 42), zoom=(1.0, 1.06), unschaerfe=.20, atmo='meer', boden='gras', treff='Krabbe',
       satz='Tag dreißig. Sogar die Krabbe', bild='Ben sitzt ausgehungert im Sand, eine Krabbe laeuft herein', person='Ben ausgehungert', emotion='muede -> wach', aktion='Kopf dreht sich zur Krabbe', dinge='Lagerfeuer, Unterstand', hintergrund='Abendmeer', kam='halbtotal', lichtwort='Abendsonne + Feuer', ton='schritte der Krabbe')
 def p07(b):
-    q = b.figur('ben30', -.80, -1.55, 14, 'boden_sitz', 'muede'); t = wort('Krabbe'); q.blick(t - .22, 30, 12); q.mimik(t - .06, 'staunen'); u0 = wort('Sogar') - .15; b.flach(lambda g, z: TI.krabbe(g, z, geht=1.4 if z < t else 0, blick=(-.4, 0)), 0, 0, 0, .62, von=b.t0, weg=lambda z: (2.9 - 1.75 * weich_((z - u0) / (t + .1 - u0)), -1.62, 0)); b.plakette('Tag 30', von=wort('dreißig')); b.ton(wort('dreißig'), 'plopp'); [b.ton(u0 + .13 * i, 'tick', -7) for i in range(5)]
+    q = b.figur('ben30', -.80, -1.55, 14, 'boden_sitz', 'muede'); t = wort('Krabbe'); q.blick(t - .22, 30, 12); q.mimik(t - .06, 'staunen'); u0 = wort('Sogar') - .15; b.flach(lambda g, z: TI.krabbe(g, z, geht=1.4 if z < t else 0, blick=(-.4, 0)), 0, 0, 0, .92, von=b.t0, weg=lambda z: (2.75 - 1.65 * weich_((z - u0) / (t + .1 - u0)), -.42, 0)); b.plakette('Tag 30', von=wort('dreißig')); b.ton(wort('dreißig'), 'plopp'); [b.ton(u0 + .13 * i, 'tick', -7) for i in range(5)]
 
 
 def weich_(u): u = clamp(u, 0, 1); return u * u * (3 - 2 * u)
@@ -117,13 +117,13 @@ def p08(b):
         if t - .04 < z < t + .55:
             u = (z - t + .04) / .59
             for i in range(12): a = i * math.pi / 6 + .2; r = .30 + .55 * RQ.raus_(u); x, y = math.cos(a) * r, -.34 + math.sin(a) * r * .75; k2 = .075 * (1 - u); tinte(g, poly([(x, y - k2 * 1.6), (x + k2 * .4, y - k2 * .4), (x + k2 * 1.6, y), (x + k2 * .4, y + k2 * .4), (x, y + k2 * 1.6), (x - k2 * .4, y + k2 * .4), (x - k2 * 1.6, y), (x - k2 * .4, y - k2 * .4)]), P('#ffe27a' if i % 2 else '#ffffff'), .012)
-    b.flach(f, .85, -1.62, 0, .80); b.ton(t - .12, 'wachsen', -2); b.ton(t, 'zauber', 3)
+    b.flach(f, .85, -.02, 0, 1.16); b.ton(t - .12, 'wachsen', -2); b.ton(t, 'zauber', 3)
 
 
 @plan(ab='Nur', kulisse='strand_abend', licht='abend', lichtwerte=dict(sonne=(13, -60)), kamera=((.15, -4.5, 1.16), (.20, 0, .98), 42), zoom=(1.0, 1.08), mitte=((.5, .5), (.54, .52)), unschaerfe=.28, atmo='meer', boden='gras', treff='Bissen',
       satz='Nur ein Bissen!', bild='Ben beugt sich mit Sternaugen ueber den Burger, Finger krumm', person='Ben ausgehungert', emotion='begeistert', aktion='schleicht vor, Mund auf', dinge='Burger', hintergrund='Abendstrand', kam='halbnah, Zoom', lichtwort='Abendsonne', ton='magen, schritte')
 def p09(b):
-    q = b.figur('ben30', -.62, -1.45, 40, 'schleichen', 'staunen', traene=0.); t = wort('Bissen'); q.pose(b.t0 - 1, 'schleichen', .01, yaw=42, hy=.34, lean=14); q.mimik(b.t0 + .10, 'begeistert'); q.pose(t - .12, 'schleichen', .34, yaw=46, hy=.44, lean=26, lx=.40, ly=.10, rx=.46, ry=.06); b.sprich(q, wort('Nur'), wort('Bissen', ende=True)); e = wort('Bissen', ende=True); q.mimik(e + .02, 'lachen', froh=0, lid=0, stern=1, mo=1.3); b.flach(lambda g, z: RQ.burger(g, z, .82), .92, -1.62, 0, .80); b.ton(b.t0 + .05, 'magen', 1)
+    q = b.figur('ben30', -.62, -1.45, 40, 'schleichen', 'staunen', traene=0.); t = wort('Bissen'); q.pose(b.t0 - 1, 'schleichen', .01, yaw=42, hy=.34, lean=14); q.mimik(b.t0 + .10, 'begeistert'); q.pose(t - .12, 'schleichen', .34, yaw=46, hy=.44, lean=26, lx=.40, ly=.10, rx=.46, ry=.06); b.sprich(q, wort('Nur'), wort('Bissen', ende=True)); e = wort('Bissen', ende=True); q.mimik(e + .02, 'lachen', froh=0, lid=0, stern=1, mo=1.3); b.flach(lambda g, z: RQ.burger(g, z, 1.), .98, .35, 0, 1.12); b.ton(b.t0 + .05, 'magen', 1)
 
 
 @plan(ab='Zwack', kulisse='strand_abend', licht='abend', lichtwerte=dict(sonne=(13, -60)), kamera=((.15, -4.5, 1.16), (.20, 0, .98), 42), zoom=(1.04, 1.12), mitte=((.54, .52), (.50, .50)), unschaerfe=.28, atmo='meer', boden='gras', treff='Zwack', wackel=[(13.70, .010)],
