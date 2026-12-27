@@ -52,93 +52,161 @@ def _objkoord(nt, s=1., v=None):
     t = N(nt, 'TexCoord'); m = N(nt, 'Mapping'); m.inputs['Scale'].default_value = v or (s, s, s); nt.links.new(t.outputs['Object'], m.inputs['Vector']); return m.outputs['Vector']
 
 
-def _variation(nt, farbe_out, v, amt, scale):
-    """Leise Helligkeitswolken: grosse Flaechen sind nie ganz tot, aber auch nie koernig."""
-    n = N(nt, 'TexNoise', inp={'Scale': scale, 'Detail': 2.}); nt.links.new(v, n.inputs['Vector']); r = N(nt, 'MapRange', inp={'From Min': .3, 'From Max': .7, 'To Min': 1 - amt, 'To Max': 1 + amt * .6}); nt.links.new(n.outputs['Fac' if 'Fac' in n.outputs else 0], r.inputs['Value'])
-    m = N(nt, 'Mix', data_type='RGBA', blend_type='MULTIPLY'); m.inputs[0].default_value = 1.; nt.links.new(farbe_out, m.inputs[6]); nt.links.new(r.outputs[0], m.inputs[7]); return m.outputs[2]
+def _welt(nt, k=(1, 1, 1)):
+    """Ort in Weltmetern: gleiche Koerner auf jedem Ding, egal wie es gedreht oder gestreckt ist; Kopien sehen verschieden aus."""
+    g = N(nt, 'NewGeometry').outputs['Position']
+    if k == (1, 1, 1): return g
+    m = N(nt, 'Mapping'); m.inputs['Scale'].default_value = k; nt.links.new(g, m.inputs['Vector']); return m.outputs[0]
 
 
-def _bump(nt, b, wert, staerke, abstand=.02):
-    q = N(nt, 'Bump', inp={'Strength': staerke, 'Distance': abstand}); nt.links.new(wert, q.inputs['Height']); nt.links.new(q.outputs[0], b.inputs['Normal'])
+def _rausch(nt, v, scale, detail=3., rauh=.55, dreh_=0.):
+    n = N(nt, 'TexNoise', inp={'Scale': scale, 'Detail': detail, 'Roughness': rauh, 'Distortion': dreh_}); nt.links.new(v, n.inputs['Vector']); return n.outputs[0]
 
 
-def matt(c, r=.8, var=.05, scale=1.3, metall=0., glanz=.3):
-    """Lack, Kunststoff, Putz glatt."""
+def _spanne(nt, w, a, b, c, d): r = N(nt, 'MapRange', inp={'From Min': a, 'From Max': b, 'To Min': c, 'To Max': d}); nt.links.new(w, r.inputs['Value']); return r.outputs[0]
+
+
+def _mal(nt, f, w):
+    """Farbe mal Helligkeit."""
+    m = N(nt, 'Mix', data_type='RGBA', blend_type='MULTIPLY'); m.inputs[0].default_value = 1.; nt.links.new(f, m.inputs[6]); nt.links.new(w, m.inputs[7]); return m.outputs[2]
+
+
+def _misch(nt, w, a, b):
+    """Farbe a -> b nach w (0-1). a, b = Ausgang oder HEX."""
+    m = N(nt, 'Mix', data_type='RGBA'); nt.links.new(w, m.inputs[0])
+    for i, q in ((6, a), (7, b)):
+        if isinstance(q, str): m.inputs[i].default_value = (*lin(q), 1)
+        else: nt.links.new(q, m.inputs[i])
+    return m.outputs[2]
+
+
+def _rechne(nt, op, a, b=None):
+    m = N(nt, 'Math', operation=op)
+    for i, q in enumerate((a, b)):
+        if q is None: continue
+        if isinstance(q, (int, float)): m.inputs[i].default_value = q
+        else: nt.links.new(q, m.inputs[i])
+    return m.outputs[0]
+
+
+def _ton(nt, f, h=None, sa=None, v=None):
+    """Farbton (.5 = gleich), Saettigung, Helligkeit nach Werten."""
+    q = N(nt, 'HueSaturation')
+    for n_, w in (('Hue', h), ('Saturation', sa), ('Value', v)): w is None or nt.links.new(w, q.inputs[n_])
+    nt.links.new(f, q.inputs['Color']); return q.outputs[0]
+
+
+def _variation(nt, f, v, amt, scale):
+    """Keine Flaeche ist einfarbig: grosse Farbwolken (Ton + Helligkeit), mittlere Flecken, feines Korn."""
+    g = _rausch(nt, v, scale, 4., .6); m = _rausch(nt, v, scale * 6.5, 3., .6, .4); f = _mal(nt, f, _spanne(nt, g, .3, .7, 1 - amt * 1.35, 1 + amt * .9)); f = _mal(nt, f, _spanne(nt, m, .3, .7, 1 - amt * .6, 1 + amt * .45))
+    return _ton(nt, f, _spanne(nt, m, .3, .7, .5 - amt * .10, .5 + amt * .10), _spanne(nt, g, .3, .7, 1 + amt * 1.3, 1 - amt * 1.0))
+
+
+def _bump(nt, b, wert, staerke, abstand=.02, vor=None):
+    q = N(nt, 'Bump', inp={'Strength': staerke, 'Distance': abstand}); nt.links.new(wert, q.inputs['Height']); vor is None or nt.links.new(vor, q.inputs['Normal']); nt.links.new(q.outputs[0], b.inputs['Normal']); return q.outputs[0]
+
+
+def _rgb_(nt, c): f = N(nt, 'RGB'); f.outputs[0].default_value = (*lin(c), 1); return f.outputs[0]
+
+
+def matt(c, r=.8, var=.09, scale=1.3, metall=0., glanz=.3):
+    """Lack, Kunststoff, Stein glatt."""
     def bau(nt, b):
-        b.inputs['Roughness'].default_value = r; b.inputs['Metallic'].default_value = metall; b.inputs['Specular IOR Level'].default_value = glanz; f = N(nt, 'RGB'); f.outputs[0].default_value = (*lin(c), 1)
-        nt.links.new(_variation(nt, f.outputs[0], _objkoord(nt), var, scale) if var else f.outputs[0], b.inputs['Base Color'])
+        b.inputs['Roughness'].default_value = r; b.inputs['Metallic'].default_value = metall; b.inputs['Specular IOR Level'].default_value = glanz; f = _rgb_(nt, c)
+        if var: v = _welt(nt); f = _variation(nt, f, v, max(var, .07), max(scale, .8)); _bump(nt, b, _rausch(nt, v, 22., 3.), .05 + var * .25, .012)
+        nt.links.new(f, b.inputs['Base Color'])
     return _neu_mat(('matt', c, r, var, scale, metall, glanz), bau)
 
 
-def lack(c, r=.28): return matt(c, r, 0, glanz=.55)
-def metall(c='#8a8f9c', r=.35): return matt(c, r, 0, metall=.75)
+def lack(c, r=.28): return matt(c, r, .05, glanz=.55)
+def metall(c='#8a8f9c', r=.35): return matt(c, r, .07, 2.5, metall=.75)
 
 
-def putz(c, var=.07):
+def putz(c, var=.07, alt=0., schmutz=.55, ziegel_c='#b9694a', boden=0.):
+    """Hauswand: Farbwolken, Kellenstriche, Regenspuren, dunkler Fuss, Korn. alt 0-1 = Stellen, an denen der Putz ab ist und Ziegel zu sehen sind."""
     def bau(nt, b):
-        b.inputs['Roughness'].default_value = .92; v = _objkoord(nt); f = N(nt, 'RGB'); f.outputs[0].default_value = (*lin(c), 1); nt.links.new(_variation(nt, _variation(nt, f.outputs[0], v, var, .7), v, .025, 9), b.inputs['Base Color'])
-        n = N(nt, 'TexNoise', inp={'Scale': 38., 'Detail': 2.}); nt.links.new(v, n.inputs['Vector']); _bump(nt, b, n.outputs[0], .10, .02)
-    return _neu_mat(('putz', c, var), bau)
+        b.inputs['Roughness'].default_value = .92; v = _welt(nt); f = _rgb_(nt, c); f = _variation(nt, f, v, max(var, .06) * 1.5, .55)
+        f = _mal(nt, f, _spanne(nt, _rausch(nt, _welt(nt, (2.2, 2.2, 7.)), 1.6, 4., .65, .8), .28, .72, .94, 1.045))                        # Kelle
+        st = _rausch(nt, _welt(nt, (7., 7., .32)), 1., 3., .6); f = _misch(nt, _spanne(nt, st, .56, .76, 0., .30), f, _mal(nt, f, _spanne(nt, st, .5, .8, .92, .62)))      # Regenspuren
+        z = N(nt, 'SeparateXYZ'); nt.links.new(v, z.inputs[0]); fuss = _rechne(nt, 'ADD', _spanne(nt, z.outputs['Z'], boden, boden + 1.15, 1., 0.), _spanne(nt, _rausch(nt, v, 2.4, 4.), .3, .7, -.42, .22)); f = _misch(nt, _rechne(nt, 'MULTIPLY', _spanne(nt, fuss, .0, 1., 0., 1.), schmutz), f, _mal(nt, _ton(nt, f, None, None, None), _spanne(nt, st, 0., 1., .52, .74)))
+        korn = _rausch(nt, v, 46., 3.); h = _rechne(nt, 'ADD', _rechne(nt, 'MULTIPLY', korn, .5), _rausch(nt, v, 5., 4., .6, .6))
+        if alt:
+            q = _rausch(nt, v, .95, 5., .62, .3); w = _spanne(nt, q, .70 - .12 * alt, .712 - .12 * alt, 0., 1.); co = N(nt, 'CombineXYZ'); nt.links.new(_rechne(nt, 'ADD', z.outputs['X'], z.outputs['Y']), co.inputs[0]); nt.links.new(z.outputs['Z'], co.inputs[1]); br = N(nt, 'TexBrick', inp={'Scale': 1., 'Mortar Size': .010, 'Mortar Smooth': .1, 'Brick Width': .24, 'Row Height': .09}); br.inputs['Color1'].default_value = (*lin(ziegel_c), 1); br.inputs['Color2'].default_value = (*[k * .7 for k in lin(ziegel_c)], 1); br.inputs['Mortar'].default_value = (*lin('#d6c6ac'), 1); nt.links.new(co.outputs[0], br.inputs['Vector']); f = _misch(nt, w, f, _variation(nt, br.outputs[0], v, .12, 4.)); f = _mal(nt, f, _spanne(nt, _rechne(nt, 'ABSOLUTE', _rechne(nt, 'SUBTRACT', q, .703 - .12 * alt)), 0., .012, .70, 1.)); h = _rechne(nt, 'SUBTRACT', h, _rechne(nt, 'MULTIPLY', w, 1.4))
+        nt.links.new(f, b.inputs['Base Color']); _bump(nt, b, h, .22, .02)
+    return _neu_mat(('putz', c, var, alt, schmutz, ziegel_c, boden), bau)
 
 
-def holz(c='#a8693a', lang='x', kontrast=.16, r=.6, scale=1.):
-    """Bretter: lange weiche Maserung in Richtung lang."""
+def holz(c='#a8693a', lang='x', kontrast=.2, r=.6, scale=1.):
+    """Bretter: lange Maserung in Richtung lang, dazu feine Fasern und dunkle Streifen."""
     def bau(nt, b):
-        b.inputs['Roughness'].default_value = r; k = {'x': (.55, 6, 6), 'y': (6, .55, 6), 'z': (6, 6, .55)}[lang]; v = _objkoord(nt, v=tuple(q * scale for q in k)); n = N(nt, 'TexNoise', inp={'Scale': 2.2, 'Detail': 3., 'Distortion': .7}); nt.links.new(v, n.inputs['Vector'])
-        rr = N(nt, 'ValToRGB'); e = rr.color_ramp.elements; l = lin(c); e[0].position, e[1].position = .32, .68; e[0].color = (*[q * (1 - kontrast * 1.4) for q in l], 1); e[1].color = (*[min(1, q * (1 + kontrast)) for q in l], 1); nt.links.new(n.outputs[0], rr.inputs[0])
-        oi = N(nt, 'ObjectInfo'); mr = N(nt, 'MapRange', inp={'To Min': .86, 'To Max': 1.1}); nt.links.new(oi.outputs['Random'], mr.inputs['Value']); m = N(nt, 'Mix', data_type='RGBA', blend_type='MULTIPLY'); m.inputs[0].default_value = 1; nt.links.new(rr.outputs[0], m.inputs[6]); nt.links.new(mr.outputs[0], m.inputs[7]); nt.links.new(m.outputs[2], b.inputs['Base Color']); _bump(nt, b, n.outputs[0], .06, .01)
+        b.inputs['Roughness'].default_value = r; k = {'x': (.55, 6, 6), 'y': (6, .55, 6), 'z': (6, 6, .55)}[lang]; oi = N(nt, 'ObjectInfo'); v0 = _objkoord(nt, v=tuple(q * scale for q in k)); vm = N(nt, 'VectorMath', operation='ADD'); nt.links.new(v0, vm.inputs[0]); nt.links.new(_rechne(nt, 'MULTIPLY', oi.outputs['Random'], 40.), vm.inputs[1]); v = vm.outputs[0]
+        n = _rausch(nt, v, 2.2, 4., .58, .9); fein = _rausch(nt, v, 9., 3., .6, .3); rr = N(nt, 'ValToRGB'); e = rr.color_ramp.elements; l = lin(c); e[0].position, e[1].position = .32, .68; e[0].color = (*[q * (1 - kontrast * 1.5) for q in l], 1); e[1].color = (*[min(1, q * (1 + kontrast)) for q in l], 1); nt.links.new(n, rr.inputs[0]); f = _mal(nt, rr.outputs[0], _spanne(nt, fein, .3, .7, .86, 1.08))
+        f = _mal(nt, f, _spanne(nt, oi.outputs['Random'], 0., 1., .86, 1.1)); f = _variation(nt, f, _welt(nt), .06, 1.1); nt.links.new(f, b.inputs['Base Color']); _bump(nt, b, _rechne(nt, 'ADD', n, _rechne(nt, 'MULTIPLY', fein, .5)), .12, .01)
     return _neu_mat(('holz', c, lang, kontrast, r, scale), bau)
 
 
-def ziegel(c1, c2, fuge='#cfc6b4', w=.5, h=.25, dicke=.03, r=.85, ebene='xz', versatz=.5, bump=.5, glatt=.12, var=.05):
-    """Mauer, Dielen, Pflaster, Fliesen: Rechteckmuster in Metern."""
+def ziegel(c1, c2, fuge='#cfc6b4', w=.5, h=.25, dicke=.03, r=.85, ebene='xz', versatz=.5, bump=.5, glatt=.12, var=.05, ton=.16):
+    """Mauer, Dielen, Pflaster, Fliesen: Rechteckmuster in Metern. ton = wie verschieden die einzelnen Steine sind."""
     def bau(nt, b):
         b.inputs['Roughness'].default_value = r; t = N(nt, 'TexCoord'); sp = N(nt, 'SeparateXYZ'); co = N(nt, 'CombineXYZ'); nt.links.new(t.outputs['Object'], sp.inputs[0]); a, e = {'xz': ('X', 'Z'), 'xy': ('X', 'Y'), 'yx': ('Y', 'X'), 'yz': ('Y', 'Z')}[ebene]
-        if ebene in ('xz',): su = N(nt, 'Math', operation='ADD'); nt.links.new(sp.outputs['X'], su.inputs[0]); nt.links.new(sp.outputs['Y'], su.inputs[1]); nt.links.new(su.outputs[0], co.inputs[0])   # laeuft um die Ecke
-        else: nt.links.new(sp.outputs[a], co.inputs[0])
-        nt.links.new(sp.outputs[e], co.inputs[1]); q = N(nt, 'TexBrick', inp={'Scale': 1., 'Mortar Size': dicke / 2, 'Mortar Smooth': glatt, 'Bias': 0., 'Brick Width': w, 'Row Height': h}); q.offset = versatz; q.inputs['Color1'].default_value = (*lin(c1), 1); q.inputs['Color2'].default_value = (*lin(c2), 1); q.inputs['Mortar'].default_value = (*lin(fuge), 1); nt.links.new(co.outputs[0], q.inputs['Vector'])
-        nt.links.new(_variation(nt, q.outputs['Color'], t.outputs['Object'], var, 2.2), b.inputs['Base Color']); inv = N(nt, 'Math', operation='SUBTRACT'); inv.inputs[0].default_value = 1; nt.links.new(q.outputs[1], inv.inputs[1]); _bump(nt, b, inv.outputs[0], bump, .02)
-    return _neu_mat(('ziegel', c1, c2, fuge, w, h, dicke, r, ebene, versatz, bump, var), bau)
+        X = _rechne(nt, 'ADD', sp.outputs['X'], sp.outputs['Y']) if ebene == 'xz' else sp.outputs[a]; Y = _rechne(nt, 'ADD', sp.outputs[e], h / 2) if h > 3 else sp.outputs[e]; nt.links.new(X, co.inputs[0]); nt.links.new(Y, co.inputs[1])            # xz laeuft um die Ecke
+        q = N(nt, 'TexBrick', inp={'Scale': 1., 'Mortar Size': dicke / 2, 'Mortar Smooth': glatt, 'Bias': 0., 'Brick Width': w, 'Row Height': h}); q.offset = versatz; q.inputs['Color1'].default_value = (*lin(c1), 1); q.inputs['Color2'].default_value = (*lin(c2), 1); q.inputs['Mortar'].default_value = (*lin(fuge), 1); nt.links.new(co.outputs[0], q.inputs['Vector']); f = q.outputs['Color']; mo = q.outputs[1]
+        if ton:                                                             # Nummer des Steins wie im Brick-Knoten -> eigener Ton, eigene Farbe, eigene Maserung
+            rz = _rechne(nt, 'FLOOR', _rechne(nt, 'DIVIDE', Y, h)); un = _rechne(nt, 'SUBTRACT', 1., _rechne(nt, 'ABSOLUTE', _rechne(nt, 'MODULO', rz, 2.))); sx = _rechne(nt, 'FLOOR', _rechne(nt, 'ADD', _rechne(nt, 'DIVIDE', X, w), _rechne(nt, 'MULTIPLY', un, versatz))); nr = N(nt, 'CombineXYZ'); nt.links.new(sx, nr.inputs[0]); nt.links.new(rz, nr.inputs[1]); wn = N(nt, 'TexWhiteNoise', noise_dimensions='3D'); nt.links.new(nr.outputs[0], wn.inputs['Vector']); s3 = N(nt, 'SeparateColor'); nt.links.new(wn.outputs['Color'], s3.inputs[0]); st = _ton(nt, _mal(nt, f, _spanne(nt, s3.outputs[0], 0., 1., 1 - ton * 1.15, 1 + ton * .8)), _spanne(nt, s3.outputs[1], 0., 1., .5 - ton * .075, .5 + ton * .075), _spanne(nt, s3.outputs[2], 0., 1., 1 - ton, 1 + ton)); f = _misch(nt, mo, st, f)
+        lang = {'xy': (3., 26., 3.), 'yx': (26., 3., 3.)}.get(ebene, (9., 9., 9.)) if w > h * 3 else (7., 7., 7.); mv = N(nt, 'Mapping'); mv.inputs['Scale'].default_value = lang; nt.links.new(t.outputs['Object'], mv.inputs['Vector']); fas = _rausch(nt, mv.outputs[0], 1., 4., .6, .5)
+        f = _mal(nt, _variation(nt, f, _welt(nt), max(var, .05) * 1.3, 1.1), _spanne(nt, fas, .28, .72, .90, 1.07)); nt.links.new(f, b.inputs['Base Color']); _bump(nt, b, _rechne(nt, 'ADD', _rechne(nt, 'SUBTRACT', 1., mo), _rechne(nt, 'MULTIPLY', fas, .22)), bump, .02)
+    return _neu_mat(('ziegel', c1, c2, fuge, w, h, dicke, r, ebene, versatz, bump, var, ton), bau)
 
 
-def dielen(c1='#a86a35', c2='#8f5528', fuge='#4a2a14', l=1.3, b=.16, r=.42, quer=True): return ziegel(c1, c2, fuge, l, b, .010, r, 'xy' if quer else 'yx', .37, .15, .05, .10)
+def dielen(c1='#a86a35', c2='#8f5528', fuge='#4a2a14', l=1.3, b=.16, r=.42, quer=True): return ziegel(c1, c2, fuge, l, b, .010, r, 'xy' if quer else 'yx', .37, .15, .05, .10, .22)
 
 
 def karo(c1, c2, s=.4, r=.35, fuge=True):
     def bau(nt, b):
-        b.inputs['Roughness'].default_value = r; v = _objkoord(nt, 1 / s); q = N(nt, 'TexChecker', inp={'Scale': 1.}); q.inputs['Color1'].default_value = (*lin(c1), 1); q.inputs['Color2'].default_value = (*lin(c2), 1); mv = N(nt, 'Mapping'); mv.inputs['Location'].default_value = (.001, .001, .5); nt.links.new(v, mv.inputs[0]); nt.links.new(mv.outputs[0], q.inputs['Vector']); f = _variation(nt, q.outputs[0], v, .06, .5)
-        if fuge:
-            k = N(nt, 'TexBrick', inp={'Scale': 1., 'Mortar Size': .012, 'Mortar Smooth': .1, 'Brick Width': 1., 'Row Height': 1.}); k.offset = 0; k.inputs['Color1'].default_value = k.inputs['Color2'].default_value = (1, 1, 1, 1); k.inputs['Mortar'].default_value = (.45, .42, .42, 1); nt.links.new(v, k.inputs['Vector']); m = N(nt, 'Mix', data_type='RGBA', blend_type='MULTIPLY'); m.inputs[0].default_value = 1; nt.links.new(f, m.inputs[6]); nt.links.new(k.outputs[0], m.inputs[7]); f = m.outputs[2]
+        b.inputs['Roughness'].default_value = r; v = _objkoord(nt, 1 / s); q = N(nt, 'TexChecker', inp={'Scale': 1.}); q.inputs['Color1'].default_value = (*lin(c1), 1); q.inputs['Color2'].default_value = (*lin(c2), 1); mv = N(nt, 'Mapping'); mv.inputs['Location'].default_value = (.001, .001, .5); nt.links.new(v, mv.inputs[0]); nt.links.new(mv.outputs[0], q.inputs['Vector']); f = q.outputs[0]
+        fl = N(nt, 'VectorMath', operation='FLOOR'); nt.links.new(mv.outputs[0], fl.inputs[0]); wn = N(nt, 'TexWhiteNoise', noise_dimensions='3D'); nt.links.new(fl.outputs[0], wn.inputs['Vector']); f = _mal(nt, f, _spanne(nt, wn.outputs[0], 0., 1., .87, 1.07)); f = _mal(nt, _variation(nt, f, _welt(nt), .07, 1.), _spanne(nt, _rausch(nt, _welt(nt), 7., 5., .6, 1.2), .3, .7, .93, 1.05))
+        if fuge: k = N(nt, 'TexBrick', inp={'Scale': 1., 'Mortar Size': .012, 'Mortar Smooth': .1, 'Brick Width': 1., 'Row Height': 1.}); k.offset = 0; k.inputs['Color1'].default_value = k.inputs['Color2'].default_value = (1, 1, 1, 1); k.inputs['Mortar'].default_value = (.45, .42, .42, 1); nt.links.new(v, k.inputs['Vector']); f = _mal(nt, f, k.outputs[0]); _bump(nt, b, _rechne(nt, 'SUBTRACT', 1., k.outputs[1]), .25, .01)
         nt.links.new(f, b.inputs['Base Color'])
     return _neu_mat(('karo', c1, c2, s, r, fuge), bau)
 
 
-def bruchstein(c='#b9a27e', fuge='#8d7a60', s=2.6, ebene='xz', bump=.8, var=.2):
-    """Unregelmaessige Steine mit dunkler Fuge: Sockel, Brunnen, Gartenweg."""
+def bruchstein(c='#b9a27e', fuge='#8d7a60', s=2.6, ebene='xz', bump=.8, var=.24):
+    """Unregelmaessige Steine mit dunkler Fuge: Sockel, Brunnen, Gartenweg, Platz. Jeder Stein hat eigenen Ton, Farbe und Korn."""
     def bau(nt, b):
         b.inputs['Roughness'].default_value = .9; v = _objkoord(nt, v={'xz': (s, s, s * 1.5), 'xy': (s, s, .01)}[ebene]); e = N(nt, 'TexVoronoi', feature='DISTANCE_TO_EDGE', inp={'Randomness': .75}); z = N(nt, 'TexVoronoi', inp={'Randomness': .75}); nt.links.new(v, e.inputs['Vector']); nt.links.new(v, z.inputs['Vector'])
-        r = N(nt, 'ValToRGB'); r.color_ramp.elements[0].position, r.color_ramp.elements[1].position = .03, .085; nt.links.new(e.outputs['Distance'], r.inputs[0]); h = N(nt, 'SeparateColor'); nt.links.new(z.outputs['Color'], h.inputs[0]); mr = N(nt, 'MapRange', inp={'To Min': 1 - var, 'To Max': 1 + var * .7}); nt.links.new(h.outputs[0], mr.inputs['Value'])
-        st = N(nt, 'Mix', data_type='RGBA', blend_type='MULTIPLY'); st.inputs[0].default_value = 1; st.inputs[6].default_value = (*lin(c), 1); nt.links.new(mr.outputs[0], st.inputs[7]); m = N(nt, 'Mix', data_type='RGBA'); m.inputs[6].default_value = (*lin(fuge), 1); nt.links.new(r.outputs[0], m.inputs[0]); nt.links.new(st.outputs[2], m.inputs[7]); nt.links.new(m.outputs[2], b.inputs['Base Color']); _bump(nt, b, r.outputs[0], bump, .03)
+        r = N(nt, 'ValToRGB'); r.color_ramp.elements[0].position, r.color_ramp.elements[1].position = .03, .085; nt.links.new(e.outputs['Distance'], r.inputs[0]); h = N(nt, 'SeparateColor'); nt.links.new(z.outputs['Color'], h.inputs[0]); w = _welt(nt)
+        st = _ton(nt, _mal(nt, _rgb_(nt, c), _spanne(nt, h.outputs[0], 0., 1., 1 - var * 1.1, 1 + var * .75)), _spanne(nt, h.outputs[1], 0., 1., .478, .515), _spanne(nt, h.outputs[2], 0., 1., .6, 1.3)); korn = _rausch(nt, w, 9., 5., .65); st = _mal(nt, st, _spanne(nt, korn, .28, .72, .84, 1.10)); st = _mal(nt, st, _spanne(nt, e.outputs['Distance'], .03, .30, .88, 1.05))
+        nt.links.new(_misch(nt, r.outputs[0], _mal(nt, _rgb_(nt, fuge), _spanne(nt, korn, .3, .7, .8, 1.15)), st), b.inputs['Base Color']); _bump(nt, b, _rechne(nt, 'ADD', r.outputs[0], _rechne(nt, 'MULTIPLY', korn, .35)), bump, .03)
     return _neu_mat(('bruch', c, fuge, s, ebene, bump, var), bau)
 
 
 def gras(c='#6fae35', c2='#4f8f28', scale=.55):
+    """Rasen: dunkle und gelbliche Inseln, Bueschel, feines Halmkorn. Fuer die Naehe dazu detail.rasen()."""
     def bau(nt, b):
-        b.inputs['Roughness'].default_value = .95; v = _objkoord(nt); n = N(nt, 'TexNoise', inp={'Scale': scale * 2, 'Detail': 4.}); f = N(nt, 'TexNoise', inp={'Scale': 26., 'Detail': 3.}); nt.links.new(v, n.inputs['Vector']); nt.links.new(v, f.inputs['Vector']); a = N(nt, 'Math', operation='MULTIPLY_ADD'); a.inputs[1].default_value = .35; nt.links.new(f.outputs[0], a.inputs[0]); q = N(nt, 'Math', operation='MULTIPLY'); q.inputs[1].default_value = .65; nt.links.new(n.outputs[0], q.inputs[0]); nt.links.new(q.outputs[0], a.inputs[2])
-        r = N(nt, 'ValToRGB'); e = r.color_ramp.elements; e[0].position, e[1].position = .38, .62; e[0].color = (*lin(c2), 1); e[1].color = (*lin(c), 1); nt.links.new(a.outputs[0], r.inputs[0]); nt.links.new(r.outputs[0], b.inputs['Base Color']); _bump(nt, b, f.outputs[0], .35, .04)
+        b.inputs['Roughness'].default_value = .95; v = _welt(nt); g = _rausch(nt, v, scale * 1.5, 5., .6, .4); m = _rausch(nt, v, 5.5, 4., .62, .5); f = _rausch(nt, v, 34., 3., .7); a = _rechne(nt, 'ADD', _rechne(nt, 'ADD', _rechne(nt, 'MULTIPLY', g, .50), _rechne(nt, 'MULTIPLY', m, .28)), _rechne(nt, 'MULTIPLY', f, .22))
+        r = N(nt, 'ValToRGB'); e = r.color_ramp; e.elements[0].position, e.elements[1].position = .36, .66; e.elements[0].color = (*[q * .72 for q in lin(c2)], 1); l = lin(c); e.elements[1].color = (min(1, l[0] * 1.45 + .02), min(1, l[1] * 1.16), l[2] * .95, 1); q = e.elements.new(.46); q.color = (*lin(c2), 1); q = e.elements.new(.56); q.color = (*l, 1); nt.links.new(a, r.inputs[0]); nt.links.new(r.outputs[0], b.inputs['Base Color']); _bump(nt, b, _rechne(nt, 'ADD', f, m), .5, .05)
     return _neu_mat(('gras', c, c2, scale), bau)
 
 
 def laub(c='#5c9a34'):
     def bau(nt, b):
-        b.inputs['Roughness'].default_value = .8; v = _objkoord(nt, 9.); z = N(nt, 'TexVoronoi', inp={'Randomness': 1.}); nt.links.new(v, z.inputs['Vector']); h = N(nt, 'SeparateColor'); nt.links.new(z.outputs['Color'], h.inputs[0]); r = N(nt, 'ValToRGB'); e = r.color_ramp.elements; l = lin(c); e[0].color = (*[q * .62 for q in l], 1); e[1].color = (*[min(1, q * 1.38) for q in l], 1); nt.links.new(h.outputs[0], r.inputs[0]); nt.links.new(r.outputs[0], b.inputs['Base Color']); _bump(nt, b, z.outputs['Distance'], .8, .06)
+        b.inputs['Roughness'].default_value = .8; w = _welt(nt); vm = N(nt, 'VectorMath', operation='SCALE'); nt.links.new(w, vm.inputs[0]); vm.inputs['Scale'].default_value = 11.; z = N(nt, 'TexVoronoi', inp={'Randomness': 1.}); nt.links.new(vm.outputs[0], z.inputs['Vector']); h = N(nt, 'SeparateColor'); nt.links.new(z.outputs['Color'], h.inputs[0]); r = N(nt, 'ValToRGB'); e = r.color_ramp.elements; l = lin(c); e[0].color = (*[q * .55 for q in l], 1); e[1].color = (min(1, l[0] * 1.6), min(1, l[1] * 1.4), l[2] * 1.2, 1); nt.links.new(h.outputs[0], r.inputs[0]); nt.links.new(_mal(nt, r.outputs[0], _spanne(nt, _rausch(nt, w, 1.6, 3.), .3, .7, .78, 1.15)), b.inputs['Base Color']); _bump(nt, b, z.outputs['Distance'], .8, .06)
     return _neu_mat(('laub', c), bau)
 
 
 def stoff(c, r=.95):
     def bau(nt, b):
-        b.inputs['Roughness'].default_value = r; v = _objkoord(nt); f = N(nt, 'RGB'); f.outputs[0].default_value = (*lin(c), 1); nt.links.new(_variation(nt, f.outputs[0], v, .08, 3.), b.inputs['Base Color']); b.inputs['Sheen Weight'].default_value = .25
+        b.inputs['Roughness'].default_value = r; w = _welt(nt); f = _variation(nt, _rgb_(nt, c), w, .10, 2.2); f = _mal(nt, f, _spanne(nt, _rausch(nt, w, 70., 2., .7), .3, .7, .92, 1.06)); nt.links.new(f, b.inputs['Base Color']); b.inputs['Sheen Weight'].default_value = .25; _bump(nt, b, _rausch(nt, w, 6., 3.), .12, .02)
     return _neu_mat(('stoff', c, r), bau)
+
+
+def vfarbe(r=.8, durch=0., bump=0.):
+    """Farbe kommt aus dem Gitter (Attribut f, linear): Blaetter, Halme, Kiesel. durch = Licht scheint hindurch."""
+    def bau(nt, b):
+        a = N(nt, 'VertexColor'); a.layer_name = 'f'; b.inputs['Roughness'].default_value = r; nt.links.new(a.outputs[0], b.inputs['Base Color'])
+        if durch:
+            t = N(nt, 'BsdfTranslucent'); nt.links.new(a.outputs[0], t.inputs[0]); m = N(nt, 'MixShader'); m.inputs[0].default_value = durch; aus = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'); nt.links.new(b.outputs[0], m.inputs[1]); nt.links.new(t.outputs[0], m.inputs[2]); nt.links.new(m.outputs[0], aus.inputs[0])
+    return _neu_mat(('vfarbe', r, durch, bump), bau)
 
 
 def leucht(c, staerke=3.):
@@ -150,7 +218,7 @@ def leucht(c, staerke=3.):
 def glas(c='#3a4f78', streifen=True, licht=None):
     """Fensterscheibe wie im Vorbild: dunkle Flaeche mit hellen schraegen Streifen. licht = Farbe, wenn drinnen Licht brennt."""
     def bau(nt, b):
-        b.inputs['Roughness'].default_value = .12; b.inputs['Specular IOR Level'].default_value = .5; t = N(nt, 'TexCoord'); w = N(nt, 'TexWave', wave_type='BANDS', bands_direction='DIAGONAL', inp={'Scale': .85, 'Distortion': 0.}); nt.links.new(t.outputs['Object'], w.inputs['Vector']); r = N(nt, 'ValToRGB'); e = r.color_ramp.elements; e[0].position, e[1].position = .72, .76; l = lin(c); e[0].color = (*l, 1); e[1].color = (*[q * .75 + .10 for q in l], 1) if streifen else (*l, 1); nt.links.new(w.outputs[0], r.inputs[0]); nt.links.new(r.outputs[0], b.inputs['Base Color'])
+        b.inputs['Roughness'].default_value = .12; b.inputs['Specular IOR Level'].default_value = .5; t = N(nt, 'TexCoord'); w = N(nt, 'TexWave', wave_type='BANDS', bands_direction='DIAGONAL', inp={'Scale': .85, 'Distortion': 0.}); nt.links.new(t.outputs['Object'], w.inputs['Vector']); r = N(nt, 'ValToRGB'); e = r.color_ramp.elements; e[0].position, e[1].position = .72, .76; l = lin(c); e[0].color = (*l, 1); e[1].color = (*[q * .75 + .10 for q in l], 1) if streifen else (*l, 1); nt.links.new(w.outputs[0], r.inputs[0]); q = N(nt, 'SeparateXYZ'); nt.links.new(t.outputs['Object'], q.inputs[0]); f = _misch(nt, _rechne(nt, 'MULTIPLY', _spanne(nt, _rechne(nt, 'ADD', q.outputs['Z'], _rechne(nt, 'MULTIPLY', _rausch(nt, _welt(nt), 1.4, 3.), .8)), .1, .95, 0., .55), 1.), r.outputs[0], '#8fb2cf' if streifen else c); nt.links.new(f, b.inputs['Base Color'])
         if licht: b.inputs['Emission Color'].default_value = (*lin(licht), 1); b.inputs['Emission Strength'].default_value = 1.5
     return _neu_mat(('glas', c, streifen, licht), bau)
 
@@ -173,7 +241,7 @@ def bild(name, b_px, h_px, malen, r=.8, leuchtet=0., alpha=False):
     if key in _mat: return _mat[key]
     sf = skia.Surface.MakeRasterN32Premul(b_px, h_px); g = sf.getCanvas(); alpha or g.clear(skia.ColorWHITE); malen(g, b_px, h_px); p = os.path.join(TMP, 'tex_%s_%d.png' % (hashlib.md5(str(name).encode()).hexdigest()[:12], os.getpid())); sf.makeImageSnapshot().save(p, skia.kPNG)
     def bau(nt, b):
-        b.inputs['Roughness'].default_value = r; im = bpy.data.images.load(p); t = N(nt, 'TexImage', image=im, extension='REPEAT'); uv = N(nt, 'UVMap'); nt.links.new(uv.outputs[0], t.inputs['Vector']); nt.links.new(t.outputs['Color'], b.inputs['Base Color'])
+        b.inputs['Roughness'].default_value = r; im = bpy.data.images.load(p); t = N(nt, 'TexImage', image=im, extension='REPEAT'); uv = N(nt, 'UVMap'); nt.links.new(uv.outputs[0], t.inputs['Vector']); nt.links.new(t.outputs['Color'] if leuchtet else _variation(nt, t.outputs['Color'], _welt(nt), .045, 1.), b.inputs['Base Color'])
         if leuchtet: nt.links.new(t.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = leuchtet
         if alpha: nt.links.new(t.outputs['Alpha'], b.inputs['Alpha'])
     return _neu_mat(key, bau)
@@ -312,7 +380,7 @@ def licht(stimmung='tag', **k):
     m = dict(STIMMUNG[stimmung]); m.update(k); m['name'] = stimmung; S['stimmung'] = m; h, a = (math.radians(q) for q in m['sonne'])
     d = Vector((math.sin(a) * math.cos(h), -math.cos(a) * math.cos(h), math.sin(h)))          # Richtung ZUR Sonne
     S['zur_sonne'] = list(d); l = bpy.data.lights.new('sonne', 'SUN'); l.energy = m['kraft'] or 1e-6; l.color = lin(m['sonnenfarbe']); l.angle = math.radians(m.get('weich', 1.1)); o = bpy.data.objects.new('sonne', l); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = d.to_track_quat('Z', 'Y'); bpy.context.scene.collection.objects.link(o); S['sonne_obj'] = o
-    w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (*lin(m['himmelfarbe']), 1); bg.inputs[1].default_value = m['himmel']; return m
+    w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (*lin(m['himmelfarbe']), 1); bg.inputs[1].default_value = m['himmel']; nt = w.node_tree; lp = N(nt, 'LightPath'); t = N(nt, 'TexCoord'); z = N(nt, 'SeparateXYZ'); nt.links.new(t.outputs['Generated'], z.inputs[0]); mv = N(nt, 'Mapping'); mv.inputs['Scale'].default_value = (1, 1, 3.5); nt.links.new(t.outputs['Generated'], mv.inputs['Vector']); f = _misch(nt, _spanne(nt, z.outputs['Z'], 0., .75, 0., 1.), m['unten'], m['oben']); f = _misch(nt, _spanne(nt, _rausch(nt, mv.outputs[0], 2.6, 4., .55), .50, .62, 0., .75), f, m.get('wolkenfarbe', '#ffffff' if not m.get('sterne') else m['unten'])); g2 = N(nt, 'Background'); g2.inputs[1].default_value = max(.35, m['himmel']) * 1.15; nt.links.new(f, g2.inputs[0]); mx = N(nt, 'MixShader'); nt.links.new(lp.outputs['Is Glossy Ray'], mx.inputs[0]); nt.links.new(bg.outputs[0], mx.inputs[1]); nt.links.new(g2.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], next(n for n in nt.nodes if n.type == 'OUTPUT_WORLD').inputs[0]); return m
 
 
 # ---------------------------------------------------------------- Kamera und Platte

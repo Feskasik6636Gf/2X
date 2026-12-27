@@ -23,21 +23,41 @@ def entwickeln(x, st):
     return o
 
 
+def _fbm(r, w, h, k=(4, 9, 20), a=(1, .5, .25)): return sum(q * cv2.resize(r.normal(0, 1, (max(2, int(n * h / w) + 2), n + 2)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC) for n, q in zip(k, a))
+
+
+def _wolke(im, cx, cy, b, h, r, dunkel_, koerper, licht_, seite=-1, a=1., weich=1.):
+    """Haufenwolke als Relief: Ballen + Rauschen ergeben eine Hoehe, die Sonne beleuchtet die Woelbung. Unterseite flach und dunkler."""
+    cx, cy, b, h = float(cx), float(cy), float(b), float(h); W, H = im.shape[1], im.shape[0]; x0, x1, y0, y1 = int(cx - b * .62), int(cx + b * .62), int(cy - h * 1.45), int(cy + h * .45); w, k = x1 - x0, y1 - y0
+    if w < 8 or k < 8 or x1 <= 0 or x0 >= W or y1 <= 0 or y0 >= H: return
+    m = max(1., w / 520); ww, kk = int(w / m), int(k / m); Y, X = np.mgrid[0:kk, 0:ww].astype(np.float32) * m; X += x0 - cx; Y += y0 - cy; q = h * .060; X = X + q * _fbm(r, ww, kk, (7, 15, 34), (1, .55, .32)); Y = Y + q * _fbm(r, ww, kk, (7, 15, 34), (1, .55, .32)); Z = np.zeros((kk, ww), np.float32); n = max(5, int(b / h * 2.6))
+    for i in range(n * 3):
+        u = (i % n + .5) / n * 2 - 1 + r.uniform(-.12, .12); ho = max(0., 1 - u * u) ** .7; lage = i // n; rr = h * (.46, .36, .22)[lage] * r.uniform(.8, 1.15) * (.55 + .5 * ho); by = -h * ho * (.12, .48, .86)[lage] * r.uniform(.8, 1.1); d2 = (X - u * b * .43) ** 2 + ((Y - by) * 1.12) ** 2; Z = np.maximum(Z, np.sqrt(np.maximum(rr * rr - d2, 0)) + (rr * .15 if lage else 0) * (d2 < rr * rr))
+    Z = Z.astype(np.float32); al = np.clip(cv2.GaussianBlur(Z, (0, 0), float(max(.7, h * .010 * weich ** 2 / m))) / (h * .10 * weich ** 1.5), 0, 1); al = al * al * (3 - 2 * al) * np.clip((h * .20 - Y) / (h * .26), 0, 1); S = cv2.GaussianBlur(Z, (0, 0), float(max(.8, h * .020 * weich ** 1.6 / m))); S = S + np.float32(h * .020 / weich ** 2) * _fbm(r, ww, kk, (22, 48), (1, .6)); S = S.astype(np.float32); gx, gy = cv2.Sobel(S, 5, 1, 0, scale=.125 / m), cv2.Sobel(S, 5, 0, 1, scale=.125 / m); nn = np.sqrt(gx * gx + gy * gy + .55); v = (-gx * -seite * -.55 - gy * -.62 + .74 * .52) / nn; v = np.clip(.5 + .62 * (v - .35) - .30 * np.clip(Y / h + .28, 0, 1) + .16 * np.clip(-Y / h, 0, 1), 0, 1); v = cv2.GaussianBlur(v.astype(np.float32), (0, 0), float(max(.6, h * .010 * weich / m)))[..., None]
+    f = np.where(v < .5, f3(dunkel_) + (f3(koerper) - f3(dunkel_)) * v * 2, f3(koerper) + (f3(licht_) - f3(koerper)) * (v * 2 - 1)); f, al = cv2.resize(f, (w, k), interpolation=cv2.INTER_LINEAR), cv2.resize(al, (w, k), interpolation=cv2.INTER_LINEAR)[..., None] * a; X0, X1, Y0, Y1 = max(0, x0), min(W, x1), max(0, y0), min(H, y1); t = (slice(Y0 - y0, Y1 - y0), slice(X0 - x0, X1 - x0)); z = im[Y0:Y1, X0:X1]; im[Y0:Y1, X0:X1] = z * (1 - al[t]) + f[t] * al[t]
+
+
 def himmel_malen(w, h, st, seed=3, horizont=.62):
-    """Himmel mit Verlauf und runden Wolken oder Sternen, wie im Vorbild."""
+    """Himmel mit Verlauf, Dunstband, Schleierwolken und plastischen Haufenwolken; Sturm: geschlossene Decke in Lagen; Nacht: Sterne, Mond, Wolkenbaenke."""
     import random
-    R = random.Random(seed); sf = skia.Surface.MakeRasterN32Premul(w, h); g = sf.getCanvas(); o, u = st['oben'], st['unten']; g.drawPaint(P('#fff', shader=verlauf((0, 0), (0, h * horizont), [(0, o, 1), (.55, mix(o, u, .55), 1), (1, u, 1)])))
+    R = random.Random(seed); sf = skia.Surface.MakeRasterN32Premul(w, h); g = sf.getCanvas(); o, u = st['oben'], st['unten']; H = h * horizont; g.drawPaint(P('#fff', shader=verlauf((0, 0), (0, H), [(0, dunkel(o, .06), 1), (.30, o, 1), (.62, mix(o, u, .50), 1), (.88, u, 1), (1, hell(u, .30), 1)])))
+    nacht = st.get('sterne') or st['name'] in ('nacht', 'mond', 'lampe'); wf = st.get('wolkenfarbe') or (mix(u, '#8f9af0', .25) if nacht else '#ffffff' if st['name'] != 'abend' else '#fff0dc')
     if st.get('sterne'):
-        for _ in range(150): x, y = R.random() * w, R.random() ** 1.4 * h * .6; g.drawPath(kreis(x, y, R.uniform(.5, 1.7) * w / 1920), P('#ffffff', R.uniform(.25, .95)))
-        mx, my = w * .76, h * .15; g.drawPath(kreis(mx, my, h * .10), P('#cfd4ff', .16, blur=h * .03)); g.drawPath(kreis(mx, my, h * .042), P('#eef0ff'))
+        for i in range(9): x = w * (i / 8); g.drawPath(kreis(x, h * (.42 - .30 * i / 8), w * .10, h * .055), P('#8f8ae0', .07, blur=h * .05))                       # Milchstrasse
+        for i in range(340): x, y = R.random() * w, R.random() ** 1.3 * H; q = R.random(); g.drawPath(kreis(x, y, (.45 + 1.5 * q ** 6) * w / 1920), P(R.choice(('#ffffff', '#ffffff', '#cfd8ff', '#ffe9c4')), .25 + .7 * q)); q > .97 and [g.drawPath(poly([(x - a, y - b), (x + a, y + b)], False), P('#ffffff', .5, 1. * w / 1920)) for a, b in ((7 * w / 1920, 0), (0, 7 * w / 1920))]
+        mx, my, r = w * .76, h * .15, h * .046; [g.drawPath(kreis(mx, my, r * q), P('#cfd4ff', .13, blur=r * q * .35)) for q in (1.5, 2.6, 4.2)]; g.drawPath(kreis(mx, my, r), P('#eef0ff')); [g.drawPath(kreis(mx + a * r, my + b * r, c * r), P('#c9cdf0', .75)) for a, b, c in ((-.35, -.2, .24), (.3, .25, .3), (.15, -.45, .15), (-.25, .45, .17), (.55, -.15, .1))]
+    im = sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)[..., :3].astype(np.float32) / 255; r = np.random.default_rng(seed); decke = nacht and not st.get('sterne') or st['name'] == 'regen'; yy = np.arange(h, dtype=np.float32)[:, None, None]; dun = lambda x, k: x + (f3(hell(u, .3)) - x) * np.clip((yy - H * .72) / (H * .28), 0, 1) * k * (yy < H * 1.02)
+    if decke:                                                               # Sturm: Baenke von hinten nach vorn ueber den ganzen Himmel
+        for k in range(4):
+            y, s = H * (.96 - .25 * k), h * (.10 + .06 * k)
+            for i in range(5): _wolke(im, w * (i / 4 + r.uniform(-.1, .1)), y + r.uniform(-.03, .03) * h, w * r.uniform(.36, .56), s * r.uniform(.9, 1.3), r, dunkel(mix(o, wf, .30), .06), mix(o, wf, .78), hell(wf, .16 - .02 * k), 1, .80, 2.1)
+        im = dun(im, .25)
     else:
-        for i in range(st.get('wolken', 7)):
-            cx, cy, s = w * (R.random() * 1.1 - .05), h * R.uniform(.10, .44), h * R.uniform(.05, .11); weich = st.get('wolkenfarbe', '#ffffff')
-            for a in (0, 1):
-                q = None
-                for j in range(6): p = kreis(cx + (j - 2.5) * s * .8, cy - abs(math.sin(j * 1.3 + i)) * s * .5 + (s * .13 if a == 0 else 0), s * (.62 + .3 * math.sin(j * 2.1 + i) ** 2), s * .5); q = plus(q, p) if q else p
-                g.drawPath(q, P(mix(u, o, .25) if a == 0 else weich, .75, blur=s * .07))
-    return sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)[..., :3].astype(np.float32) / 255
+        sch = dict(tag='#9fb9e6', zimmer='#afc8e8', abend='#b57aa8', wasser='#9fdce8').get(st['name'], mix(o, wf, .45)); kp = mix(wf, sch, .30 if not nacht else .45); schl = _fbm(r, w, h, (3, 7), (1, .6)); c = np.clip(cv2.resize(r.normal(0, 1, (46, 7)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC) * .5 + schl * .5 - .25, 0, 1)[..., None] * np.clip(1 - np.abs(yy / H - .36) / .34, 0, 1) * (.42 if not nacht else .16); im = im * (1 - c) + f3(wf) * c
+        for i in range(9): _wolke(im, w * (i / 8 + r.uniform(-.05, .05)), H * r.uniform(.93, .99), w * r.uniform(.14, .26), h * r.uniform(.035, .062), r, mix(sch, u, .45), mix(kp, u, .30), mix(wf, u, .10), -1, .80)
+        n = st.get('wolken', 6); im = dun(im, .45)
+        for i in range(n): f = (i + .5) / n; _wolke(im, w * ((f * 2.3 + r.uniform(-.07, .07)) % 1.10 - .05), H * (.72 - .52 * f + r.uniform(-.04, .04)), w * r.uniform(.17, .27) * (.60 + .75 * f), h * r.uniform(.070, .100) * (.70 + .95 * f), r, sch, kp, wf, -1, .97)
+    return np.clip(im * (1 + .012 * _fbm(r, w, h, (9, 30), (1, .6))[..., None]), 0, 1).astype(np.float32)
 
 
 def _fleckfrei(o, n=3):
@@ -49,7 +69,7 @@ class Platte:
     def __init__(s, pfad, fokus=None, unschaerfe=0., himmel=None):
         z = np.load(pfad); s.m = json.loads(str(z['meta'])); st = s.st = s.m['stimmung']; s.w, s.h = s.m['w'], s.m['h']; s.Mk = np.array(s.m['Mk'], np.float64); s.f = s.w / 2 / math.tan(math.radians(s.m['kam']['fov']) / 2)
         s.pos = z['pos']; al = z['alpha'].astype(np.float32)[..., None]; tief = -(s.pos @ s.Mk[2, :3].astype(np.float32) + np.float32(s.Mk[2, 3])); tief[al[..., 0] < .5] = 1e5; s.tief = tief.astype(np.float32); s.pos[al[..., 0] < .97] = 1e4; s.sk = z['sk']                # Randpunkte zum Himmel haben gemittelte Orte: keinen Schatten annehmen
-        s.kam = np.linalg.inv(s.Mk); s.rechts = s.kam[:3, 0]; s.hoch = s.kam[:3, 1]; s.kpos = s.kam[:3, 3]; hor = s.h / 2 + s.f * math.tan(math.asin(np.clip(s.kam[2, 2] * -1, -1, 1))) * -1
+        s.kam = np.linalg.inv(s.Mk); s.rechts = s.kam[:3, 0]; s.hoch = s.kam[:3, 1]; s.kpos = s.kam[:3, 3]; hor = s.h / 2 + s.f * math.tan(math.asin(np.clip(-s.kam[2, 2], -1, 1)))      # Blick nach oben schiebt den Horizont nach unten
         hm = himmel if himmel is not None else himmel_malen(s.w, s.h, st, horizont=float(np.clip(hor / s.h, .25, 1.4)))
         def fertig(x):
             x = entwickeln(x, st)

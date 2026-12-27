@@ -7,6 +7,7 @@ FIG.update(
     ben=figur('held'),
     ben_bart=figur('held', obenfarbe='#e0591c', bart='voll', muede=.55),
     kapitaen=figur('mann', breite=1.16, bauch=.35, hut=('polizei', '#f4f6fb'), haar='kurz', haarfarbe='#e9e6f0', bart='voll', alt=.4, oben='jacke', obenfarbe='#24407a', innen='#f4efe6', untenfarbe='#232c50'))
+SEETAG = dict(sonne=(40, -48), dunst=('#cfe8f4', .0035))
 STURM = dict(wolkenfarbe='#39427e', sonne=(44, -46), kraft=.9, himmel=.40, oben='#14183c', unten='#414a86', himmelfarbe='#5b66c4', dunst=('#343c78', .020), sterne=False)
 MOEWE = .62
 SX, SY = 991, 182                      # Lampe im Bild von p12, aus der Platte abgelesen
@@ -20,13 +21,13 @@ def _k():
 
 @kulisse
 def insel():
-    globals().update(_k()); KU.meer(-.95, .07, seed=1); KU.insel(5.2, offen=(232, 308)); KU.leuchtturm(1.9, 1.7); M.koffer(-1.75, -1.0, 0, -14, '#8a4a2a'); KU.fass(3.35, -.3); KU.fass(3.9, .05, 0, .27, .68, '#8a5a3a'); KU.liegestuhl(-2.5, .55, 0, -8); [KU.fels(x, y, -1.0, r, seed=i) for i, (x, y, r) in enumerate(((-9.5, 7, 1.3), (-11.2, 8.5, .8), (10.5, 12, 1.6), (12.3, 13, .9)))]
+    globals().update(_k()); KU.meer(-.95, .07, seed=1, flach=((0, 0, 8.5), (-10.2, 7.6, 3.2), (11.2, 12.4, 3.4))); KU.insel(5.2, offen=(232, 308)); KU.leuchtturm(1.9, 1.7); KU.ferne_kueste(); KU.segelboot(-21, 40, s=1.15, rot=8); KU.segelboot(9.5, 66, s=1.3, rot=-14, farbe='#2f6fb8'); KU.boje(-13.5, 30, s=1.2); M.koffer(-1.75, -1.0, 0, -14, '#8a4a2a'); KU.fass(3.35, -.3); KU.fass(3.9, .05, 0, .27, .68, '#8a5a3a'); KU.liegestuhl(-2.5, .55, 0, -8); [KU.fels(x, y, -1.0, r, seed=i) for i, (x, y, r) in enumerate(((-9.5, 7, 1.3), (-11.2, 8.5, .8), (10.5, 12, 1.6), (12.3, 13, .9)))]
     N_.blumen(-3.3, .2, 0, .5, ('#f7f1e6', '#e9b23a'), 3); [N_.busch(x, y, 0, r, '#6f9a48', s) for x, y, r, s in ((3.6, 1.5, .34, 2), (-.2, 2.6, .40, 4), (-2.6, 2.3, .32, 6))]
 
 
 @kulisse
 def insel_abend():
-    globals().update(_k()); KU.meer(-.95, .06, '#4a6fae', '#ffc49a', seed=4); KU.insel(5.2, offen=(232, 308)); KU.leuchtturm(2.7, 1.9, an=True, watt=160); KU.fass(-2.6, .2); M.eimer(-2.0, -.1, 0, '#2f8f9a'); KU.fels(-9, 9, -1, 1.5, seed=2); KU.fels(-10.8, 10, -1, .9, seed=4); N_.busch(3.9, .5, 0, .34, '#6f9a48', 2)
+    globals().update(_k()); KU.meer(-.95, .06, '#4a6fae', '#ffc49a', seed=4, flach=((0, 0, 8.5), (-9.6, 9.4, 3.4)), seicht='#6fa8b8'); KU.ferne_kueste(licht_=True, seed=5); KU.segelboot(-15, 34, s=1.1, rot=10, segel='#ffe6d0'); KU.insel(5.2, offen=(232, 308)); KU.leuchtturm(2.7, 1.9, an=True, watt=160, c1='#b8564c'); KU.fass(-2.6, .2); M.eimer(-2.0, -.1, 0, '#2f8f9a'); KU.fels(-9, 9, -1, 1.5, seed=2); KU.fels(-10.8, 10, -1, .9, seed=4); N_.busch(3.9, .5, 0, .34, '#6f9a48', 2)
 
 
 @kulisse
@@ -66,10 +67,7 @@ def klippen():
 
 
 @kulisse
-def bruecke():
-    globals().update(_k()); RA.raum(4.8, 3.4, 2.6, '#8a5a34', '#c99a64', dielen_(), leiste=.88, rail='#5a3a24', aussen=False)
-    for x in (-1.35, 0, 1.35): kasten_(x, -.03, 1.12, 1.16, .05, .92, WE.matt('#5a3a24', .6), .03); kasten_(x, -.065, 1.18, 1.04, .03, .80, WE.leucht('#3a4694', .9), .02); kasten_(x, -.085, 1.18, .035, .02, .80, WE.matt('#5a3a24'), .004)
-    kasten_(0, -.42, 0, 3.9, .55, .86, WE.holz('#7a4a2a'), .04); kasten_(0, -.42, .85, 4.0, .62, .05, WE.holz('#a8713e'), .02); [M.uhr(x, -.72, .55, .13, 3 + i * 3, 20) for i, x in enumerate((-1.5, -1.1, 1.3))]; [WE.zyl(-.9 + i * .22, -.5, .90, .05, .09, WE.lack(c)) for i, c in enumerate(('#e0402f', '#e9b23a', '#3f9a6a'))]; WE.lampe(.0, -1.6, 2.25, '#ffb765', 46, .2); WE.dreh(0, -1.6, 2.32, [(.16, 0), (.05, .16), (0, .17)], WE.matt('#c9963a', .3)); KU.rettungsring(-2.05, -.10, 1.75, .22); WE.kugel(1.05, -.45, 1.0, .11, WE.metall('#c9963a', .3))
+def bruecke(): globals().update(_k()); KU.steuerhaus()
 
 
 def dielen_(): import welt; return welt.dielen('#a8703e', '#8f5a30')
@@ -77,14 +75,11 @@ def kasten_(*a): import welt; return welt.kasten(*a)
 
 
 @kulisse
-def galerie():
-    globals().update(_k()); KU.meer(-9.0, .8, '#232f78', '#6f80cc', y0=-2, y1=260, b=220, seed=5); WE.zyl(0, .6, -.16, 3.4, .16, WE.matt('#cfc6d8', .7), seg=60); w = WE.matt('#2f2a4a', .5); G = [math.radians(a) for a in range(0, 360, 10)]
-    [WE.zyl(math.cos(a) * 3.2, .6 + math.sin(a) * 3.2, 0, .024, .66, w, seg=8) for a in G]; [WE.rohr([(math.cos(a) * 3.2, .6 + math.sin(a) * 3.2, k) for a in G], .028, w, zu=True) for k in (.34, .67)]
-    WE.zyl(1.7, 2.0, 0, 1.25, .75, WE.putz('#c9402f'), seg=48); WE.zyl(1.7, 2.0, .74, 1.12, 2.2, WE.matt('#3a4a86', .12, 0), seg=48); [WE.kasten(1.7 + math.cos(a) * 1.15, 2.0 + math.sin(a) * 1.15, .74, .07, .07, 2.2, WE.matt('#e6dfee'), .01, rot=(0, 0, math.degrees(a))) for a in [math.pi * i / 6 for i in range(12)]]; WE.zyl(1.7, 2.0, 2.9, 1.5, .2, WE.putz('#c9402f'), seg=48)
+def galerie(): globals().update(_k()); KU.galerie()
 
 
 def _deck(auf):
-    globals().update(_k()); KU.meer(-1.5, .10, '#3f7fb0', '#ffd0a4', y0=3, seed=6); KU.deck(); KU.leuchtturm(9.5, 26, -1, an=False, tuer=False); KU.fels(8.2, 25, -1.4, 2.2, seed=1); KU.fels(11.5, 25.5, -1.4, 2.0, seed=3); truhe(.55, .75, auf)
+    globals().update(_k()); KU.meer(-1.5, .10, '#3f7fb0', '#ffd0a4', y0=3, seed=6); KU.ferne_kueste(150, -120, -5, -1.5, 4); KU.segelboot(-14, 48, -1.5, 1.3, 8, segel='#fff0dc'); KU.deck(); KU.leuchtturm(9.5, 26, -1, an=False, tuer=False); KU.fels(8.2, 25, -1.4, 2.2, seed=1); KU.fels(11.5, 25.5, -1.4, 2.0, seed=3); truhe(.55, .75, auf)
 
 
 def truhe(x, y, auf):
@@ -140,13 +135,13 @@ def flug(t0, t1, von, nach):
 
 
 # ---------------------------------------------------------------- Plaene
-@plan(ab=0., kulisse='insel', licht='tag', lichtwerte=dict(sonne=(40, -48)), kamera=((-.55, -4.6, .95), (-.10, 1.4, 1.36), 45), zoom=(1.0, 1.06), mitte=((.5, .5), (.47, .52)), unschaerfe=.14, atmo='meer', boden='stein', treff='Million',
+@plan(ab=0., kulisse='insel', licht='tag', lichtwerte=SEETAG, kamera=((-.55, -4.6, .95), (-.10, 1.4, 1.36), 45), zoom=(1.0, 1.06), mitte=((.5, .5), (.47, .52)), unschaerfe=.14, atmo='meer', boden='stein', treff='Million',
       satz='Du bekommst eine Million Euro,', bild='Ben vor dem Leuchtturm, riesiger Scheck', person='Ben, Muetze und Hoodie orange', emotion='staunen -> begeistert', aktion='reisst den Scheck hoch', dinge='Scheck, Koffer', hintergrund='Leuchtturm, Meer', kam='halbnah von unten, Zoom', lichtwort='Mittag', ton='glitzern, Wellen')
 def p01(b):
     q = b.figur('ben', -.80, -1.35, 8, 'halten', 'staunen'); hd = dict(lx=-.44, rx=.44, lh='griff', rh='griff', lr=0, rr=0, lb=1, rb=-1); q.pose(b.t0 - 1, 'halten', .01, ly=.56, ry=.56, **hd); q.vor(b.t0 - .9, scheck); t = wort('Million'); q.pose(t - .10, 'halten', .24, ly=.44, ry=.44, yaw=4, **hd); q.mimik(t - .06, 'begeistert'); q.wippen(t + .1, t + 1.1, .4, .05); b.ton(t, 'glitzern', 2); b.ton(.05, 'papier')
 
 
-@plan(ab='wenn', kulisse='insel', licht='tag', lichtwerte=dict(sonne=(40, -48)), kamera=((3.5, -26.5, 2.6), (-.6, 0, 4.5), 46), zoom=(1.07, 1.0), unschaerfe=.05, atmo='meer', boden='stein', treff='allein',
+@plan(ab='wenn', kulisse='insel', licht='tag', lichtwerte=SEETAG, kamera=((3.5, -26.5, 2.6), (-.6, 0, 4.5), 46), zoom=(1.07, 1.0), unschaerfe=.05, atmo='meer', boden='stein', treff='allein',
       satz='wenn du hundert Tage allein im Leuchtturm bleibst.', bild='winzige Insel im Meer, das Boot faehrt weg', person='Ben, klein', emotion='cool', aktion='winkt dem Boot, laesst die Hand sinken', dinge='Boot', hintergrund='offenes Meer', kam='Totale, zieht auf', lichtwort='Mittag', ton='Wind, Plakette')
 def p02(b):
     q = b.figur('ben', -.9, -2.0, -30, 'winken', 'cool'); q.wink(b.t0, wort('allein')); q.pose(wort('allein') - .05, 'schultern_tief', .35, yaw=-5); b.koerper(lambda x, y: __import__('fahrzeuge').boot(x, y, -1.08, 180, '#2f8f9a', 3.0), lambda t: (-6.6 - (t - b.t0) * 1.0, -1.6 - (t - b.t0) * .5), 'boot'); b.plakette('100 Tage', von=wort('hundert')); b.ton(wort('hundert'), 'plopp'); b.ton(b.t0, 'moewe', -6)
@@ -170,14 +165,14 @@ def p04(b):
     b.vollbild(f); b.ton(b.t0, 'papier'); b.ton(wort('nie'), 'stempel')
 
 
-@plan(ab='Tag', kulisse='insel', licht='tag', lichtwerte=dict(sonne=(40, -48)), kamera=((-2.15, -3.4, 1.15), (-1.95, .6, .92), 46), zoom=(1.0, 1.05), unschaerfe=.25, atmo='meer', boden='stein', treff='eins',
+@plan(ab='Tag', kulisse='insel', licht='tag', lichtwerte=SEETAG, kamera=((-2.15, -3.4, 1.15), (-1.95, .6, .92), 46), zoom=(1.0, 1.05), unschaerfe=.25, atmo='meer', boden='stein', treff='eins',
       satz='Tag eins. Das ist ja', bild='Ben im Liegestuhl mit Saft', person='Ben, Sonnenbrille', emotion='cool', aktion='nippt am Strohhalm', dinge='Liegestuhl, Saft', hintergrund='Meer, Busch', kam='halbnah', lichtwort='Mittag', ton='schluerfen')
 def p05(b):
     q = b.figur('ben', -2.55, .20, 26, 'sitzen', 'cool', brille=('sonne', '#1f1738')); q.sitz(-1, .34, 'sitzen', .01, yaw=30, lean=-9); q.pose(b.t0 - 1, '', .01, rx=.30, ry=-.02, rb=1, rh='griff', rding=RQ.glas('#ffb14a', .8, True), lx=-.22, ly=.42); q.pose(wort('eins') - .1, '', .28, rx=.20, ry=-.18, rb=1, nick=6); b.plakette('Tag 1', von=wort('eins')); b.ton(wort('eins'), 'plopp'); b.ton(wort('eins') + .16, 'schluerfen')
     u = wort('ist'); q.mimik(u - .1, 'froh'); q.pose(u, '', .24, rx=.46, ry=-.40, rb=1, nick=-8); b.sprich(q, wort('Das'), wort('Urlaub', ende=True))
 
 
-@plan(ab='Urlaub', kulisse='insel', licht='tag', lichtwerte=dict(sonne=(40, -48)), kamera=((-1.4, -7.2, 1.5), (-.55, 0, 1.72), 44), zoom=(1.0, 1.03), unschaerfe=.08, atmo='meer', boden='stein', treff='Urlaub', satz='Urlaub!', bild='Ben springt vor Freude, Moewen', person='Ben', emotion='lachen', aktion='Freudensprung', dinge='Liegestuhl', hintergrund='Insel, Turm', kam='Totale', lichtwort='Mittag', ton='sprung, moewe')
+@plan(ab='Urlaub', kulisse='insel', licht='tag', lichtwerte=SEETAG, kamera=((-1.4, -7.2, 1.5), (-.55, 0, 1.72), 44), zoom=(1.0, 1.03), unschaerfe=.08, atmo='meer', boden='stein', treff='Urlaub', satz='Urlaub!', bild='Ben springt vor Freude, Moewen', person='Ben', emotion='lachen', aktion='Freudensprung', dinge='Liegestuhl', hintergrund='Insel, Turm', kam='Totale', lichtwort='Mittag', ton='sprung, moewe')
 def p06(b):
     q = b.figur('ben', -1.35, -1.6, 8, 'jubeln', 'lachen'); q.spring(b.t0 + .10, .45); b.sprich(q, wort('Urlaub'), wort('Urlaub', ende=True)); b.ton(b.t0 + .1, 'sprung', -3); [b.flach(lambda g, t, i=i: TI.moewe(g, t + i * .3, 1 if i else -1, fliegt=True), 0, 0, 0, .75, weg=flug(b.t0 - .3, b.t1 + .3, v, n)) for i, (v, n) in enumerate((((2.6, 1.0, 3.3), (1.0, 1.0, 3.5)), ((-4.6, 2.0, 3.6), (-3.2, 2.0, 3.3))))]
 

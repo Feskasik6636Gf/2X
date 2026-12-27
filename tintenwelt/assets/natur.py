@@ -1,6 +1,8 @@
 """Pflanzen, Boden, Berge. Alles in Metern, z = Unterkante."""
 import math, random
 from welt import *
+import zeichnen as Z
+from detail import krone, blaetter, rasen, bluete, kiesel, kies, laubstreu, blumenbeet
 
 GRUEN = ['#5f9f36', '#6fae35', '#4f8f3a', '#79b240']; HERBST = ['#d9822e', '#c9562a', '#e0a531', '#b8482a']
 
@@ -8,27 +10,39 @@ GRUEN = ['#5f9f36', '#6fae35', '#4f8f3a', '#79b240']; HERBST = ['#d9822e', '#c95
 def boden(b=60, t=60, mat=None, y=0, z=-.012): kasten(0, y, z - .3, b, t, .3, mat or gras(), 0)
 
 
-def baum(x, y, z=0, h=3.2, farbe=None, seed=1, art='kugel'):
-    """art 'kugel' = Wolke aus buschigen Kugeln, 'rund' = eine Krone, 'tanne'."""
+def _farben(c): return (c, Z.hell(c, .16), Z.dunkel(c, .16), Z.mix(c, '#d9d24a', .22))
+
+
+def baum(x, y, z=0, h=3.2, farbe=None, seed=1, art='kugel', fein=1.):
+    """art 'kugel' = mehrere Laubballen mit einzelnen Blaettern, 'rund' = eine Krone, 'tanne'. fein < 1 = weniger, groessere Blaetter (Ferne)."""
     R = random.Random(seed); c = farbe or R.choice(GRUEN)
     if art == 'tanne':
-        zyl(x, y, z, h * .035, h * .25, holz('#7a4a28', 'z')); n = 5
-        for i in range(n): u = i / n; q = h * (.26 - .20 * u); dreh(x, y, z + h * (.14 + .17 * i), [(0, 0), (q, .0), (q * .96, h * .025), (q * .42, h * .15), (0, h * .27)], laub(farbe or '#2f6b3c'), 14, (0, 0, i * 25))
+        zyl(x, y, z, h * .035, h * .25, holz('#7a4a28', 'z')); n = 6
+        for i in range(n): u = i / n; q = h * (.27 - .215 * u); dreh(x, y, z + h * (.13 + .145 * i), [(0, h * .03)] + [(q * (1 if k % 2 == 0 else .93), h * (.0 if k % 2 == 0 else .012)) for k in range(1)] + [(q * .97, h * .022), (q * .55, h * .10), (q * .30, h * .16), (0, h * .235)], laub(farbe or R.choice(('#2f6b3c', '#357544', '#28593a'))), 11, (R.uniform(-3, 3), R.uniform(-3, 3), i * 25))
         return
-    zyl(x, y, z, h * .045, h * .55, holz('#8a5a34', 'z'), r2=h * .03); rohr([(x, y, z + h * .4), (x + h * .1, y, z + h * .55)], h * .018, holz('#8a5a34', 'z'))
-    if art == 'rund': kugel(x, y, z + h * .68, h * .30, laub(c), (1.1, 1.1, .95), 5, .10, seed); return
-    for i in range(8):
-        w = i * 2.4 + R.random(); r = h * (.12 + .15 * (i % 3) / 2); q = h * R.uniform(.16, .22); kugel(x + math.cos(w) * r, y + math.sin(w) * r * .8, z + h * (.58 + .045 * i), q, laub(c), (1, 1, .88), 4, .09, seed + i)
+    b = holz('#8a5a34', 'z', .3); rohr([(x, y, z), (x + h * .012, y, z + h * .22), (x - h * .01, y, z + h * .55)], h * .036, b, 12); dreh(x, y, z, [(h * .062, 0), (h * .045, h * .035), (h * .034, h * .10)], b, 14)
+    for i in range(5): a = i * 1.26 + R.random(); q = h * R.uniform(.13, .22); rohr([(x, y, z + h * (.34 + .04 * i)), (x + math.cos(a) * q * .5, y + math.sin(a) * q * .5, z + h * (.45 + .04 * i)), (x + math.cos(a) * q, y + math.sin(a) * q, z + h * (.55 + .04 * i))], h * .013, b, 8)
+    if art == 'rund': K = [(x, y, z + h * .68, h * .30), (x - h * .14, y - h * .05, z + h * .60, h * .20), (x + h * .15, y - h * .03, z + h * .62, h * .19)]
+    else: K = [(x + math.cos(w) * r, y + math.sin(w) * r * .8, z + h * (.58 + .045 * i), h * R.uniform(.16, .21)) for i in range(8) for w, r in [(i * 2.4 + R.random(), h * (.12 + .15 * (i % 3) / 2))]]
+    krone(K, 1.0, h * .034 / fein ** .5, _farben(c), seed, Z.dunkel(c, .34))
 
 
-def busch(x, y, z=0, r=.4, farbe=None, seed=1):
-    R = random.Random(seed); c = farbe or R.choice(GRUEN)
-    for i in range(4): kugel(x + (i - 1.5) * r * .55, y + R.uniform(-.1, .1), z + r * (.45 + .12 * (i % 2)), r * R.uniform(.5, .68), laub(c), (1, 1, .92), 4, .09, seed + i)
+def busch(x, y, z=0, r=.4, farbe=None, seed=1, bluehend=None):
+    R = random.Random(seed); c = farbe or R.choice(GRUEN); K = [(x + (i - 1.5) * r * .55, y + R.uniform(-.1, .1), z + r * (.45 + .12 * (i % 2)), r * R.uniform(.5, .68)) for i in range(4)]; krone(K, 1.0, r * .16, _farben(c), seed, Z.dunkel(c, .34))
+    if bluehend: q = [(a + math.sin(k * 2.4) * d * .9, b - abs(math.cos(k * 1.7)) * d * .85, w + d * .62 * math.sin(k * .9)) for a, b, w, d in K for k in range(9)]; bluete([(a, b, w) for a, b, w in q], .045, seed, tuple((k, '#ffe08a') for k in ((bluehend,) if isinstance(bluehend, str) else bluehend)), False)
 
 
 def hecke(x, y, z=0, l=3., h=.7, t=.45, farbe='#5c9a34'):
-    n = max(2, int(l / .32))
-    for i in range(n): kugel(x + (i - (n - 1) / 2) * l / n, y, z + h * .5, .30, laub(farbe), (1, t / .55, h / .56), 4, .10, i % 5)
+    """Geschnittene Hecke: Quader aus Blaettern."""
+    import numpy as np
+    r = np.random.default_rng(int(abs(x * 7 + y * 3)) + 1); kasten(x, y, z, l - .06, t - .06, h - .04, laub(Z.dunkel(farbe, .34)), .06); g = .055; PP, NN = [], []
+    for nx, ny, nz, A in ((0, -1, 0, l * h), (0, 0, 1, l * t), (-1, 0, 0, t * h), (1, 0, 0, t * h)):
+        n = int(A / (g * g * .3)); a, b, c = r.uniform(-.5, .5, n) * l, r.uniform(-.5, .5, n) * t, r.uniform(0, 1, n) * h
+        if nx: a[:] = nx * l / 2
+        elif ny: b[:] = ny * t / 2
+        else: c[:] = h
+        PP.append(np.column_stack([x + a, y + b, z + c]) + r.normal(0, .018, (n, 3))); NN.append(np.tile([nx, ny, nz + .2], (n, 1)))
+    blaetter(np.vstack(PP), np.vstack(NN), g, _farben(farbe), 3, .7, .5, .3)
 
 
 def grashalme(x, y, z=0, seed=0, n=7, h=.13):
@@ -37,37 +51,32 @@ def grashalme(x, y, z=0, seed=0, n=7, h=.13):
 
 
 def wiese(x0, x1, y0, y1, n=90, seed=2, z=0, blumen=True, frei=None):
-    """Grasbueschel und Bluemchen verstreut. frei = (x0,x1,y0,y1) bleibt leer."""
-    R = random.Random(seed); P_ = []
-    while len(P_) < n:
-        q = (R.uniform(x0, x1), R.uniform(y0, y1))
-        if frei and frei[0] < q[0] < frei[1] and frei[2] < q[1] < frei[3]: n -= 1; continue
-        P_.append((*q, z, R.uniform(0, 360), R.uniform(.7, 1.5)))
-    for k in range(3): viele(P_[k::3], lambda: grashalme(0, 0, 0, k))
-    if blumen: viele([(R.uniform(x0, x1), R.uniform(y0, y1), z, R.uniform(0, 360), R.uniform(.7, 1.2)) for _ in range(n // 4)], lambda: (zyl(0, 0, 0, .004, .09, matt('#5f9f30')), kugel(0, 0, .095, .024, matt('#ffffff'), (1, 1, .5), 2), kugel(0, 0, .105, .011, matt('#ffcf3a'), fein=1)))
+    """Rasenhalme, Blumen, Steinchen. n = Dichte (90 = locker, 260 = dicht). frei = (x0,x1,y0,y1) bleibt leer."""
+    rasen(x0, x1, y0, y1, n * 260, z, seed=seed, nah=.6, blumen=.012 if blumen else 0, steine=n // 3, frei=(lambda a, b: (a > frei[0]) & (a < frei[1]) & (b > frei[2]) & (b < frei[3])) if frei else None)
 
 
 def blumen(x, y, z=0, b=.6, farben=('#d92e2a', '#e8504a'), seed=1, h=.16):
     """Blumenreihe mit Blattwerk, fuer Kasten und Beet."""
-    R = random.Random(seed); n = max(3, int(b / .07))
-    for i in range(n): px = x + (i - (n - 1) / 2) * b / n; kugel(px, y, z + h * .35, .055, laub('#4c8a34'), (1, 1, 1), 2, .15, i % 4); c = matt(R.choice(farben), .7, 0); [kugel(px + R.uniform(-.03, .03), y + R.uniform(-.05, .05), z + h * R.uniform(.7, 1.05), R.uniform(.024, .036), c, fein=1) for _ in range(3)]
+    blumenbeet(x, y, z, b, .16, h * 1.15, farben, seed, 1.5)
 
 
 def berg(x, y, b, h, farbe='#7d8a78', schnee=True, seed=1, z=0):
-    """Ferner Berg mit Schneekappe."""
-    import bmesh
+    """Ferner Berg: Grate, Felsbaender, Schneefelder in den flachen Stellen, gruener Fuss."""
+    import numpy as np
     from mathutils import noise, Vector as V
-    import bpy
-    n = 34; bm = bmesh.new(); vs = [[None] * (n + 1) for _ in range(n + 1)]
+    from welt import _neu_mat, _welt, _rausch, _spanne, _mal, _misch, _rechne, _rgb_, _bump, _variation
+    from detail import netz
+    n = 72; u = np.linspace(-1, 1, n + 1); H = np.zeros((n + 1, n + 1))
     for i in range(n + 1):
-        for j in range(n + 1): u, v = i / n * 2 - 1, j / n * 2 - 1; r = math.hypot(u, v); q = max(0, 1 - r) ** 1.15; k = 1 + .55 * noise.noise(V((u * 3 + seed, v * 3, 0))) + .28 * noise.noise(V((u * 8 + seed, v * 8, 3))); vs[i][j] = bm.verts.new((u * b / 2, v * b / 2, h * q * k))
-    for i in range(n):
-        for j in range(n): bm.faces.new((vs[i][j], vs[i + 1][j], vs[i + 1][j + 1], vs[i][j + 1]))
-    me = bpy.data.meshes.new('berg'); bm.to_mesh(me); bm.free()
+        for j in range(n + 1):
+            a, c = float(u[i]), float(u[j]); q = max(0, 1 - math.hypot(a, c)) ** 1.05
+            if q: H[i, j] = h * q * (1 + .50 * noise.noise(V((a * 2.6 + seed, c * 2.6, 0))) + .30 * (1 - 2 * abs(noise.noise(V((a * 5 + seed, c * 5, 3))))) - .15 + .12 * (1 - 2 * abs(noise.noise(V((a * 12 + seed, c * 12, 5))))))
+    X, Y = np.meshgrid(u * b / 2, u * b / 2, indexing='ij'); i = np.arange((n + 1) ** 2).reshape(n + 1, n + 1); F = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4)
     def bau(nt, bs):
-        bs.inputs['Roughness'].default_value = .95; t = N(nt, 'TexCoord'); sp = N(nt, 'SeparateXYZ'); nt.links.new(t.outputs['Object'], sp.inputs[0]); nz = N(nt, 'TexNoise', inp={'Scale': 8. / b}); nt.links.new(t.outputs['Object'], nz.inputs['Vector']); a = N(nt, 'Math', operation='MULTIPLY_ADD'); a.inputs[1].default_value = h * .5; nt.links.new(nz.outputs[0], a.inputs[0]); nt.links.new(sp.outputs['Z'], a.inputs[2]); mr = N(nt, 'MapRange', inp={'From Min': h * .78, 'From Max': h * .9}); nt.links.new(a.outputs[0], mr.inputs['Value']); m = N(nt, 'Mix', data_type='RGBA'); m.inputs[6].default_value = (*lin(farbe), 1); m.inputs[7].default_value = (*lin('#f4f6fb'), 1) if schnee else (*lin(farbe), 1); nt.links.new(mr.outputs[0], m.inputs[0]); nt.links.new(m.outputs[2], bs.inputs['Base Color'])
-    from welt import _neu_mat, _setze
-    _setze(me, _neu_mat(('berg', farbe, schnee, b, h), bau), x, y, z)
+        bs.inputs['Roughness'].default_value = .95; w = _welt(nt); k = 14. / b; g = N(nt, 'NewGeometry'); no = N(nt, 'SeparateXYZ'); nt.links.new(g.outputs['Normal'], no.inputs[0]); a = N(nt, 'VertexColor'); a.layer_name = 'f'; ho = N(nt, 'SeparateColor'); nt.links.new(a.outputs[0], ho.inputs[0]); r = _rausch(nt, w, k * 2.2, 6., .65, .6); ba = _rausch(nt, _welt(nt, (k * .5, k * .5, k * 5)), 1., 5., .6, .8); f = _mal(nt, _variation(nt, _rgb_(nt, farbe), w, .14, k), _spanne(nt, ba, .3, .7, .70, 1.18)); f = _misch(nt, _spanne(nt, _rechne(nt, 'ADD', ho.outputs[0], _rechne(nt, 'MULTIPLY', r, .22)), .28, .40, .8, 0.), f, _mal(nt, _rgb_(nt, '#6f8f5a'), _spanne(nt, r, .3, .7, .7, 1.15)))
+        if schnee: f = _misch(nt, _spanne(nt, _rechne(nt, 'ADD', _rechne(nt, 'ADD', _rechne(nt, 'MULTIPLY', ho.outputs[0], .75), _rechne(nt, 'MULTIPLY', no.outputs['Z'], .55)), _rechne(nt, 'MULTIPLY', r, .45)), .86, .96, 0., 1.), f, '#f6f8fd')
+        nt.links.new(f, bs.inputs['Base Color']); _bump(nt, bs, r, .6, b * .02)
+    o = netz(np.stack([x + X, y + Y, z + H], -1).reshape(-1, 3), F, np.repeat((np.clip(H / h, 0, 1)).reshape(-1, 1), 3, 1), _neu_mat(('berg', farbe, schnee, b, h), bau), 'berg'); o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons))
 
 
 def huegel(x, y, b, t, h, farbe='#7ab648', z=0): kugel(x, y, z, 1, gras(farbe, '#5f9a38', .12), (b / 2, t / 2, h), 5)
