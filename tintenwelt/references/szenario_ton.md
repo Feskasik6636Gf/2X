@@ -22,7 +22,7 @@
 Короткий ролик 25 с = хук (3 с) → 2–3 примера → удар → разворот на последнем слове.
 
 ## 3. Как писать
-- Обращение на **du**, настоящее время, сухой юмор, без морали. 7–8 слов в предложении, 180–200 слов/мин (≈ 275 слогов/мин, как в референсе). Минута ≈ 180 слов.
+- Обращение на **du**, настоящее время, сухой юмор, без морали. 7–8 слов в предложении, 190–210 слов/мин (≈ 285 слогов/мин, как в референсе). Минута ≈ 180 слов.
 - Главное слово ставь **последним** в фразе: на нём происходит действие, сразу после идёт склейка.
 - В каждой фразе есть то, что можно нарисовать. Нельзя нарисовать → перепиши.
 - 25–30 % реплик говорят сами персонажи, 2–6 слов, без «сказал он».
@@ -30,7 +30,7 @@
 - Факты о реальном мире проверяй.
 
 `text.txt`: `ERZ: Satz.` · `LEHRER(-.08): Test!` (число = изменить паузу перед фразой в секундах, обычная пауза .26).
-`sprecher.json`: `{"ERZ": {"id": "…", "tempo": 1.06, "db": 0}}`.
+`sprecher.json`: `{"ERZ": {"id": "…", "tempo": 1.06, "db": 0}}`. В тестах `tempo` 1.06–1.12 дал 264–272 слога/мин, это на 5–8 % медленнее референса. Хочешь его темп: подними на .06–.08 и послушай (не проверено).
 
 ## 4. Немецкие голоса (Fish Audio)
 | Роль | id |
@@ -58,7 +58,7 @@ alltag · schelmisch · albern · warten · raetsel · cool · jagd · gefahr ·
 Кусок 6–12 с, меняется вместе со сценой, **−12…−18 дБ к голосу** (под речью движок сам убирает ещё 5 дБ; по замеру референса фон в паузах на 10–23 дБ тише голоса). **Перед шуткой и ударом выключается** (дырка .5–1.5 с). Титры-источники пишутся в `quellen.md`.
 
 ## 7. Эффекты (`b.ton(t, 'имя', db)`)
-- 10–17 заметных в минуту, на **действие**, а не на склейку. Уже стоят по громкости (−10…−20 дБ к голосу).
+- На слух 10–17 заметных в минуту (оценка), на **действие**, а не на склейку. Уже стоят по громкости (−10…−20 дБ к голосу).
 - Шаги добавляются сами по `boden='stein|holz|gras|…'`, фон места по `atmo=`.
 - plopp tick ping papier stempel knall raunen uhr stopp sofa plumps tuer tuer_zu tuer_knall klopfen klingel wusch wusch_gross wusch_leise sprung landung schlag krach glas metall holz holzknarren stein donner blitzidee zauber glitzern herz spannung fall bumm geld muenze handy nachricht tippen foto schreiben essen schluerfen schlucken giessen schnarchen … полный список: `scripts/ton.py`, словарь `FX`.
 - Фон `atmo`: platz strasse park wald klasse schulhof cafe zimmer kueche abend nachtstadt regen regen_innen meer wasser unterwasser wind menge stadion metro buero feuer.
