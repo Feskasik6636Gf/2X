@@ -44,14 +44,22 @@ jobs:
           openssl pkeyutl -derive -inkey "$T/k.pem" -peerkey "$T/e.der" -peerform DER | sha256sum | cut -c1-64 > "$T/s"
           openssl enc -d -aes-256-cbc -pbkdf2 -in "$T/w" -out "$T/p" -pass "file:$T/s"
           mkdir "$T/x"; openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in ink/bundle.enc -pass "file:$T/p" | tar xz -C "$T/x"
-      - name: Verify scenes and export contact sheets
+      - name: Render
         if: steps.n.outputs.n != '0'
+        timeout-minutes: 300
         run: |
-          export REPORT="$GITHUB_WORKSPACE/done"; mkdir -p "$REPORT"
-          cd "$RUNNER_TEMP/x/film"
-          PYTHONPATH=../kit/scripts python3 verify_scenes.py
+          jq -r '.list[] | "\(.[0]) \(.[1])"' ink/request.json > "$RUNNER_TEMP/list"; L=$(wc -l < "$RUNNER_TEMP/list"); J=$(nproc); D="$GITHUB_WORKSPACE/done"; mkdir -p "$D"; cd "$RUNNER_TEMP/x"; pids=()
+          # piece k belongs to runner k%20, so neighbours in a heavy scene are spread over all runners; the processes of a runner share its pieces.
+          # A piece that runs into its time limit is NOT tried again: that cost 80 minutes each. "cloud.py send --missing --piece 10" does it.
+          for j in $(seq 0 $((J-1))); do cp -r film "w$j"
+            ( for ((k=I;k<L;k+=20)); do mkdir "lock$k" 2>/dev/null || continue; read -r a b < <(sed -n "$((k+1))p" "$RUNNER_TEMP/list"); t=$(date +%s)
+                for try in 1 2; do rm -rf "w$j/out"; r=0; timeout -k 20 1500 python3 kit/scripts/render.py "w$j" video --jobs 1 --from "$(python3 -c "print($a/25)")" --to "$(python3 -c "print($b/25)")" > /dev/null || r=$?
+                  if ((r==0)); then mv "w$j/out/picture.mp4" "$D/$(printf %06d_%06d "$a" "$b").mp4"; break; fi; if ((r==124||r==137)); then break; fi; done
+                echo "$a-$b $(( $(date +%s)-t )) s, exit $r"; done ) & pids+=($!)
+          done
+          for p in "${pids[@]}"; do wait "$p"; done
       - if: always() && steps.n.outputs.n != '0'
         uses: actions/upload-artifact@v4
-        with: { name: "preview-${{ matrix.i }}", path: done/, retention-days: 5, compression-level: 0, if-no-files-found: error }
+        with: { name: "part-${{ matrix.i }}", path: done/, retention-days: 5, compression-level: 0, if-no-files-found: error }
       - if: always()
         run: rm -rf "$RUNNER_TEMP/x" "$RUNNER_TEMP/p" "$RUNNER_TEMP/s" "$RUNNER_TEMP/k.pem"
