@@ -49,7 +49,7 @@ jobs:
         run: |
           export REPORT="$GITHUB_WORKSPACE/done"; mkdir -p "$REPORT"
           cd "$RUNNER_TEMP/x/film"
-          PYTHONPATH=../kit/scripts python3 inspect.py
+          PYTHONPATH=../kit/scripts python3 verify_scenes.py
       - if: always() && steps.n.outputs.n != '0'
         uses: actions/upload-artifact@v4
         with: { name: "preview-${{ matrix.i }}", path: done/, retention-days: 5, compression-level: 0, if-no-files-found: error }
